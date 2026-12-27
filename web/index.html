@@ -46,7 +46,7 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #list{flex:1;overflow-y:auto;scrollbar-color:var(--ln) transparent}
 #list .z{display:grid;grid-template-columns:minmax(0,1fr) 44px}#list .z.on,#list .z:hover{background:#0d3344}
 #list .mk{display:grid;place-items:center}#list .mk::before{content:"";width:14px;height:14px;border:2px solid var(--mut)}#list .mk[aria-pressed=true]::before{background:#ff2a3c;border-color:#ff2a3c}
-#list .weg b{text-decoration:line-through;color:var(--mut)}#kopf{padding:10px 16px;border-bottom:1px solid var(--ln)}#kopf[hidden]{display:none}#kopf strong{display:block;font-size:24px;line-height:1.15}#kopf div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#kopf button[aria-pressed=true]{background:var(--cy);color:#001017}#kopf button{min-height:40px;padding:0 12px;border:1px solid var(--ln);font-size:14px;font-weight:600}
+#list .weg b{text-decoration:line-through;color:var(--mut)}#kopf{padding:10px 16px;border-bottom:1px solid var(--ln)}#kopf[hidden]{display:none}#kopf strong{display:block;font-size:24px;line-height:1.15}#kopf div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#panel .wn,#list .wn{color:var(--or);white-space:normal;font-weight:600}#kopf button[aria-pressed=true]{background:var(--cy);color:#001017}#kopf button{min-height:40px;padding:0 12px;border:1px solid var(--ln);font-size:14px;font-weight:600}
 #list .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;padding:7px 0 8px 16px;min-height:44px;font-size:15px}
 #list b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list .dir b{font-weight:700}
@@ -221,7 +221,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400).rotateX(-Math.PI/
  void main(){float f=fogf(vW);vec3 c=BG*.8+vec3(.03,.42,.55)*(gr(3.,1.2)*.22+gr(15.,1.6)*.55);gl_FragColor=vec4(mix(BG,c,f),mix(1.,.8,f));}`}));
 scene.add(ground);
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
- fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+vec3(.02,.3,.42)*exp(-y*13.)*.75+vec3(.3,.1,.02)*exp(-y*30.)*(.5+.5*v.x)*.8,1.);}`})));
+ fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+(vec3(.02,.3,.42)*exp(-y*11.)*.8+vec3(.3,.1,.02)*exp(-y*24.)*(.5+.5*v.x)*.8)*smoothstep(0.,.075,y),1.);}`})));
 const trailMat=c=>new THREE.ShaderMaterial({uniforms:{t:U.t,fs:U.fs,c:{value:new THREE.Color(c)},o:{value:rnd()},v:{value:.03+rnd()*.035}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  vertexShader:'attribute float u;varying float vu,vy;varying vec3 vW;void main(){vu=u;vy=position.y;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform float t,o,v;uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=fract(vu-t*v-o),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd*(.25+.75*top))*b*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`});
@@ -245,11 +245,11 @@ function male(){if(!glow1||!RT){gl.setRenderTarget(null);gl.render(scene,cam);re
 const flieger=new THREE.Group,SPUR=46,faden=[];flieger.visible=false;
 {const n=[0,0,.95],l=[.62,.2,-.55],r=[-.62,.2,-.55],a=[.1,.16,-.6],b=[-.1,.16,-.6],k=[0,-.2,-.6],tri=[n,l,a, n,b,r, n,a,k, n,k,b],g=new THREE.BufferGeometry;
  g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flat(),3));
- flieger.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#0b4358',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1})));
+ flieger.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#1b7896',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1})));
  const e=[n,l,l,a,a,n,n,r,r,b,b,n,a,k,k,b,k,n],h=new THREE.BufferGeometry;h.setAttribute('position',new THREE.Float32BufferAttribute(e.flat(),3));flieger.add(new THREE.LineSegments(h,new THREE.LineBasicMaterial({color:'#ffffff'})));
  for(let i=0;i<2;i++){const f=new THREE.BufferGeometry,ix=[];f.setAttribute('position',new THREE.BufferAttribute(new Float32Array(SPUR*6),3));const c=new Float32Array(SPUR*6);for(let j=0;j<SPUR;j++){const q=Math.pow(1-j/(SPUR-1),1.6);for(let v=0;v<2;v++)c.set([.16*q,.88*q,q],j*6+v*3);if(j)ix.push(j*2-2,j*2-1,j*2,j*2,j*2-1,j*2+1)}
   f.setAttribute('color',new THREE.BufferAttribute(c,3));f.setIndex(ix);const m=new THREE.Mesh(f,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.visible=false;m.renderOrder=5;scene.add(m);faden.push(m)}
- scene.add(flieger)}
+ flieger.scale.setScalar(.56);scene.add(flieger)}
 const M=new THREE.Matrix4();
 
 // Collective building: you can fly in like into a folder, but it is none. Its entries keep their real path.
@@ -287,7 +287,7 @@ function plan(){
 // Preview: the plan stays, marked buildings sink into the ground and folders shrink by what is marked inside them
 let ohne=false,sinkt=false;
 function setze(b,l,i){const h=Math.max(b.h*(b.f??1),.03);M.makeScale(Math.max(b.w*l[0],.16),h*l[2],Math.max(b.d*l[0],.16)).setPosition(b.x,h*l[1],b.z);mesh.setMatrixAt(i,M)}
-function bleibt(o){if(gemerkt(o))return 0;if(!o.c||!M0.size)return o.s;if(o.virt)return o.c.reduce((a,x)=>a+bleibt(x),0);const p=path(o)+SEP;let s=o.s;for(const e of M0.values())if(e.p.startsWith(p)&&finde(e.p))s-=e.s;return Math.max(0,s)}
+function bleibt(o){if(gemerkt(o))return 0;if(!o.c||!M0.size)return o.s;if(o.virt)return o.c.reduce((a,x)=>a+bleibt(x),0);const p=path(o).replace(/\\$/,'')+SEP;let s=o.s;for(const e of M0.values())if(e.p.startsWith(p)&&finde(e.p))s-=e.s;return Math.max(0,s)}
 function vorschau(){for(const b of B){const s=ohne?bleibt(b.o):b.o.s;b.ziel=ohne&&s<=0&&(b.o.s>0||gemerkt(b.o))?0:s===b.o.s?1:hoch(s,b.top)/b.h}sinkt=true}
 function sinke(dt){sinkt=false;for(const b of B){const f=b.f??1,z=b.ziel??1;if(f===z)continue;b.f=calm||Math.abs(f-z)<.004?z:f+(z-f)*(1-Math.exp(-dt*4));if(b.f!==z)sinkt=true;for(const i of b.i)setze(b,inst[i][1],i)}if(mesh){mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null}}
 function buildScene(){
@@ -361,14 +361,14 @@ function flieg(dt){
  gang+=((halt?0:tempo)-gang)*(1-Math.exp(-dt*4));FL.v+=(((keys.has('a')?1:0)-(keys.has('d')?1:0))*2.1-FL.v)*(1-Math.exp(-dt*8));FL.r+=FL.v*dt*Math.min(1,gang*2);
  const weg=17*gang*dt,n=Math.max(1,Math.ceil(weg/.3));
  for(let i=0;i<n;i++){FL.x+=Math.sin(FL.r)*weg/n;FL.z+=Math.cos(FL.r)*weg/n; // small steps, so nothing gets skipped at high speed
-  for(let j=0;j<3;j++){const b=drinnen(FL.x,FL.z,.6);if(!b)break;const dx=FL.x-b.x,dz=FL.z-b.z,px=b.w/2+.6-Math.abs(dx),pz=b.d/2+.6-Math.abs(dz);if(px<pz)FL.x+=Math.sign(dx||1)*(px+.001);else FL.z+=Math.sign(dz||1)*(pz+.001);gang=Math.min(gang,.35);FL.stoss=1}}
+  for(let j=0;j<3;j++){const b=drinnen(FL.x,FL.z,.2);if(!b)break;const dx=FL.x-b.x,dz=FL.z-b.z,px=b.w/2+.2-Math.abs(dx),pz=b.d/2+.2-Math.abs(dz);if(px<pz)FL.x+=Math.sign(dx||1)*(px+.001);else FL.z+=Math.sign(dz||1)*(pz+.001);gang=Math.min(gang,.35);FL.stoss=1}}
  const R=CITY/2+16;FL.x=Math.max(-R,Math.min(R,FL.x));FL.z=Math.max(-R,Math.min(R,FL.z));FL.stoss*=Math.exp(-dt*6);FL.y+=dt;
  const s=Math.sin(FL.r),c=Math.cos(FL.r),y=.78+(calm?0:Math.sin(FL.y*2.4)*.05);
  flieger.position.set(FL.x,y,FL.z);flieger.rotation.set(-FL.stoss*.25,FL.r,-FL.v*.32,'YXZ');flieger.updateMatrixWorld();
  spur.unshift([-1,1].map(q=>{const p=new THREE.Vector3(.62*q,.2,-.55).applyMatrix4(flieger.matrixWorld);return[p.x,p.y,p.z]}));spur.length=Math.min(spur.length,SPUR);
- faden.forEach((f,i)=>{const p=f.geometry.attributes.position;for(let j=0;j<SPUR;j++){const q=(spur[j]||spur[spur.length-1])[i];p.setXYZ(j*2,q[0],q[1]-.02,q[2]);p.setXYZ(j*2+1,q[0],q[1]+.03,q[2])}p.needsUpdate=true});
- let d=.9;while(d<3.9&&!drinnen(FL.x-s*(d+.35),FL.z-c*(d+.35),.3,1.9))d+=.25; // camera behind the plane, closer if a house is in the way
- V.set(FL.x-s*d,1.15+d*.27,FL.z-c*d);tp.lerp(V,1-Math.exp(-dt*9));V.set(FL.x+s*5,1.1,FL.z+c*5);tl.lerp(V,1-Math.exp(-dt*9));cam.position.copy(tp);cam.lookAt(tl);roll+=(FL.v*.05*(calm?0:1)-roll)*Math.min(1,dt*6);cam.rotateZ(roll);blick(66,1-Math.exp(-dt*4));
+ faden.forEach((f,i)=>{const p=f.geometry.attributes.position;for(let j=0;j<SPUR;j++){const q=(spur[j]||spur[spur.length-1])[i];p.setXYZ(j*2,q[0],q[1]-.01,q[2]);p.setXYZ(j*2+1,q[0],q[1]+.015,q[2])}p.needsUpdate=true});
+ let d=.9;while(d<1.9&&!drinnen(FL.x-s*(d+.3),FL.z-c*(d+.3),.1,1.45))d+=.2; // camera behind the plane, closer if a house is in the way
+ V.set(FL.x-s*d,1.02+d*.2,FL.z-c*d);tp.lerp(V,1-Math.exp(-dt*20));V.set(FL.x+s*4,.95,FL.z+c*4);tl.lerp(V,1-Math.exp(-dt*9));cam.position.copy(tp);cam.lookAt(tl);roll+=(FL.v*.05*(calm?0:1)-roll)*Math.min(1,dt*6);cam.rotateZ(roll);blick(66,1-Math.exp(-dt*4));
  let b=null;for(let q=1;q<9&&!b;q+=.6)b=drinnen(FL.x+s*q,FL.z+c*q,.2)||null;
  if(b!==vorn){vorn=hov=b;light();if(!sel)card(b&&!b.o.rest?b.o:null)}}
 let tief=false,roll=0; // tief: ride at the height of the light trails instead of the flyover
@@ -420,21 +420,26 @@ function durch(o){for(let x=o.p;x;x=x.p)if(!x.virt&&M0.has(path(x)))return x;ret
 const gemerkt=o=>M0.size>0&&!o.rest&&(M0.has(path(o))||!!durch(o));
 function finde(p){let o=root,w=path(root);if(p===w)return o;w=w.replace(/\\$/,'')+SEP;if(!p.startsWith(w))return undefined; // undefined: other folder, null: no longer there
  for(const n of p.slice(w.length).split(SEP)){o=o.c?.find(x=>x.n===n&&!x.rest);if(!o)return LIVE?undefined:null}return o}
+// Things Windows needs. They can be marked, but the list warns and leaves them out when copying paths.
+function schutz(p){const x=p.toLowerCase();
+ if(/^[a-z]:\\(pagefile|hiberfil|swapfile)\.sys$/.test(x)||/^[a-z]:\\(windows|program files( \(x86\))?|programdata|recovery|boot|efi|system volume information|bootmgr|\$winreagent)(\\|$)/.test(x))return tr('Do not delete, Windows or programs need this','Nicht löschen, das brauchen Windows oder Programme');
+ if(/^[a-z]:\\(users(\\[^\\]+)?|users\\[^\\]+\\(appdata|ntuser).*)$/.test(x))return tr('Do not delete, this is a user profile','Nicht löschen, das ist ein Benutzerprofil');
+ if(/^[a-z]:\\\$recycle\.bin(\\|$)/.test(x))return tr('Better empty the Recycle Bin','Besser den Papierkorb leeren');return''}
 let sz;function sichern(neu=true){const v=[...M0.values()].filter(e=>finde(e.p)!==null),n=v.length;
  $('#merk').textContent=n?tr('Cleanup list ','Merkliste ')+`${num(n)}, ${size(v.reduce((a,e)=>a+e.s,0))}`:tr('Cleanup list','Merkliste');
  if(HELF&&SC&&neu){clearTimeout(sz);sz=setTimeout(()=>ruf('/marks/save',{marks:[...M0.values()]}).catch(()=>melde(tr('List not saved, please restart Datropolis','Merkliste nicht gespeichert, bitte Datropolis neu starten'))),300)}}
 function merke(o){if(!markbar(o))return;const p=path(o),d=durch(o);
  if(d){melde(tr(`Already covered by the marked folder “${d.n}”`,`Steckt schon im vorgemerkten Ordner „${d.n}“`));return}
- if(M0.has(p))M0.delete(p);else{for(const k of M0.keys())if(k.startsWith(p+SEP))M0.delete(k);M0.set(p,{p,s:o.s,k:o.c?o.k:0,a:o.a,t:o.t})}
+ if(M0.has(p))M0.delete(p);else{for(const k of M0.keys())if(k.startsWith(p+SEP))M0.delete(k);M0.set(p,{p,s:o.s,k:o.c?o.k:0,a:o.a,t:o.t});const w=schutz(p);if(w)setTimeout(()=>melde(w+': '+o.n))}
  sichern();light();if(ohne)vorschau();draw();if(sel&&!$('#card').hidden)card(sel.o,true)}
-function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),K=$('#kopf');
- K.innerHTML=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p><div><button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'');
+function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),frei=da.filter(e=>!schutz(e.p)),K=$('#kopf');
+ K.innerHTML=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p><div><button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'');
  K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
-  if(w==='kop')navigator.clipboard.writeText(da.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
-  if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
+  if(w==='kop')navigator.clipboard.writeText(frei.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
+  if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change','Note'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung','Hinweis']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a,schutz(e.p)])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l],{type:'text/csv'}));a.download=tr('Datropolis cleanup list.csv','Datropolis Merkliste.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   if(w==='leer'){if(b.dataset.ja){M0.clear();ohne=false;vorschau();sichern();light();draw()}else{b.dataset.ja=1;b.textContent=tr('Really clear?','Wirklich leeren?')}}};
- $('#list').innerHTML=v.map((e,i)=>{const o=finde(e.p),n=e.p.lastIndexOf(SEP);return`<div class="z${o===null?' weg':''}"><button class="h${e.k?' dir':''}" data-i="${i}"><b>${esc(e.p.slice(n+SEP.length))}</b><span>${size(e.s)}</span><em>${o===null?tr('Already gone. ','Schon weg. '):o===undefined?tr('Other scan. ','Anderer Scan. '):''}${esc(e.p.slice(0,n))}</em></button><button class="mk" data-i="${i}" aria-pressed="true" aria-label="${tr('Take off the list','Von der Merkliste nehmen')}"></button></div>`}).join('')||`<p style="padding:16px">${tr('Nothing marked yet. Use the box next to an entry, the M key or a right click on a building.','Noch nichts vorgemerkt. Das Kästchen neben einem Eintrag, die Taste M oder ein Rechtsklick auf ein Gebäude setzt etwas auf die Liste.')}</p>`;
+ $('#list').innerHTML=v.map((e,i)=>{const o=finde(e.p),n=e.p.lastIndexOf(SEP);return`<div class="z${o===null?' weg':''}"><button class="h${e.k?' dir':''}" data-i="${i}"><b>${esc(e.p.slice(n+SEP.length))}</b><span>${size(e.s)}</span><em>${o===null?tr('Already gone. ','Schon weg. '):o===undefined?tr('Other scan. ','Anderer Scan. '):''}${esc(e.p.slice(0,n))}</em>${schutz(e.p)?`<em class="wn">${schutz(e.p)}</em>`:''}</button><button class="mk" data-i="${i}" aria-pressed="true" aria-label="${tr('Take off the list','Von der Merkliste nehmen')}"></button></div>`}).join('')||`<p style="padding:16px">${tr('Nothing marked yet. Use the box next to an entry, the M key or a right click on a building.','Noch nichts vorgemerkt. Das Kästchen neben einem Eintrag, die Taste M oder ein Rechtsklick auf ein Gebäude setzt etwas auf die Liste.')}</p>`;
  $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=v[b.dataset.i];
   if(b.className==='mk'){M0.delete(x.p);if(!M0.size)ohne=false;vorschau();sichern();light();draw();return}
   const o=finde(x.p);if(o)go(o);else melde(o===null?tr('No longer there','Gibt es nicht mehr'):tr('Belongs to another scan','Gehört zu einem anderen Scan'))}}

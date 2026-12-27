@@ -6,9 +6,9 @@ Districts are folders. Towers are the folders and files inside. Height is size, 
 
 ## Start
 
-Run `Datropolis.exe` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto the exe.
+Unpack the ZIP, double click `Datropolis.cmd` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto `Datropolis.cmd`.
 
-The exe is not signed, so Windows may warn about an unknown publisher on the first start.
+The folder `python` holds unchanged, signed files of Python. Everything else is readable text, there is no exe of our own. Windows may still warn on the first start, because the ZIP comes from the Internet.
 
 ## What it does
 
@@ -18,7 +18,7 @@ The exe is not signed, so Windows may warn about an unknown publisher on the fir
 - **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file. Enter takes you into the building ahead.
 - **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
 - **Open:** double click a file, or show it in Explorer.
-- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone. The preview shows the city without them.
+- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone. The preview shows the city without them. System files such as `pagefile.sys` and the Windows folder get a warning and are left out when you copy the paths.
 - **Photo and video:** save the city as PNG or MP4. Folder names never appear in them. H hides the controls.
 - **Search** the whole scan, filter by file type.
 - English and German.
@@ -34,7 +34,7 @@ Heights are compressed, so a tower twice as high is not twice as big. The list o
 - It does not download cloud files. OneDrive files that are only online count as 0 bytes.
 - Links and junctions are not followed. In folders with more than 300 files, the smaller ones are grouped by type, and search does not find them one by one.
 
-Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the exe to remove everything.
+Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the unpacked one to remove everything.
 
 ## Run or build from source
 
@@ -43,10 +43,10 @@ Needs Python 3.12 or newer and no packages:
 ```
 python datropolis.py [folder]
 python -m unittest discover tests
-build\build.cmd
+python tools\make_zip.py
 ```
 
-`build.cmd` creates `dist\Datropolis.exe` with PyInstaller.
+`make_zip.py` packs the ZIP into `release` and prints its checksum. It takes the files from your installed Python (python.org, 64 bit).
 
 ## Credits
 

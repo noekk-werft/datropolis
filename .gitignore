@@ -2,3 +2,5 @@
 dist/
 build/work/
 __pycache__/
+release/
+film/

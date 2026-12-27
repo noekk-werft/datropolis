@@ -6,9 +6,9 @@ Viertel sind Ordner, Türme sind die Ordner und Dateien darin. Die Höhe zeigt d
 
 ## Starten
 
-`Datropolis.exe` starten und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf die Exe ziehen.
+ZIP entpacken, `Datropolis.cmd` doppelklicken und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf `Datropolis.cmd` ziehen.
 
-Die Exe ist nicht signiert. Beim ersten Start warnt Windows deshalb vielleicht vor einem unbekannten Herausgeber.
+Im Ordner `python` liegen unveränderte, signierte Dateien von Python. Alles andere ist lesbarer Text, eine eigene Exe gibt es nicht. Beim ersten Start warnt Windows vielleicht trotzdem, weil die ZIP aus dem Internet kommt.
 
 ## Was es kann
 
@@ -18,7 +18,7 @@ Die Exe ist nicht signiert. Beim ersten Start warnt Windows deshalb vielleicht v
 - **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. Enter bringt dich in das Gebäude vor dir.
 - **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.
 - **Öffnen:** Doppelklick auf eine Datei, oder im Explorer zeigen.
-- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen.
+- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen. Bei Systemdateien wie `pagefile.sys` und dem Windows-Ordner warnt die Liste, und beim Kopieren der Pfade bleiben sie außen vor.
 - **Foto und Video:** Stadt als PNG oder MP4 speichern. Ordnernamen kommen darin nie vor. H blendet die Bedienung aus.
 - **Suche** im ganzen Bestand, Filter nach Dateityp.
 - Deutsch und Englisch.
@@ -34,7 +34,7 @@ Die Höhen sind gestaucht: Ein doppelt so hoher Turm ist nicht doppelt so groß.
 - Es lädt keine Cloud-Dateien herunter. OneDrive-Dateien, die nur online liegen, zählen mit 0 Byte.
 - Verknüpfungen und Junctions werden nicht verfolgt. In Ordnern mit mehr als 300 Dateien sind die kleineren je Dateityp zusammengefasst, die Suche findet sie nicht einzeln.
 
-Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen Ordner und die Exe löschen, dann ist alles weg.
+Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen und den entpackten Ordner löschen, dann ist alles weg.
 
 ## Aus dem Quelltext starten oder bauen
 
@@ -43,10 +43,10 @@ Braucht Python ab 3.12, keine Zusatzpakete:
 ```
 python datropolis.py [Ordner]
 python -m unittest discover tests
-build\build.cmd
+python tools\make_zip.py
 ```
 
-`build.cmd` erzeugt `dist\Datropolis.exe` mit PyInstaller.
+`make_zip.py` packt die ZIP nach `release` und nennt ihre Prüfsumme. Die Dateien nimmt es aus dem installierten Python (python.org, 64 Bit).
 
 ## Dank
 

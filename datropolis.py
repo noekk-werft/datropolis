@@ -334,7 +334,8 @@ def name_windows(pid):
     else:
         here = Path(__file__).resolve()
         command = f'"{Path(sys.executable).with_name("pythonw.exe")}" "{here}"'
-        icon = f'{here.parent / "build" / "icon.ico"},0'
+        icon = next((p for p in (here.parent / "icon.ico", here.parent / "tools" / "icon.ico") if p.is_file()), None)
+        icon = f"{icon},0" if icon else f"{sys.executable},0"
     texts = {2: command, 3: icon, 4: "Datropolis", 5: "noekk-werft.Datropolis"}  # relaunch command, icon, name, app id
     found = []
 
@@ -410,7 +411,7 @@ def main(argv):
         window = show(address)
     born = time.monotonic()
     while True:
-        time.sleep(1)
+        time.sleep(1 if not window or time.monotonic() - born > 20 else 0.25)
         if window and window.poll() is None:
             try:
                 name_windows(window.pid)
