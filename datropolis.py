@@ -313,6 +313,25 @@ def show(address):
     return None
 
 
+named = set()
+
+
+def renew_button(ole, hwnd, GUID):
+    """The taskbar reads the identity when it makes the button. ITaskbarList takes the button away and adds it again."""
+    kind, iid, bar = GUID(), GUID(), ctypes.c_void_p()
+    ole.CLSIDFromString("{56FDF344-FD6D-11D0-958A-006097C9A090}", ctypes.byref(kind))
+    ole.CLSIDFromString("{56FDF342-FD6D-11D0-958A-006097C9A090}", ctypes.byref(iid))
+    if ole.CoCreateInstance(ctypes.byref(kind), None, 1, ctypes.byref(iid), ctypes.byref(bar)):
+        return
+    table = ctypes.cast(bar, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+    plain = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)
+    window = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p)
+    plain(table[3])(bar)  # HrInit
+    for step in (5, 4, 6):  # DeleteTab, AddTab, ActivateTab
+        window(table[step])(bar, hwnd)
+    plain(table[2])(bar)  # Release
+
+
 def name_windows(pid):
     """Tells Windows that the Edge windows of this process belong to Datropolis. Without this, pinning to the taskbar
     pins Edge with the Edge icon."""
@@ -363,6 +382,9 @@ def name_windows(pid):
                 put(store, ctypes.byref(KEYNAME(fmt, number)), ctypes.byref(VALUE(31, 0, 0, 0, text)))
             ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(table[7])(store)  # Commit
             ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(store)  # Release
+            if hwnd not in named:
+                named.add(hwnd)
+                renew_button(ole, hwnd, GUID)
     finally:
         ole.CoUninitialize()
 
