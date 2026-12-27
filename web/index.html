@@ -501,7 +501,7 @@ $('#musik').onclick=()=>{musik=!musik;$('#musik').setAttribute('aria-pressed',mu
 if(musik)for(const w of['pointerdown','keydown'])addEventListener(w,e=>{if(!klang&&!e.target.closest?.('#musik'))spiele()},{once:true});
 document.addEventListener('visibilitychange',()=>document.hidden?still():musik&&klang&&spiele());
 $('#menue').hidden=!HELF||APP.menu!==false;
-$('#menue').onclick=async()=>{try{await ruf('/startmenu');$('#menue').hidden=true;melde(tr('Datropolis is in the Start menu. Right click it there to pin it to the taskbar.','Datropolis steht im Startmenü. Dort mit der rechten Maustaste an die Taskleiste anheften.'))}catch(e){melde(tr('That did not work','Das hat nicht geklappt'))}};
+$('#menue').onclick=async()=>{try{await ruf('/startmenu');$('#menue').hidden=true;melde(tr('Datropolis is in the Start menu. Right click it there to pin it to the taskbar.','Datropolis steht im Startmenü. Dort mit der rechten Maustaste an die Taskleiste anheften.'))}catch(e){melde(tr('Not ready yet, please try again in a few seconds','Noch nicht bereit, bitte in ein paar Sekunden noch einmal'))}};
 $('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/settings',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
 if(HELF){setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
  $('#pick').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
