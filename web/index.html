@@ -43,6 +43,7 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #crumb button{min-height:40px;padding:0 6px;font-size:15px;color:var(--cy)}
 #crumb button:last-child{color:var(--ink);font-weight:600}
 #crumb button+button::before{content:"/";color:var(--mut);margin-right:10px}
+#sort{display:flex;gap:16px;padding:0 16px}#sort[hidden]{display:none}#sort button{min-height:36px;padding:0;font-size:14px;color:var(--mut)}#sort button:hover{color:#fff}#sort button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
 #list{flex:1;overflow-y:auto;scrollbar-color:var(--ln) transparent}
 #list .z{display:grid;grid-template-columns:minmax(0,1fr) 44px}#list .z.on,#list .z:hover{background:#0d3344}
 #list .mk{display:grid;place-items:center}#list .mk::before{content:"";width:14px;height:14px;border:2px solid var(--mut)}#list .mk[aria-pressed=true]::before{background:#ff2a3c;border-color:#ff2a3c}
@@ -94,6 +95,7 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <input id="q" type="search" placeholder="Search files and folders" data-de-placeholder="Datei oder Ordner suchen" aria-label="Search files and folders" data-de-aria-label="Dateien und Ordner suchen" autocomplete="off"></header>
 <nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
 <div id="kopf" hidden></div>
+<div id="sort" role="group" aria-label="Sort" data-de-aria-label="Sortieren"><button data-s="size" data-de="Nach Größe">By size</button><button data-s="name" data-de="Nach Name">By name</button></div>
 <div id="list"></div>
 <div id="types"><div id="bar"></div><div id="leg"></div><div id="extra"><button id="foto" data-de="Foto">Photo</button><button id="video" data-de="Video">Video</button><button id="glow" aria-pressed="true" data-de="Leuchten">Glow</button><button id="musik" aria-pressed="false" data-de="Musik">Music</button><button id="menue" hidden data-de="Ins Startmenü">Add to Start menu</button></div></div>
 </aside>
@@ -396,14 +398,16 @@ function drive(dt){if(keys.size){const v=dt*C.r*.7,s=Math.sin(C.a),c=Math.cos(C.
  cam.position.set(C.x+Math.sin(C.a)*Math.cos(C.p)*C.r,C.y+Math.sin(C.p)*C.r,C.z+Math.cos(C.a)*Math.cos(C.p)*C.r);cam.lookAt(C.x,C.y,C.z);blick(48,k)}
 
 // ---------- Controls ----------
+const ABC=new Intl.Collator(LOC,{numeric:true,sensitivity:'base'});let folge=APP?.sort==='name'?'name':'size';
 function draw(){
+ $('#sort').hidden=zeigM&&q.length<2;document.querySelectorAll('#sort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===folge));
  $('#crumb').innerHTML='';for(let o=cur,a=[];;o=o.p){a.unshift(o);if(!o.p){a.forEach(x=>{const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>enter(x);$('#crumb').append(b)});break}}
  $('#merk').setAttribute('aria-pressed',zeigM);$('#kopf').hidden=!zeigM;
  const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
  $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
  if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;
  const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
- const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,150),m=items[0]?.s||1,L=$('#list');
+ const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,q.length>1?150:500),m=items[0]?.s||1,L=$('#list');if(folge==='name')items.sort((a,b)=>!!a.rest-!!b.rest||!!b.c-!!a.c||ABC.compare(a.n,b.n));
  L.innerHTML=(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest:`,`${num(found.length)} Treffer, die 150 größten:`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?tr(' In very full folders only the 300 biggest files are searched.',' In sehr vollen Ordnern werden nur die 300 größten Dateien durchsucht.'):''}</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`);
  L.onclick=e=>{const b=e.target.closest('button');if(b)b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
  const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
@@ -496,6 +500,7 @@ let klang=null,laut=null,musik=APP?.music===true;
 async function spiele(){if(!musik)return;try{if(!klang){klang=new AudioContext();laut=klang.createGain();laut.gain.value=0;laut.connect(klang.destination);const b=await klang.decodeAudioData(await (await fetch('/music.ogg')).arrayBuffer()),n=klang.createBufferSource();n.buffer=b;n.loop=true;n.connect(laut);n.start()}
  await klang.resume();if(musik)laut.gain.setTargetAtTime(.55,klang.currentTime,.5)}catch(e){klang=null;musik=false;$('#musik').setAttribute('aria-pressed',false);melde(tr('The music could not be played','Die Musik ließ sich nicht abspielen'))}}
 function still(){if(klang){laut.gain.setTargetAtTime(0,klang.currentTime,.12);setTimeout(()=>{if(!musik||document.hidden)klang?.suspend()},600)}}
+$('#sort').onclick=e=>{const f=e.target.dataset.s;if(f&&f!==folge){folge=f;draw();$('#list').scrollTop=0;if(HELF)ruf('/settings',{sort:folge}).catch(()=>{})}};
 $('#musik').hidden=!HELF;$('#musik').setAttribute('aria-pressed',musik);
 $('#musik').onclick=()=>{musik=!musik;$('#musik').setAttribute('aria-pressed',musik);musik?spiele():still();ruf('/settings',{music:musik}).catch(()=>{})};
 if(musik)for(const w of['pointerdown','keydown'])addEventListener(w,e=>{if(!klang&&!e.target.closest?.('#musik'))spiele()},{once:true});

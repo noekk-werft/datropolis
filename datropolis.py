@@ -237,7 +237,7 @@ class Handler(BaseHTTPRequestHandler):
         if way == "/index.html":
             saved = read_json("settings.json", {})
             app = {"key": KEY, "version": VERSION, "lang": saved.get("lang"), "glow": saved.get("glow", True),
-                   "music": saved.get("music", False), "menu": in_start_menu(saved),
+                   "music": saved.get("music", False), "sort": saved.get("sort"), "menu": in_start_menu(saved),
                    "reading": job["root"] if job["running"] else None}
             body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app).replace('<', chr(92) + 'u003c')}</script>".encode(), 1)
         self.reply(200, body, MIME[file.suffix])
@@ -269,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/marks/save":
             return save_marks(d["marks"]) or "ok"
         if self.path == "/settings":
-            allowed = {"lang": ("de", "en"), "glow": (True, False), "music": (True, False)}
+            allowed = {"lang": ("de", "en"), "glow": (True, False), "music": (True, False), "sort": ("size", "name")}
             if not d or any(k not in allowed or v not in allowed[k] for k, v in d.items()):
                 raise Refused("bad")
             return change_settings(**d) or "ok"
