@@ -15,9 +15,11 @@ The exe is not signed, so Windows may warn about an unknown publisher on the fir
 - **Start right away:** the city grows while your folder is still being read, and you can already fly around in it.
 - **Fly in:** click a folder. Zoom out, press Esc or use the path to go one level up.
 - **Flyover and Light rider:** let the city drive you around. Space stops, W and S change the speed.
+- **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file. Enter takes you into the building ahead.
 - **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
 - **Open:** double click a file, or show it in Explorer.
-- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone.
+- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone. The preview shows the city without them.
+- **Photo and video:** save the city as PNG or MP4. Folder names never appear in them. H hides the controls.
 - **Search** the whole scan, filter by file type.
 - English and German.
 

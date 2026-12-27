@@ -15,9 +15,11 @@ Die Exe ist nicht signiert. Beim ersten Start warnt Windows deshalb vielleicht v
 - **Sofort loslegen:** Die Stadt wächst, während noch eingelesen wird, und du kannst schon darin herumfliegen.
 - **Hineinfliegen:** Ordner anklicken. Herauszoomen, Esc oder der Pfad führen eine Ebene höher.
 - **Rundflug und Lichtrenner:** Die Stadt fährt dich herum. Leertaste hält an, W und S ändern das Tempo.
+- **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. Enter bringt dich in das Gebäude vor dir.
 - **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.
 - **Öffnen:** Doppelklick auf eine Datei, oder im Explorer zeigen.
-- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da.
+- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen.
+- **Foto und Video:** Stadt als PNG oder MP4 speichern. Ordnernamen kommen darin nie vor. H blendet die Bedienung aus.
 - **Suche** im ganzen Bestand, Filter nach Dateityp.
 - Deutsch und Englisch.
 

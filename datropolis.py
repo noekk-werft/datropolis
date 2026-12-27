@@ -235,7 +235,8 @@ class Handler(BaseHTTPRequestHandler):
         last_seen = time.monotonic()
         body = file.read_bytes()
         if way == "/index.html":
-            app = {"key": KEY, "version": VERSION, "lang": read_json("settings.json", {}).get("lang"),
+            saved = read_json("settings.json", {})
+            app = {"key": KEY, "version": VERSION, "lang": saved.get("lang"), "glow": saved.get("glow", True),
                    "reading": job["root"] if job["running"] else None}
             body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app).replace('<', chr(92) + 'u003c')}</script>".encode(), 1)
         self.reply(200, body, MIME[file.suffix])
@@ -266,10 +267,11 @@ class Handler(BaseHTTPRequestHandler):
             return read_json("marks.json", [])
         if self.path == "/marks/save":
             return save_marks(d["marks"]) or "ok"
-        if self.path == "/lang":
-            if d["lang"] not in ("de", "en"):
+        if self.path == "/settings":
+            allowed = {"lang": ("de", "en"), "glow": (True, False)}
+            if not d or any(k not in allowed or v not in allowed[k] for k, v in d.items()):
                 raise Refused("bad")
-            return change_settings(lang=d["lang"]) or "ok"
+            return change_settings(**d) or "ok"
         if self.path == "/scan":
             path = d.get("path") or (read_json("settings.json", {}).get("root") if d.get("again")
                                      else pick_folder(str(d.get("title", "Datropolis"))))

@@ -149,9 +149,10 @@ class Server(Base):
         self.assertEqual(self.post("/marks/save", {"marks": [mark | {"extra": 1}]})[0], 200)
         self.assertEqual(self.post("/marks"), (200, [mark]))
         self.assertEqual(self.post("/marks/save", {"marks": [{"p": 1}]})[0], 400)
-        self.assertEqual(self.post("/lang", {"lang": "de"})[0], 200)
-        self.assertIn(b'"lang": "de"', self.call("GET", "/")[1])
-        self.assertEqual(self.post("/lang", {"lang": "<script>"})[0], 400)
+        self.assertEqual(self.post("/settings", {"lang": "de", "glow": False})[0], 200)
+        self.assertEqual(self.post("/settings", {"root": "C:\\"})[0], 400)
+        self.assertIn(b'"lang": "de", "glow": false', self.call("GET", "/")[1])
+        self.assertEqual(self.post("/settings", {"lang": "<script>"})[0], 400)
 
     def test_scan_errors(self):
         self.assertEqual(self.post("/scan", {"path": str(self.root / "nope")}), (400, "nofolder"))
