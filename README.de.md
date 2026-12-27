@@ -1,0 +1,52 @@
+# Datropolis
+
+**Deine Ordner als Neonstadt.** Sieh, was deine Platte füllt, flieg hindurch oder ras auf Höhe der Lichtspuren durch die Straßen. [English](README.md)
+
+Viertel sind Ordner, Türme sind die Ordner und Dateien darin. Die Höhe zeigt die Größe, die Farbe den Dateityp und das Licht das Alter: Frisches leuchtet, seit fünf Jahren Unberührtes steht im Dunkeln.
+
+## Starten
+
+`Datropolis.exe` starten und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf die Exe ziehen.
+
+Die Exe ist nicht signiert. Beim ersten Start warnt Windows deshalb vielleicht vor einem unbekannten Herausgeber.
+
+## Was es kann
+
+- **Hineinfliegen:** Ordner anklicken. Herauszoomen, Esc oder der Pfad führen eine Ebene höher.
+- **Rundflug und Lichtrenner:** Die Stadt fährt dich herum. Leertaste hält an, W und S ändern das Tempo.
+- **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.
+- **Öffnen:** Doppelklick auf eine Datei, oder im Explorer zeigen.
+- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da.
+- **Suche** im ganzen Bestand, Filter nach Dateityp.
+- Deutsch und Englisch.
+
+Die Höhen sind gestaucht: Ein doppelt so hoher Turm ist nicht doppelt so groß. Genaue Zahlen stehen in der Liste links.
+
+## Was es nicht tut
+
+- Es löscht, verschiebt und ändert keine deiner Dateien.
+- Es liest Namen, Größen und Daten, keine Inhalte.
+- Es sendet nichts. Das Fenster spricht mit einem kleinen Server auf deinem Rechner (127.0.0.1), den andere Webseiten und Geräte nicht nutzen können.
+- Es startet keine Programme oder Skripte. Ein Doppelklick zeigt sie im Explorer.
+- Es lädt keine Cloud-Dateien herunter. OneDrive-Dateien, die nur online liegen, zählen mit 0 Byte.
+- Verknüpfungen und Junctions werden nicht verfolgt. In Ordnern mit mehr als 300 Dateien sind die kleineren je Dateityp zusammengefasst, die Suche findet sie nicht einzeln.
+
+Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen Ordner und die Exe löschen, dann ist alles weg.
+
+## Aus dem Quelltext starten oder bauen
+
+Braucht Python ab 3.12, keine Zusatzpakete:
+
+```
+python datropolis.py [Ordner]
+python -m unittest discover tests
+build\build.cmd
+```
+
+`build.cmd` erzeugt `dist\Datropolis.exe` mit PyInstaller.
+
+## Dank
+
+[three.js](https://threejs.org) 0.160.0 (MIT) und die Schrift Chakra Petch (SIL Open Font License) sind enthalten, die Lizenzen liegen daneben. Vorbilder waren fsn von SGI und TreeSize. Gebaut mit Hilfe von Claude (Anthropic).
+
+[MIT-Lizenz](LICENSE)

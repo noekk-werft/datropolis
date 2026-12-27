@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datropolis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2302070d' d='M0 0h16v16H0z'/%3E%3Cpath fill='none' stroke='%2329e0ff' stroke-width='1.5' d='M2 14V8h3v6M6.500 14V2h3v12M11 14V6h3v8'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A 3D disk usage explorer that draws folders as a neon city at night, in English and German. Districts are folders, towers are subfolders and files, height shows size, colour shows file type and brightness shows how recently something changed. The viewer flies through the streets, clicks into folders, filters forgotten or huge items and searches. Similar to TreeSize, fsn, fsv or a code city.">
+<style>
+@font-face{font-family:"Chakra Petch";font-weight:400;src:url(fonts/chakra-petch-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:500;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#02070d;--ink:#e6f8ff;--mut:#8fb4c4;--cy:#29e0ff;--or:#ff8a1f;--pan:#04111bea;--ln:#1b5266}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage.drag{cursor:grabbing}#stage.hit{cursor:pointer}
+#stage canvas{display:block;width:100%;height:100%}
+#fade{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .28s}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:2px 8px;font-size:14px;font-weight:600;text-shadow:0 0 6px #000,0 0 2px #000;will-change:transform}
+#labels .d{font-size:17px;font-weight:700;background:#02070dcc;border-bottom:2px solid var(--c)}
+#labels small{font-weight:500;font-size:13px;color:var(--mut);margin-left:6px}
+#panel{position:fixed;left:16px;top:16px;bottom:16px;width:min(310px,42vw);background:var(--pan);border:1px solid var(--ln);display:flex;flex-direction:column;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+#panel header{padding:14px 16px 10px}
+h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
+#spr{position:absolute;right:12px;top:12px;min-width:44px;min-height:36px;border:1px solid var(--ln);font-size:14px;font-weight:600}#ordner{display:flex;gap:8px;margin-top:10px}#ordner[hidden]{display:none}#ordner button{flex:1;min-height:40px;border:1px solid var(--ln);font-size:15px;font-weight:600}#ordner button:hover{border-color:var(--cy)}#ordner .haupt{background:var(--cy);color:#001017}
+#scan{position:fixed;inset:0;display:grid;place-items:center;background:#02070dd9;z-index:5}#scan[hidden]{display:none}#scan div{width:min(420px,86vw);padding:24px;background:var(--pan);border:1px solid var(--cy)}#scan h2{margin:0;font-size:19px;overflow-wrap:anywhere}#scan strong{display:block;font-size:40px;line-height:1.2;margin:8px 0 16px;font-variant-numeric:tabular-nums}#scan button{min-height:44px;padding:0 18px;border:1px solid var(--ln);font-weight:600}
+#panel p{margin:0;color:var(--mut);font-size:14px}
+#q{width:100%;height:44px;margin-top:10px;background:#02070d;border:1px solid var(--ln);padding:0 12px;border-radius:0}
+#q::placeholder{color:var(--mut)}
+#crumb{display:flex;flex-wrap:wrap;padding:0 10px;border-block:1px solid var(--ln)}
+#crumb button{min-height:40px;padding:0 6px;font-size:15px;color:var(--cy)}
+#crumb button:last-child{color:var(--ink);font-weight:600}
+#crumb button+button::before{content:"/";color:var(--mut);margin-right:10px}
+#list{flex:1;overflow-y:auto;scrollbar-color:var(--ln) transparent}
+#list .z{display:grid;grid-template-columns:minmax(0,1fr) 44px}#list .z.on,#list .z:hover{background:#0d3344}
+#list .mk{display:grid;place-items:center}#list .mk::before{content:"";width:14px;height:14px;border:2px solid var(--mut)}#list .mk[aria-pressed=true]::before{background:#ff2a3c;border-color:#ff2a3c}
+#list .weg b{text-decoration:line-through;color:var(--mut)}#kopf{padding:10px 16px;border-bottom:1px solid var(--ln)}#kopf[hidden]{display:none}#kopf strong{display:block;font-size:24px;line-height:1.15}#kopf div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#kopf button{min-height:40px;padding:0 12px;border:1px solid var(--ln);font-size:14px;font-weight:600}
+#list .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;padding:7px 0 8px 16px;min-height:44px;font-size:15px}
+#list b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .dir b{font-weight:700}
+#list span{font-variant-numeric:tabular-nums}
+#list i{grid-column:1/-1;height:4px;background:#0c2633;margin-top:4px}
+#list i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);opacity:var(--o)}
+#list em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#types{padding:10px 16px 18px;border-top:1px solid var(--ln)}
+#bar{display:flex;height:10px;gap:2px}#bar i{background:var(--c);flex:var(--f) 0 3px}
+#leg{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px}
+#leg button{font-size:14px;min-height:32px;padding:0;color:var(--mut)}
+#leg button::before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);margin-right:6px}
+#leg button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#tools{position:fixed;right:16px;top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100vw - min(310px,42vw) - 48px)}
+#tools button{min-height:44px;padding:0 14px;background:var(--pan);border:1px solid var(--ln);font-weight:600;font-size:15px}
+#tools button:hover{border-color:var(--cy)}
+#tools button[aria-pressed=true]{background:var(--cy);color:#001017;border-color:var(--cy)}
+#card{position:fixed;right:16px;bottom:52px;width:min(320px,46vw);background:var(--pan);border:1px solid var(--c,var(--ln));padding:14px 16px}
+#card[hidden]{display:none}
+#card h2{margin:0 30px 4px 0;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+#card strong{font-size:30px;line-height:1.1;display:block}
+#card p{margin:4px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+#card .akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card .akt button{position:static;width:auto;min-height:44px;height:auto;padding:0 14px;font-size:15px;font-weight:600;border:1px solid var(--ln)}#card .akt button:first-child{background:var(--cy);color:#001017;border-color:var(--cy)}
+#card>button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:22px}
+#fahrt{position:fixed;left:calc(50% + min(155px,21vw));bottom:52px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}#fahrt[hidden]{display:none}#fahrt button{min-height:44px;min-width:44px;padding:0 14px;background:var(--pan);border:1px solid var(--ln);font-weight:600}#fahrt button[aria-pressed=true]{background:var(--cy);color:#001017}#fahrt output{min-width:3.2em;text-align:center;font-weight:700;font-size:20px;text-shadow:0 0 6px #000}#fahrt span{width:100%;text-align:center;font-size:14px;color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000}
+#hint{position:fixed;right:16px;bottom:16px;margin:0;font-size:14px;color:var(--mut);text-shadow:0 0 6px #000;text-align:right}
+@media(max-width:640px){
+#panel{left:0;right:0;top:auto;bottom:0;width:auto;height:42%;clip-path:none;border-width:1px 0 0}
+#panel header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:8px 16px}
+h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(100% - 52px)}#types,#hint{display:none}
+#tools{max-width:none;left:12px;right:12px;top:12px;justify-content:flex-start}#tools button{padding:0 10px}
+#card{left:12px;right:12px;width:auto;bottom:calc(42% + 10px)}#fahrt{left:50%;bottom:calc(42% + 10px)}#fahrt span{display:none}}
+</style>
+<div id="stage" role="img" aria-label="3D city of folders" data-de-aria-label="3D-Stadt der Ordner"></div>
+<div id="labels"></div>
+<div id="fade"></div>
+<aside id="panel">
+<header><h1>Datropolis</h1><button id="spr" lang="de" aria-label="Auf Deutsch anzeigen">DE</button><p id="sum"></p>
+<div id="ordner" hidden><button id="pick" data-de="Ordner wählen">Choose folder</button><button id="again" hidden data-de="Neu einlesen">Scan again</button></div>
+<input id="q" type="search" placeholder="Search files and folders" data-de-placeholder="Datei oder Ordner suchen" aria-label="Search files and folders" data-de-aria-label="Dateien und Ordner suchen" autocomplete="off"></header>
+<nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
+<div id="kopf" hidden></div>
+<div id="list"></div>
+<div id="types"><div id="bar"></div><div id="leg"></div></div>
+</aside>
+<div id="tools">
+<button data-f="neu" aria-pressed="false" data-de="Frisch">Fresh</button>
+<button data-f="alt" aria-pressed="false" data-de="Vergessen">Forgotten</button>
+<button data-f="gross" aria-pressed="false" data-de="Speicherfresser">Space hogs</button>
+<button id="tour" aria-pressed="false" data-de="Rundflug">Flyover</button>
+<button id="renn" aria-pressed="false" data-de="Lichtrenner">Light rider</button>
+<button id="home" data-de="Übersicht">Overview</button>
+<button id="expl" hidden data-de="Im Explorer">In Explorer</button>
+<button id="merk" aria-pressed="false" data-de="Merkliste">Cleanup list</button>
+</div>
+<div id="fahrt" hidden><button id="lang" aria-label="Slower" data-de-aria-label="Langsamer">−</button><button id="stop" aria-pressed="false">Stop</button><button id="schn" aria-label="Faster" data-de-aria-label="Schneller">+</button><output id="tacho">1×</output><span data-de="Leertaste hält an, W und S ändern das Tempo">Space stops, W and S change the speed</span></div>
+<section id="card" hidden aria-live="polite"></section>
+<p id="hint"></p>
+
+<div id="scan" hidden role="dialog" aria-modal="true" aria-labelledby="scant"><div><h2 id="scant"></h2><strong id="scann"></strong><button id="scanx" data-de="Abbrechen">Cancel</button></div></div>
+<!--APP-->
+<script src="lib/three.min.js"></script>
+<script src="data/scan.js"></script><!-- missing before the first scan, then the demo city shows -->
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const APP=window.APP,L=APP?.lang||(()=>{try{return localStorage.lang}catch(e){}})()||(navigator.language.startsWith('de')?'de':'en'),DE=L==='de',LOC=DE?'de-DE':'en-US';
+const tr=(en,de)=>DE?de:en, num=(x,o)=>x.toLocaleString(LOC,o);
+if(DE){document.documentElement.lang='de';for(const e of document.querySelectorAll('*'))for(const a of[...e.attributes])if(a.name==='data-de')e.textContent=a.value;else if(a.name.startsWith('data-de-'))e.setAttribute(a.name.slice(8),a.value);
+ Object.assign($('#spr'),{textContent:'EN',lang:'en',ariaLabel:'Show in English'})}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+// ---------- Data ----------
+// scanner.py delivers window.SCAN={time,stats,tree}. Tree node: {n:name, s:bytes, a:age in days, t:type, c:[children] for folders only, k/rest: grouped files}
+// Without a scan the invented sample folders below are shown. Sample names are written as "English|German".
+const SC=window.SCAN;
+const T={video:[tr('Video','Video'),'#ff8a1f'],image:[tr('Images','Bilder'),'#29e0ff'],doc:[tr('Documents','Dokumente'),'#f2f7ff'],music:[tr('Music','Musik'),'#ff3d9a'],app:[tr('Programs','Programme'),'#ffd83d'],archive:[tr('Archives','Archive'),'#9b7bff'],other:[tr('Other','Sonstiges'),'#5fa08f']};
+const DOCS=tr('Invoice Contract Notes Letter Table Minutes Offer List','Rechnung Vertrag Notizen Bescheid Tabelle Protokoll Angebot Liste').split(' ');
+const NAME={
+ video:i=>`Clip_${String(i+1).padStart(3,'0')}.${i%4?'mp4':'mov'}`,
+ image:i=>`IMG_${2030+i*7}.${i%3?'jpg':'cr3'}`,
+ doc:i=>DOCS[i%8]+` ${i+1}.${['pdf','docx','txt','pdf','xlsx','docx'][i%6]}`,
+ music:i=>`${String(i%14+1).padStart(2,'0')} ${tr('Track','Titel')} ${i+1}.${i%2?'flac':'mp3'}`,
+ app:i=>['data','engine','setup','core','patch','assets'][i%6]+`_${i+1}.${['pak','dll','exe','bin'][i%4]}`,
+ archive:i=>`${tr('Backup','Sicherung')}_${i+1}.${['zip','7z','iso','tar'][i%4]}`,
+ other:i=>`${['cache','index','temp','log'][i%4]}_${i+1}.dat`};
+const G=1e9,files=(t,gb,age,n)=>{const w=[...Array(n)].map(()=>Math.pow(rnd(),3)+.004),S=w.reduce((a,b)=>a+b);
+ return w.map((x,i)=>({n:NAME[t](i),s:Math.round(x/S*gb*G),a:Math.round(age*(i?1+rnd()*.7:1)),t}))};
+// F(name, type, GB, age, number of files, subfolders)
+const F=(n,t,gb,a,k,c=[])=>({n:n.split('|')[DE&&n.includes('|')?1:0],c:[...c,...(k?files(t,gb,a,k):[])]});
+const root=SC?SC.tree:F("Drive D|Laufwerk D",'doc',.4,3,5,[
+ F("Photos|Fotos",'image',2,40,8,[
+  F("Norway 2024|Norwegen 2024",'image',12,640,14,[F('RAW','image',61,640,46),F("Best of|Auswahl",'image',7,600,24),F("Drone|Drohne",'video',38,640,17)]),
+  F("Wedding|Hochzeit Tina",'image',44,1500,38),F("Garden|Garten",'image',9,12,30),F("Phone|Handy",'image',57,2,44),F("Grandpa's scans|Scans von Opa",'image',21,2600,36),F("Digicam 2009|Digicam 2009",'image',14,6300,42),F("Hiking 2016|Harz 2016",'image',18,3700,32),F("Cats|Katzen",'image',6,5,26)]),
+ F('Videos','video',3,90,5,[
+  F("Films|Filme",'video',212,400,34),F("Series|Serien",'video',10,200,5,[F("Season 1|Staffel 1",'video',46,900,10),F("Season 2|Staffel 2",'video',52,700,10),F("Season 3|Staffel 3",'video',49,200,8)]),
+  F("Holiday films|Urlaubsfilme",'video',73,2100,18),F("Editing projects|Schnittprojekte",'video',118,9,22),F("Screen recordings|Bildschirmaufnahmen",'video',26,30,16)]),
+ F("Documents|Dokumente",'doc',.3,1,14,[
+  F("Taxes|Steuer",'doc',.2,20,6,[F('2015','doc',.3,4100,18),F('2020','doc',.5,2200,22),F('2025','doc',.6,20,24)]),
+  F("Contracts|Verträge",'doc',.7,150,20),F("Applications 2011|Bewerbungen 2011",'doc',.4,5600,16),F("Manuals|Anleitungen",'doc',3.1,800,28),F("Recipes|Rezepte",'doc',.6,8,30),F("University|Studium",'doc',4.2,6800,36)]),
+ F("Music|Musik",'music',1,300,8,[F("Collection|Sammlung",'music',84,60,40),F("Audiobooks|Hörbücher",'music',31,900,20),F('Mixtapes 2004','music',7,8000,34),F("Own recordings|Eigene Aufnahmen",'music',12,14,16)]),
+ F("Projects|Projekte",'app',.5,4,6,[
+  F("Model railway|Modellbahn",'doc',4,70,18),F("3D printing|3D-Druck",'other',16,6,30),F("Old website|Webseite alt",'doc',2.3,4300,26),F("Home automation|Heimautomatisierung",'app',1.8,1,24),F('Blender','archive',39,3,22)]),
+ F("Games|Spiele",'app',2,25,5,[F("Space simulator|Weltraumsimulator",'app',134,25,30),F("Racing game|Rennspiel",'app',88,500,24),F("City builder|Aufbauspiel",'app',41,60,20),F("Classics|Klassiker",'app',9,4900,26)]),
+ F('Downloads','archive',34,0,26,[F("Installers|Installationen",'app',27,190,24),F("Unpacked|Entpackt",'other',19,1100,20)]),
+ F("Backups|Sicherungen",'archive',6,2300,3,[F('Laptop 2013','archive',190,4800,12),F("Phone 2017|Handy 2017",'archive',58,3400,9),F("Daily|Täglich",'archive',96,0,14)]),
+ F('System','other',8,1,18,[F('Cache','other',23,0,30),F("Logs|Protokolle",'other',3,0,22),F("Drivers|Treiber",'app',6,1300,18)])]);
+const sumUp=(o,p)=>{o.p=p;if(o.rest&&!o.n)o.n=tr(`${num(o.k)} smaller files`,`${num(o.k)} kleinere Dateien`);if(!o.c)return;o.s=0;if(o.c.length)o.a=1e9;o.k=0;o.by={};
+ for(const x of o.c){sumUp(x,o);o.s+=x.s;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;
+  if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
+ o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';o.c.sort((a,b)=>b.s-a.s)};
+sumUp(root,null);
+const size=b=>{const u=[tr('bytes','Byte'),'KB','MB','GB','TB'];let i=0;while(b>=1000&&i<4){b/=1000;i++}return num(b,{maximumFractionDigits:b<10&&i?1:0})+' '+u[i]};
+const RT=new Intl.RelativeTimeFormat(L,{numeric:'auto'}),ago=d=>d<60?RT.format(-d,'day'):d<730?RT.format(-Math.round(d/30.4),'month'):RT.format(-Math.floor(d/365),'year');
+const path=o=>o.p?(SC?path(o.p).replace(/\\$/,'')+'\\':path(o.p)+' / ')+o.n:o.n, col=o=>T[o.t][1];
+const OLD=1826, glow=a=>a<30?1:a<365?.62:a<OLD?.36:.1;
+const some=(o,f)=>f(o)||!!o.c&&o.c.some(x=>some(x,f));
+
+// ---------- City plan ----------
+function squarify(items,x,z,w,d){ // [{o,v}] -> rectangles, as square as possible
+ const out=[];let S=items.reduce((a,i)=>a+i.v,0),i=0;const k=w*d/S;
+ const worst=(r,s,l)=>{let m=0;for(const q of r){const e=s/l,b=q.v*k/e;m=Math.max(m,e/b,b/e)}return m};
+ while(i<items.length){const l=Math.min(w,d);let r=[items[i]],s=items[i].v*k;i++;
+  while(i<items.length&&worst([...r,items[i]],s+items[i].v*k,l)<=worst(r,s,l)){s+=items[i].v*k;r.push(items[i++])}
+  const e=s/l;let p=0;
+  for(const q of r){const b=q.v*k/e;out.push(w>=d?{o:q.o,x,z:z+p,w:e,d:b}:{o:q.o,x:x+p,z,w:b,d:e});p+=b}
+  if(w>=d){x+=e;w-=e}else{z+=e;d-=e}}
+ return out}
+const CITY=120,GAP=6,CAP=48,ZONES=28;
+let cur=root,B=[],D=[],nodes=[],sel=null,hov=null,filt='',typ='',q='';
+
+// ---------- Scene ----------
+let gl;try{gl=new THREE.WebGLRenderer({antialias:true})}catch(e){}
+if(!gl){$('#stage').innerHTML='<p style="padding:40vh 24px 0 46vw">'+tr('WebGL is not available here. The list on the left still works.','WebGL ist hier nicht verfügbar. Die Liste links funktioniert trotzdem.')+'</p>'}
+if(window.THREE)THREE.ColorManagement.enabled=false;
+if(gl){gl.outputColorSpace=THREE.LinearSRGBColorSpace;gl.setPixelRatio(Math.min(devicePixelRatio,1.75));$('#stage').append(gl.domElement)}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(48,1,.3,900),U={t:{value:0},grow:{value:1},fs:{value:250}};
+const FOG='uniform float fs;float fogf(vec3 w){float d=distance(w,cameraPosition)/fs;return exp(-d*d);} const vec3 BG=vec3(.008,.027,.05);';
+const boxGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
+const bMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
+ attribute vec3 aCol;attribute vec4 aSt;uniform float grow;varying vec3 vP,vS,vN,vCo,vW;varying vec4 vSt;
+ void main(){vP=position+vec3(.5,0.,.5);vS=vec3(length(instanceMatrix[0]),length(instanceMatrix[1]),length(instanceMatrix[2]));vN=normal;vCo=aCol;vSt=aSt;
+ vec4 p=instanceMatrix*vec4(position,1.);p.y*=clamp(grow*1.6-aSt.w*.6,0.,1.);vec4 w=modelMatrix*p;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`varying vec3 vP,vS,vN,vCo,vW;varying vec4 vSt;uniform float t;${FOG}
+ float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+ void main(){vec3 a=abs(vN),P=vP*vS;vec2 p=a.x>.5?P.zy:a.y>.5?P.xz:P.xy,s=a.x>.5?vS.zy:a.y>.5?vS.xz:vS.xy;
+ vec2 e=min(p,s-p);float d=min(e.x,e.y),fw=max(fwidth(d),.001);
+ float mk=step(1.5,vSt.z),g=max(vSt.x,mk*.8),lit=vSt.y,sl=mod(vSt.z,2.);vec3 vC=mix(vCo,vec3(1.,.13,.2)*(.8+.35*sin(t*3.)),mk);
+ float line=1.-smoothstep(.05,.05+fw*1.6,d),halo=exp(-d*3.2);
+ vec3 c=vC*(.035+.05*g)+BG*.7;
+ if(a.y<.5){vec2 cell=vec2(.55,.8),id=floor(p/cell),f=fract(p/cell);
+  float win=step(.22,f.x)*step(f.x,.78)*step(.3,f.y)*step(f.y,.72);
+  float on=step(1.-(.08+.5*g),h(id+floor(vS.xy*7.)+vSt.w*91.));
+  float far=clamp(1.4-length(fwidth(p))*2.6,0.,1.);
+  c+=mix(vC,vec3(1.),.25)*mix(.22*(.08+.5*g),win*on,far)*(.12+.75*g);
+  c+=vC*.22*g*exp(-P.y*.35);}
+ else c+=vC*.1*g;
+ c+=mix(vC,vec3(1.),.35*g)*line*(.2+.95*g)+vC*halo*.4*g;
+ c=mix(c*.13+BG*.3,c,lit);
+ c+=(vec3(1.)*line*.9+vC*.25)*sl;
+ gl_FragColor=vec4(mix(BG,c,fogf(vW)),1.);}`});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:U,transparent:true,vertexShader:'varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 vW;${FOG}float gr(float k,float w){vec2 p=vW.xz/k,f=abs(fract(p-.5)-.5)/fwidth(p);return (1.-min(min(f.x,f.y)/w,1.))*clamp(1.-length(fwidth(p))*1.5,0.,1.);}
+ void main(){float f=fogf(vW);vec3 c=BG*.8+vec3(.03,.42,.55)*(gr(3.,1.2)*.22+gr(15.,1.6)*.55);gl_FragColor=vec4(mix(BG,c,f),mix(1.,.8,f));}`}));
+scene.add(ground);
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
+ fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+vec3(.02,.3,.42)*exp(-y*13.)*.75+vec3(.3,.1,.02)*exp(-y*30.)*(.5+.5*v.x)*.8,1.);}`})));
+const trailMat=c=>new THREE.ShaderMaterial({uniforms:{t:U.t,fs:U.fs,c:{value:new THREE.Color(c)},o:{value:rnd()},v:{value:.03+rnd()*.035}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ vertexShader:'attribute float u;varying float vu,vy;varying vec3 vW;void main(){vu=u;vy=position.y;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform float t,o,v;uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=fract(vu-t*v-o),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd)*b*fogf(vW),1.);}`});
+let city=null,mesh=null,inst=[];
+const M=new THREE.Matrix4();
+
+// Collective building: you can fly in like into a folder, but it is none. Its entries keep their real path.
+function sammel(rest,p){const o={n:tr(`${num(rest.length)} more`,`${num(rest.length)} weitere`),p,c:rest,rest:true,virt:true,s:0,a:1e9,k:0,by:{}};
+ for(const x of rest){o.s+=x.s;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
+ o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';return o}
+const echt=o=>{while(o.virt)o=o.p;return o};
+function plan(){
+ B=[];D=[];
+ const full=cur.c.filter(o=>o.c?.length),dirs=full.slice(0,ZONES),small=new Set(dirs),loose=cur.c.filter(o=>!small.has(o));if(!cur.c.length){nodes=[];return}
+ let zones=dirs.map(o=>({o,kids:o.c}));
+ if(loose.length)zones.push({o:cur,kids:loose,loose:true});
+ for(const z of zones){z.s=z.kids.reduce((a,x)=>a+x.s,0);
+  z.show=z.kids.slice(0,CAP);const rest=z.kids.slice(CAP);
+  if(rest.length)z.show.push(sammel(rest,z.o))}
+ const mx=Math.max(1,...zones.map(z=>z.s));
+ const cells=squarify(zones.map(z=>({o:z,v:Math.pow(z.s/mx,.45)+.12})).sort((a,b)=>b.v-a.v),-CITY/2,-CITY/2,CITY,CITY);
+ const top=Math.max(...zones.flatMap(z=>z.show.map(x=>x.s)));
+ for(const c of cells){const g=Math.min(GAP,c.w*.3,c.d*.3),z=c.o,x=c.x+g/2,zz=c.z+g/2,w=c.w-g,d=c.d-g,m=Math.max(1,...z.show.map(k=>k.s));
+  D.push({o:z.o,loose:z.loose,g,name:z.loose?(z.kids.some(k=>k.c)?tr('Smaller folders and files','Kleinere Ordner und Dateien'):tr('Loose files','Lose Dateien')):z.o.n,s:z.s,cell:c,x,z:zz,w,d,c:col(z.o)});
+  for(const r of squarify(z.show.map(o=>({o,v:Math.pow(o.s/m,.4)+.1})).sort((a,b)=>b.v-a.v),x+g/6,zz+g/6,w-g/3,d-g/3)){
+   const f=.74;let bw=r.w*f,bd=r.d*f;bw=Math.min(bw,bd*1.7,13);bd=Math.min(bd,bw*1.7,13);
+   const k=Math.max(0,Math.log10(r.o.s/1e5)/Math.log10(Math.max(top,1e6)/1e5));
+   B.push({o:r.o,x:r.x+r.w/2,z:r.z+r.d/2,w:bw,d:bd,h:.5+Math.pow(k,3)*36})}}
+ // Streets for the flyover: corners of the districts and the stretches between them
+ const key=(x,z)=>x.toFixed(1)+','+z.toFixed(1),N=new Map;
+ const add=(x,z)=>{const k=key(x,z);if(!N.has(k))N.set(k,{x,z,e:new Set});return N.get(k)};
+ for(const {cell:c} of D)for(const x of[c.x,c.x+c.w])for(const z of[c.z,c.z+c.d])add(x,z);
+ const all=[...N.values()];
+ for(const {cell:c} of D)for(const [ax,z0,z1,v] of[[c.x,c.z,c.z+c.d,1],[c.x+c.w,c.z,c.z+c.d,1],[c.z,c.x,c.x+c.w,0],[c.z+c.d,c.x,c.x+c.w,0]]){
+  const on=all.filter(n=>Math.abs((v?n.x:n.z)-ax)<.1&&(v?n.z:n.x)>z0-.1&&(v?n.z:n.x)<z1+.1).sort((a,b)=>v?a.z-b.z:a.x-b.x);
+  for(let i=1;i<on.length;i++){on[i-1].e.add(on[i]);on[i].e.add(on[i-1])}}
+ nodes=all;
+}
+function buildScene(){
+ if(city){scene.remove(city);city.traverse(o=>{if(o.geometry&&o.geometry!==boxGeo)o.geometry.dispose();if(o.material&&o.material!==bMat)o.material.dispose()})}
+ city=new THREE.Group();inst=[];
+ for(const b of B){const L=[];
+  if(b.o.c&&b.h>7)L.push([1,0,.62],[.72,.62,.25],[.42,.87,.13],[.05,1,.16]);
+  else if(b.h>16)L.push([1,0,.86],[.7,.86,.14]);else L.push([1,0,1]);
+  b.i=[];for(const l of L){b.i.push(inst.length);inst.push([b,l])}}
+ const n=inst.length,g=boxGeo.clone(),C=new Float32Array(n*3),S=new Float32Array(n*4),k=new THREE.Color;
+ mesh=new THREE.InstancedMesh(g,bMat,n);
+ inst.forEach(([b,l],i)=>{const w=Math.max(b.w*l[0],.16),d=Math.max(b.d*l[0],.16);
+  M.makeScale(w,b.h*l[2],d).setPosition(b.x,b.h*l[1],b.z);mesh.setMatrixAt(i,M);k.set(col(b.o)).toArray(C,i*3);
+  S[i*4+3]=Math.min(1,Math.hypot(b.x,b.z)/85)});
+ g.setAttribute('aCol',new THREE.InstancedBufferAttribute(C,3));g.setAttribute('aSt',new THREE.InstancedBufferAttribute(S,4));
+ mesh.frustumCulled=false;const mir=new THREE.InstancedMesh(g,bMat,n);mir.instanceMatrix=mesh.instanceMatrix;mir.scale.y=-1;mir.frustumCulled=false;
+ city.add(mesh,mir);
+ for(const d of D){const y=.06;
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.d).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.07,depthWrite:false}));
+  pl.position.set(d.x+d.w/2,y,d.z+d.d/2);pl.renderOrder=2;pl.userData.d=d;d.pl=pl;
+  const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[0,0],[1,0],[1,1],[0,1]].map(p=>new THREE.Vector3(d.x+p[0]*d.w,y+.02,d.z+p[1]*d.d))),new THREE.LineBasicMaterial({color:d.c,transparent:true,opacity:.8}));ln.renderOrder=3;
+  const o=d.g*.2,x0=d.x-o,x1=d.x+d.w+o,z0=d.z-o,z1=d.z+d.d+o,pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]],pos=[],u=[],len=2*(x1-x0+z1-z0);let run=0;
+  for(let i=0;i<4;i++){const [a,b]=[pts[i],pts[i+1]],l=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]),r0=run/len,r1=(run+l)/len;run+=l;
+   pos.push(a[0],0,a[1],b[0],0,b[1],b[0],.9,b[1],a[0],0,a[1],b[0],.9,b[1],a[0],.9,a[1]);u.push(r0,r1,r1,r0,r1,r0)}
+  const tg=new THREE.BufferGeometry;tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('u',new THREE.Float32BufferAttribute(u,1));
+  const tr=new THREE.Mesh(tg,trailMat(rnd()<.5?'#ff8a1f':'#29e0ff'));tr.renderOrder=4;city.add(pl,ln,tr)}
+ scene.add(city);light();
+}
+const DAY={neu:o=>o.a<30,alt:o=>o.a>=OLD};
+let bigCut=0;
+const hit=o=>(!filt||(filt==='gross'?o.s>=bigCut:DAY[filt](o)))&&(!typ||(o.c?!!o.by[typ]&&o.t===typ:o.t===typ))&&(q.length<2||some(o,x=>x.n.toLowerCase().includes(q)));
+function light(){ // brightness of each building: age, filter, selection
+ const s=B.map(b=>b.o.s).sort((a,b)=>b-a);bigCut=s[Math.min(9,s.length-1)]||0;
+ if(!mesh)return;const A=mesh.geometry.attributes.aSt;
+ for(const b of B){const on=hit(b.o),act=filt||typ||q.length>1;b.on=on;
+  for(const i of b.i){A.array[i*4]=act&&on?Math.max(glow(b.o.a),.75):glow(b.o.a);A.array[i*4+1]=on?1:0;A.array[i*4+2]=(b===hov||b===sel?1:0)+(gemerkt(b.o)?2:0)}}
+ A.needsUpdate=true}
+
+// ---------- Labels ----------
+let labs=[];
+function makeLabels(){const L=$('#labels');L.innerHTML='';labs=[];
+ const mk=(html,cls,c,x,y,z,go)=>{const e=document.createElement('button');e.innerHTML=html;e.className=cls;e.style.setProperty('--c',c);e.tabIndex=-1;e.onclick=go;L.append(e);labs.push({e,v:new THREE.Vector3(x,y,z),w:e.offsetWidth,h:e.offsetHeight})};
+ if(D.length>1)for(const d of [...D].sort((a,b)=>b.s-a.s)){const t=Math.max(...B.filter(b=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d).map(b=>b.h));
+  mk(esc(d.name)+`<small>${size(d.s)}</small>`,'d',d.c,d.x+d.w/2,t+3,d.z+d.d/2,()=>d.loose||enter(d.o))}
+ for(const b of [...B].sort((a,b)=>b.o.s-a.o.s).slice(0,D.length>1?14:24))mk(esc(b.o.n),'',col(b.o),b.x,b.h*1.02+.6,b.z,()=>pick(b))}
+const V=new THREE.Vector3;
+function placeLabels(){const used=[];for(const l of labs){V.copy(l.v).project(cam);
+ const x=(V.x*.5+.5)*W-l.w/2,y=(-V.y*.5+.5)*H-l.h;
+ let ok=V.z<1&&x>free.x-l.w*.3&&x+l.w<W+20&&y>66&&y+l.h<Math.min(free.b,H-44)&&U.grow.value>.6;
+ if(ok)for(const r of used)if(x<r[0]+r[2]+4&&x+l.w+4>r[0]&&y<r[1]+r[3]+2&&y+l.h+2>r[1]){ok=false;break}
+ if(ok)used.push([x,y,l.w,l.h]);l.e.style.visibility=ok?'visible':'hidden';l.e.style.transform=`translate(${x|0}px,${y|0}px)`}}
+
+// ---------- Camera ----------
+let W=1,H=1,free={x:0,b:1};
+const HOME={x:0,z:0,y:4,r:150,a:.62,p:.62},C={...HOME},G2={...HOME};
+function resize(){W=innerWidth;H=innerHeight;const p=$('#panel').getBoundingClientRect(),small=W<=640;free=small?{x:0,b:p.top}:{x:p.right,b:H};
+ if(!gl)return;gl.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,small?0:-p.right/2,small?(H-p.top)/2:0,W,H);
+ HOME.r=Math.max(135,158*H/(W-free.x),140*H/free.b);U.fs.value=Math.max(250,HOME.r*1.6);cam.updateProjectionMatrix()}
+const home=()=>Object.assign(G2,HOME);
+let tour=null;const tp=new THREE.Vector3,tl=new THREE.Vector3;
+let tempo=1,halt=false,gang=1; // gang follows the speed smoothly, so braking and starting do not jerk
+function fahrt(f){if(f)tempo=Math.max(.25,Math.min(3,tempo*f)),halt=false;else halt=!halt;zeigFahrt()}
+function zeigFahrt(){$('#fahrt').hidden=!tour;$('#stop').textContent=halt?tr('Go on','Weiter'):tr('Stop','Anhalten');$('#stop').setAttribute('aria-pressed',halt);$('#tacho').textContent=num(tempo,{maximumFractionDigits:2})+'×'}
+let tief=false,roll=0; // tief: ride at the height of the light trails instead of the flyover
+function setTour(on,t=false){$('#tour').setAttribute('aria-pressed',on&&!t);$('#renn').setAttribute('aria-pressed',on&&t);tief=t;
+ if(!on){if(tour){home()}tour=null;halt=false;zeigFahrt();return}
+ if(tour)return; // only the height changes
+ const n=[...nodes].sort((a,b)=>b.e.size-a.e.size)[0];if(!n){$('#tour').setAttribute('aria-pressed',false);$('#renn').setAttribute('aria-pressed',false);return}const inn=m=>Math.abs(m.x)<CITY/2-1&&Math.abs(m.z)<CITY/2-1;tour={a:n,b:[...n.e].sort((a,b)=>inn(b)-inn(a))[0],k:0};tp.copy(cam.position);tl.set(C.x,C.y,C.z);halt=false;gang=1;zeigFahrt()}
+function fly(dt){const l=Math.hypot(tour.b.x-tour.a.x,tour.b.z-tour.a.z);gang+=((halt?0:tempo)-gang)*(calm?1:1-Math.exp(-dt*4));tour.k+=dt*(tief?24:15)*gang;
+ if(tour.k>=l){const o=[...tour.b.e].filter(n=>n!==tour.a),dx=tour.b.x-tour.a.x,dz=tour.b.z-tour.a.z,
+   inner=o.filter(n=>Math.abs(n.x)<CITY/2-1&&Math.abs(n.z)<CITY/2-1),c=inner.length&&Math.random()<.7?inner:o,n=c[Math.random()*c.length|0]||tour.a;
+  tour={a:tour.b,b:n,k:tour.k-l}}
+ const L=Math.hypot(tour.b.x-tour.a.x,tour.b.z-tour.a.z)||1,k=tour.k/L,x=tour.a.x+(tour.b.x-tour.a.x)*k,z=tour.a.z+(tour.b.z-tour.a.z)*k,ux=(tour.b.x-tour.a.x)/L,uz=(tour.b.z-tour.a.z)/L;
+ const s=1-Math.exp(-dt*(tief?6:3)),s2=1-Math.exp(-dt*(tief?4:1.8)),vor=tief?16:22;V.set(x,tief?.8:3.6,z);tp.lerp(V,s);V.set(x+ux*vor,tief?1.5:5.5,z+uz*vor);tl.lerp(V,s2);cam.position.copy(tp);cam.lookAt(tl);
+ // Banking: angle between view and street
+ const bx=tl.x-tp.x,bz=tl.z-tp.z,q=(bx*uz-bz*ux)/(Math.hypot(bx,bz)||1);roll+=((tief&&!calm?-q*.45:0)-roll)*s;cam.rotateZ(roll);blick(tief?66:48,s)}
+const blick=(f,s)=>{if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*s;cam.updateProjectionMatrix()}};
+const keys=new Set;
+function drive(dt){if(keys.size){const v=dt*C.r*.7,s=Math.sin(C.a),c=Math.cos(C.a),f=(keys.has('w')-keys.has('s'))*v,r=(keys.has('d')-keys.has('a'))*v;
+  G2.x+=-s*f+c*r;G2.z+=-c*f-s*r;G2.x=Math.max(-90,Math.min(90,G2.x));G2.z=Math.max(-90,Math.min(90,G2.z))}
+ const k=calm?1:1-Math.exp(-dt*5);for(const i in C)C[i]+=(G2[i]-C[i])*k;
+ cam.position.set(C.x+Math.sin(C.a)*Math.cos(C.p)*C.r,C.y+Math.sin(C.p)*C.r,C.z+Math.cos(C.a)*Math.cos(C.p)*C.r);cam.lookAt(C.x,C.y,C.z);blick(48,k)}
+
+// ---------- Controls ----------
+function draw(){
+ $('#crumb').innerHTML='';for(let o=cur,a=[];;o=o.p){a.unshift(o);if(!o.p){a.forEach(x=>{const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>enter(x);$('#crumb').append(b)});break}}
+ $('#merk').setAttribute('aria-pressed',zeigM);$('#kopf').hidden=!zeigM;
+ const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
+ $('#sum').textContent=zahl+(SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
+ if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;
+ const found=[];if(q.length>1)(function w(o){for(const x of o.c){if(x.n.toLowerCase().includes(q))found.push(x);if(x.c)w(x)}})(root);
+ const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,150),m=items[0]?.s||1,L=$('#list');
+ L.innerHTML=items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`;
+ L.onclick=e=>{const b=e.target.closest('button');if(b)b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
+ const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
+ $('#bar').innerHTML=ts.map(t=>`<i style="--c:${T[t][1]};--f:${cur.by[t]/(cur.s||1)}"></i>`).join('');
+ $('#leg').innerHTML=ts.map(t=>`<button data-t="${t}" aria-pressed="${typ===t}" style="--c:${T[t][1]}">${T[t][0]}</button>`).join('');
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',filt===b.dataset.f))}
+function card(o,fest){const c=$('#card');if(!o){c.hidden=true;return}
+ c.hidden=false;c.style.setProperty('--c',col(o));
+ c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><strong>${size(o.s)}</strong><p>${T[o.t][0]}${tr(', last changed ',', zuletzt geändert ')}${ago(o.a)}</p><p>${num(o.s/(root.s||1)*100,{maximumFractionDigits:o.s/root.s<.01?3:1})}${tr('% of everything',' % von allem')}</p><p>${esc(path(o.p))}</p>`+(fest&&!o.rest?`<div class="akt">${HELF&&SC?'<button data-w="auf">'+tr('Open','Öffnen')+'</button><button data-w="zeig">'+tr('Show in Explorer','Im Explorer zeigen')+'</button>':''}${SC?'<button data-w="pfad">'+tr('Copy path','Pfad kopieren')+'</button>':''}<button data-w="merk">${gemerkt(o)?tr('Take off the list','Von der Merkliste nehmen'):tr('Mark for cleanup','Vormerken')}</button></div><p id="melde"></p>`:'');
+ const akt=c.querySelector('.akt');if(akt)akt.onclick=e=>{const w=e.target.dataset.w;if(w==='pfad')navigator.clipboard.writeText(path(o)).then(()=>melde(tr('Path copied','Pfad kopiert')),()=>melde(tr('Copying did not work','Kopieren hat nicht geklappt')));else if(w==='merk')merke(o);else if(w)oeffne(o,w==='zeig')}
+ c.firstChild.onclick=()=>{sel=null;card();light();draw()}}
+// ---------- Cleanup list ----------
+// Entry: {p:path, s:bytes, k:files if it is a folder, a:age, t:type}. A marked folder covers everything inside.
+let M0=new Map,zeigM=false;const SEP=SC?'\\':' / ';
+const markbar=o=>!!o&&!!o.p&&!o.rest&&!o.virt;
+function durch(o){for(let x=o.p;x;x=x.p)if(!x.virt&&M0.has(path(x)))return x;return null}
+const gemerkt=o=>M0.size>0&&!o.rest&&(M0.has(path(o))||!!durch(o));
+function finde(p){let o=root,w=path(root);if(p===w)return o;w=w.replace(/\\$/,'')+SEP;if(!p.startsWith(w))return undefined; // undefined: other folder, null: no longer there
+ for(const n of p.slice(w.length).split(SEP)){o=o.c?.find(x=>x.n===n&&!x.rest);if(!o)return null}return o}
+let sz;function sichern(neu=true){const v=[...M0.values()].filter(e=>finde(e.p)!==null),n=v.length;
+ $('#merk').textContent=n?tr('Cleanup list ','Merkliste ')+`${num(n)}, ${size(v.reduce((a,e)=>a+e.s,0))}`:tr('Cleanup list','Merkliste');
+ if(HELF&&SC&&neu){clearTimeout(sz);sz=setTimeout(()=>ruf('/marks/save',{marks:[...M0.values()]}).catch(()=>melde(tr('List not saved, please restart Datropolis','Merkliste nicht gespeichert, bitte Datropolis neu starten'))),300)}}
+function merke(o){if(!markbar(o))return;const p=path(o),d=durch(o);
+ if(d){melde(tr(`Already covered by the marked folder “${d.n}”`,`Steckt schon im vorgemerkten Ordner „${d.n}“`));return}
+ if(M0.has(p))M0.delete(p);else{for(const k of M0.keys())if(k.startsWith(p+SEP))M0.delete(k);M0.set(p,{p,s:o.s,k:o.c?o.k:0,a:o.a,t:o.t})}
+ sichern();light();draw();if(sel&&!$('#card').hidden)card(sel.o,true)}
+function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),K=$('#kopf');
+ K.innerHTML=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>`+(v.length?`<div><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'');
+ K.onclick=e=>{const b=e.target,w=b.dataset.w;
+  if(w==='kop')navigator.clipboard.writeText(da.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
+  if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l],{type:'text/csv'}));a.download=tr('Datropolis cleanup list.csv','Datropolis Merkliste.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  if(w==='leer'){if(b.dataset.ja){M0.clear();sichern();light();draw()}else{b.dataset.ja=1;b.textContent=tr('Really clear?','Wirklich leeren?')}}};
+ $('#list').innerHTML=v.map((e,i)=>{const o=finde(e.p),n=e.p.lastIndexOf(SEP);return`<div class="z${o===null?' weg':''}"><button class="h${e.k?' dir':''}" data-i="${i}"><b>${esc(e.p.slice(n+SEP.length))}</b><span>${size(e.s)}</span><em>${o===null?tr('Already gone. ','Schon weg. '):o===undefined?tr('Other scan. ','Anderer Scan. '):''}${esc(e.p.slice(0,n))}</em></button><button class="mk" data-i="${i}" aria-pressed="true" aria-label="${tr('Take off the list','Von der Merkliste nehmen')}"></button></div>`}).join('')||`<p style="padding:16px">${tr('Nothing marked yet. Use the box next to an entry, the M key or a right click on a building.','Noch nichts vorgemerkt. Das Kästchen neben einem Eintrag, die Taste M oder ein Rechtsklick auf ein Gebäude setzt etwas auf die Liste.')}</p>`;
+ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=v[b.dataset.i];
+  if(b.className==='mk'){M0.delete(x.p);sichern();light();draw();return}
+  const o=finde(x.p);if(o)go(o);else melde(o===null?tr('No longer there','Gibt es nicht mehr'):tr('Belongs to another scan','Gehört zu einem anderen Scan'))}}
+$('#merk').onclick=()=>{zeigM=!zeigM;draw()};
+
+// ---------- Talking to datropolis.py ----------
+const HELF=APP?.key,MSG={opened:['Opened','Geöffnet'],revealed:['Shown in Explorer','Im Explorer gezeigt'],program:['Datropolis does not start programs, shown in Explorer instead','Programme startet Datropolis nicht, im Explorer gezeigt'],
+ outside:['Not inside the scanned folder','Liegt nicht im eingelesenen Ordner'],gone:['No longer there, please scan again','Gibt es nicht mehr, bitte neu einlesen'],nofolder:['Folder not found','Ordner nicht gefunden'],busy:['A scan is already running','Es wird schon eingelesen'],
+ denied:['This folder cannot be read','Dieser Ordner lässt sich nicht lesen'],cancelled:['Scan cancelled','Einlesen abgebrochen'],dialog:['The folder dialog did not open','Der Ordnerdialog ging nicht auf'],reload:['Datropolis was restarted, please reload','Datropolis wurde neu gestartet, bitte neu laden'],
+ off:['Datropolis is no longer running, please start it again','Datropolis läuft nicht mehr, bitte neu starten']};
+const text=c=>MSG[c]?tr(...MSG[c]):tr('That did not work','Das hat nicht geklappt')+(String(c).startsWith('failed:')?': '+c.slice(7):'');
+const HINT=$('#hint').textContent=HELF&&SC?tr('Double click opens, right click or M marks, drag to turn, right drag to move, WASD flies, Esc goes up','Doppelklick öffnet, Rechtsklick oder M merkt vor, Ziehen dreht, rechts ziehen schiebt, WASD fliegt, Esc geht hoch'):tr('Drag to turn, wheel to zoom, right drag to move, WASD flies, Esc goes up','Ziehen dreht, Rad zoomt, rechts ziehen schiebt, WASD fliegt, Esc geht hoch');
+let mz;function melde(t){let e=$('#melde');if(!e||$('#card').hidden){e=$('#hint');e.textContent=t;clearTimeout(mz);mz=setTimeout(()=>e.textContent=HINT,6000)}else e.textContent=t}
+async function ruf(weg,d){let r;try{r=await fetch(weg,{method:'POST',headers:{'X-Key':HELF},body:JSON.stringify(d||{})})}catch(e){throw 'off'}const j=await r.json();if(!r.ok)throw j;return j}
+const oeffne=(o,zeigen)=>ruf('/open',{path:path(o),reveal:!!zeigen}).then(c=>melde(text(c)),c=>melde(text(c)));
+async function lies(d){try{if(await ruf('/scan',d)==='none')return;verfolge()}catch(c){melde(text(c))}}
+async function verfolge(){const x=$('#scan');let da=false;for(;;){let j;try{j=await ruf('/scan/status')}catch(c){x.hidden=true;melde(text(c));return}
+  if(!j.running){if(j.error){x.hidden=true;melde(text(j.error))}else location.reload();return}
+  if(!da){da=true;x.hidden=false;$('#scanx').focus()}$('#scant').textContent=tr('Reading ','Lese ')+j.root;$('#scann').textContent=num(j.files)+tr(' files',' Dateien');await new Promise(r=>setTimeout(r,300))}}
+$('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/lang',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
+if(HELF){setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
+ $('#pick').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
+ ruf('/scan/status').then(j=>j.running&&verfolge()).catch(()=>{});
+ if(SC){$('#again').hidden=false;$('#again').onclick=()=>lies({again:true});$('#expl').hidden=false;$('#expl').onclick=()=>oeffne(echt(cur));
+  ruf('/marks').then(l=>{for(const e of l)if(!M0.has(e.p))M0.set(e.p,e);sichern(false);light();draw()}).catch(()=>{})}}
+let lo=null,lz=0;const doppelt=o=>{const t=performance.now(),j=o===lo&&t-lz<500;lo=j?null:o;lz=t;return j&&HELF&&SC&&!o.rest&&(oeffne(o),true)};
+
+function pick(b){if(b.o.c)return enter(b.o);if(doppelt(b.o))return;sel=b;light();card(b.o,true);draw();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}
+function go(o){if(o.c)return enter(o);if(doppelt(o))return;const f=()=>{const b=B.find(b=>b.o===o)||B.find(b=>b.o.virt&&b.o.c.includes(o));if(b){sel=b;light();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}card(o,true);draw()};
+ if(cur.c.includes(o))f();else enter(o.p,f)}
+let busy=0;
+function enter(o,then){if(busy)return;const t=tour,tt=tief;if(o===cur){sel=null;card();light();draw();home();then?.();return}
+ const b=B.find(b=>b.o===o),d=D.find(d=>d.o===o&&!d.loose);
+ let her=null;for(let x=cur;x;x=x.p)if(x.p===o)her=x; // going up: the folder we come from
+ const swap=()=>{setTour(false);cur=o;sel=hov=null;card();plan();buildScene();makeLabels();draw();$('#list').scrollTop=0;const v=her&&(D.find(d=>d.o===her&&!d.loose)||B.find(b=>b.o===her||b.o.virt&&b.o.c.includes(her)));
+  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;if(t)setTour(true,tt);then?.()};
+ if(calm||!gl)return swap();
+ busy=1;if(b)Object.assign(G2,{x:b.x,z:b.z,y:b.h/2,r:9,p:.3});else if(d)Object.assign(G2,{x:d.x+d.w/2,z:d.z+d.d/2,r:30,p:.5});
+ setTimeout(()=>$('#fade').style.opacity=1,b||d?260:0);setTimeout(swap,b||d?600:300)}
+const up=()=>cur.p&&enter(cur.p);
+
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();light();draw()};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=filt===b.dataset.f?'':b.dataset.f;light();draw()});
+$('#leg').onclick=e=>{const b=e.target.closest('button');if(b){typ=typ===b.dataset.t?'':b.dataset.t;light();draw()}};
+$('#tour').onclick=()=>setTour(!tour||tief);
+$('#stop').onclick=()=>fahrt();$('#lang').onclick=()=>fahrt(1/1.4142);$('#schn').onclick=()=>fahrt(1.4142);
+$('#renn').onclick=()=>setTour(!tour||!tief,true);
+$('#home').onclick=()=>{setTour(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
+addEventListener('keydown',e=>{if(!$('#scan').hidden)return;if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
+ const k={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase();
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(tour&&(e.key===' '||k==='w'||k==='s')){e.preventDefault();if(e.key!==' ')fahrt(k==='w'?1.4142:1/1.4142);else if(!e.repeat)fahrt();return}
+ if('wasd'.includes(k)&&k.length===1){if(tour)setTour(false);keys.add(k);if(e.key.startsWith('Arrow'))e.preventDefault()}
+ if(k==='m'&&!e.repeat)merke((hov||sel)?.o);
+ if(e.key==='Escape'){if(tour)setTour(false);else if(sel){sel=null;card();light();draw();home()}else up()}});
+addEventListener('keyup',e=>keys.delete({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+
+const st=$('#stage'),P=new Map,ray=new THREE.Raycaster,m2=new THREE.Vector2;let moved=0,pinch=0;
+function at(e){if(!mesh)return null;m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);
+ const h=ray.intersectObject(mesh)[0];if(h)return{b:inst[h.instanceId][0]};
+ const p=ray.intersectObjects(D.map(d=>d.pl))[0];return p?{d:p.object.userData.d}:null}
+const pan=(dx,dy)=>{const v=C.r*.0014,s=Math.sin(C.a),c=Math.cos(C.a);G2.x+=(-c*dx-s*dy)*v;G2.z+=(s*dx-c*dy)*v};
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);if(!P.size&&e.pointerType==='touch')sperre=false;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;pinch=0};
+st.onpointermove=e=>{const o=P.get(e.pointerId);
+ if(!o){if(e.pointerType==='mouse'){const h=at(e);if((h?.b||null)!==hov){hov=h?.b||null;light();if(!sel)card(hov&&!hov.o.rest?hov.o:null)}st.classList.toggle('hit',!!h)}return}
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);if(moved<6)return;
+ if(tour)setTour(false);st.classList.add('drag');
+ if(P.size===2){const[a,b]=[...P.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&!busy&&!sperre)zoom(pinch/l);pinch=l;pan(dx/2,dy/2)}
+ else if(e.buttons&2||e.shiftKey)pan(dx,dy);
+ else{G2.a-=dx*.005;G2.p=Math.max(.06,Math.min(1.5,G2.p+dy*.004))}};
+st.onpointerup=e=>{P.delete(e.pointerId);st.classList.remove('drag');if(moved<6&&e.button===2){const h=at(e);if(h?.b)merke(h.b.o)}
+ if(moved<6&&e.button===0){if(sel&&sel.o===lo&&performance.now()-lz<500){pick(sel);return} // second click, the camera is already flying
+ const h=at(e);
+ if(h?.b&&(h.b.o.virt||!h.b.o.rest))pick(h.b);else if(h?.d&&!h.d.loose&&h.d.o!==cur)enter(h.d.o);else if(sel){sel=null;card();light();draw()}}};
+st.onpointercancel=e=>{P.delete(e.pointerId);st.classList.remove('drag')};
+st.oncontextmenu=e=>e.preventDefault();
+// Further out than HOCH: one level up. Then nothing until wheel or fingers rest for a moment.
+let sperre=false,lw=0;
+function zoom(f){const HOCH=HOME.r*1.35;G2.r=Math.max(8,Math.min(HOME.r*1.4,G2.r*f));if(f>1&&cur.p&&G2.r>=HOCH){sperre=true;up()}}
+const rad=e=>{e.preventDefault();const t=e.timeStamp,ruhe=t-lw>350;lw=t;if(busy)return;if(sperre){if(!ruhe)return;sperre=false}
+ if(tour)setTour(false);zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))*.0012))};
+for(const x of[st,$('#labels')])x.addEventListener('wheel',rad,{passive:false});
+
+let last=0;
+function step(dt){if(!calm)U.t.value+=dt;U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);cam.updateMatrixWorld();gl.render(scene,cam);placeLabels()}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);requestAnimationFrame(loop)}
+function start(s){let o=root;for(const n of s?.path||[])o=o.c?.find(x=>x.c&&x.n===n)||o;cur=o;filt=s?.filt||'';typ=s?.typ||'';q=(s?.q||'').toLowerCase();$('#q').value=s?.q||'';
+ plan();resize();Object.assign(C,HOME,{r:HOME.r*1.4,a:HOME.a+.7});home();if(gl){buildScene();makeLabels();U.grow.value=calm?1:0;requestAnimationFrame(loop)}light();draw();
+ new ResizeObserver(()=>{const was=G2.r===HOME.r;resize();if(was)home()}).observe(document.body);
+ document.fonts?.ready.then(()=>gl&&makeLabels())}
+const names=o=>o.p?[...names(o.p),o.n]:[];
+window.claude?.hot?.snapshot?.(()=>({path:names(cur),filt,typ,q:$('#q').value}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

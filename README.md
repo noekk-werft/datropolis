@@ -1,0 +1,52 @@
+# Datropolis
+
+**Your folders as a neon city.** See what fills your disk, fly through it, and race the streets at the height of the light trails. [Deutsch](README.de.md)
+
+Districts are folders. Towers are the folders and files inside. Height is size, colour is file type, and light is age: fresh things glow, things nobody touched for five years stand in the dark.
+
+## Start
+
+Run `Datropolis.exe` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto the exe.
+
+The exe is not signed, so Windows may warn about an unknown publisher on the first start.
+
+## What it does
+
+- **Fly in:** click a folder. Zoom out, press Esc or use the path to go one level up.
+- **Flyover and Light rider:** let the city drive you around. Space stops, W and S change the speed.
+- **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
+- **Open:** double click a file, or show it in Explorer.
+- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone.
+- **Search** the whole scan, filter by file type.
+- English and German.
+
+Heights are compressed, so a tower twice as high is not twice as big. The list on the left has the exact numbers.
+
+## What it does not do
+
+- It never deletes, moves or changes your files.
+- It reads names, sizes and dates, not contents.
+- It sends nothing anywhere. The window talks to a small server on your own computer (127.0.0.1) that other web sites and other devices cannot use.
+- It does not start programs or scripts. A double click shows those in Explorer.
+- It does not download cloud files. OneDrive files that are only online count as 0 bytes.
+- Links and junctions are not followed. In folders with more than 300 files, the smaller ones are grouped by type, and search does not find them one by one.
+
+Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the exe to remove everything.
+
+## Run or build from source
+
+Needs Python 3.12 or newer and no packages:
+
+```
+python datropolis.py [folder]
+python -m unittest discover tests
+build\build.cmd
+```
+
+`build.cmd` creates `dist\Datropolis.exe` with PyInstaller.
+
+## Credits
+
+[three.js](https://threejs.org) 0.160.0 (MIT) and the font Chakra Petch (SIL Open Font License) are included, their licences are next to them. Inspired by SGI's fsn and by TreeSize. Built with the help of Claude (Anthropic).
+
+[MIT License](LICENSE)
