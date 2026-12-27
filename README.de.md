@@ -19,14 +19,18 @@ Im Ordner `python` liegen unveränderte, signierte Dateien von Python. Alles and
 ## Was es kann
 
 - **Sofort loslegen:** Die Stadt wächst, während noch eingelesen wird, und du kannst schon darin herumfliegen.
-- **Hineinfliegen:** Ordner anklicken. Herauszoomen, Esc oder der Pfad führen eine Ebene höher.
+- **Hineinfliegen:** Ordner anklicken. Herauszoomen, Esc oder der Pfad führen eine Ebene höher. „Übersicht“ zeigt wieder die ganze Stadt.
+- **Lose Dateien:** So heißt das Viertel mit den Dateien, die direkt im geöffneten Ordner liegen. Leere Ordner und alle Ordner nach den 28 größten stehen auch dort, dann heißt es „Kleinere Ordner und Dateien“.
+- **„… weitere“:** Ein Viertel zeigt seine 48 größten Gebäude. Der Rest steckt in diesem Sammelgebäude, ein Klick fliegt hinein.
 - **Rundflug und Lichtrenner:** Die Stadt fährt dich herum. Leertaste hält an, W und S ändern das Tempo.
-- **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. Enter bringt dich in das Gebäude vor dir.
+- **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. „Autopilot“ gibt das Steuer wieder ab. Enter bringt dich in das Gebäude vor dir.
 - **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.
-- **Öffnen:** Doppelklick auf eine Datei in der Stadt oder in der Liste, oder im Explorer zeigen.
+- **Öffnen:** Doppelklick auf eine Datei in der Stadt oder in der Liste, oder im Explorer zeigen. Der Knopf „Im Explorer“ öffnet den Ordner, in dem du gerade bist.
+- **Neu einlesen:** liest denselben Ordner noch einmal, damit die Stadt wieder stimmt.
 - **Sortieren:** Liste nach Größe oder nach Name.
-- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen. Bei Systemdateien wie `pagefile.sys` und dem Windows-Ordner warnt die Liste, und beim Kopieren der Pfade bleiben sie außen vor.
+- **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. „Anderer Scan“ heißt, dass es nicht im eingelesenen Ordner liegt. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen. Bei Systemdateien wie `pagefile.sys` und dem Windows-Ordner warnt die Liste, und beim Kopieren der Pfade bleiben sie außen vor.
 - **Foto und Video:** Stadt als PNG oder MP4 speichern. Ordnernamen kommen darin nie vor. H blendet die Bedienung aus.
+- **Leuchten:** der Neonschein um die Lichter. Ruckelt es, schaltet er sich selbst ab.
 - **Suche** im ganzen Bestand, auch mit Platzhaltern wie `*.pdf`. Filter nach Dateityp.
 - **Musik:** ein eigenes Stück als Schleife, aus, bis du sie einschaltest.
 - **Taskleiste:** „Ins Startmenü“ wählen, dann Datropolis im Startmenü mit der rechten Maustaste anheften. Heftest du das offene Fenster direkt an, landet dort vielleicht Edge.
@@ -41,7 +45,7 @@ Die Höhen sind gestaucht: Ein doppelt so hoher Turm ist nicht doppelt so groß.
 - Es sendet nichts. Das Fenster spricht mit einem kleinen Server auf deinem Rechner (127.0.0.1), den andere Webseiten und Geräte nicht nutzen können.
 - Es startet keine Programme oder Skripte. Ein Doppelklick zeigt sie im Explorer.
 - Es lädt keine Cloud-Dateien herunter. OneDrive-Dateien, die nur online liegen, zählen mit 0 Byte.
-- Verknüpfungen und Junctions werden nicht verfolgt. In Ordnern mit mehr als 300 Dateien sind die kleineren je Dateityp zusammengefasst, die Suche findet sie nicht einzeln.
+- Verknüpfungen und Junctions werden nicht verfolgt. In Ordnern mit mehr als 300 Dateien sind die kleineren je Dateityp zusammengefasst („… kleinere Dateien“), die Suche findet sie nicht einzeln.
 
 Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen und den entpackten Ordner löschen, dann ist alles weg. Falls angelegt, auch den Eintrag im Startmenü löschen.
 
