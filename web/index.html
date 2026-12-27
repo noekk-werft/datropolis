@@ -224,9 +224,9 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400).rotateX(-Math.PI/
 scene.add(ground);
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
  fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+(vec3(.02,.3,.42)*exp(-y*11.)*.8+vec3(.3,.1,.02)*exp(-y*24.)*(.5+.5*v.x)*.8)*smoothstep(0.,.075,y),1.);}`})));
-const trailMat=c=>new THREE.ShaderMaterial({uniforms:{t:U.t,fs:U.fs,c:{value:new THREE.Color(c)},o:{value:rnd()},v:{value:.03+rnd()*.035}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+const trailMat=c=>new THREE.ShaderMaterial({uniforms:{fs:U.fs,c:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  vertexShader:'attribute float u;varying float vu,vy;varying vec3 vW;void main(){vu=u;vy=position.y;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform float t,o,v;uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=fract(vu-t*v-o),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd*(.25+.75*top))*b*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`});
+ fragmentShader:`uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=clamp(vu,0.,1.),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd*(.25+.75*top))*b*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`});
 let city=null,mesh=null,inst=[];
 // Glow: draw the scene into a texture, blur its bright parts at a quarter and an eighth of the size and add them on top
 let glow1=APP?.glow!==false,RT=null;
@@ -292,9 +292,46 @@ function setze(b,l,i){const h=Math.max(b.h*(b.f??1),.03);M.makeScale(Math.max(b.
 function bleibt(o){if(gemerkt(o))return 0;if(!o.c||!M0.size)return o.s;if(o.virt)return o.c.reduce((a,x)=>a+bleibt(x),0);const p=path(o).replace(/\\$/,'')+SEP;let s=o.s;for(const e of M0.values())if(e.p.startsWith(p)&&finde(e.p))s-=e.s;return Math.max(0,s)}
 function vorschau(){for(const b of B){const s=ohne?bleibt(b.o):b.o.s;b.ziel=ohne&&s<=0&&(b.o.s>0||gemerkt(b.o))?0:s===b.o.s?1:hoch(s,b.top)/b.h}sinkt=true}
 function sinke(dt){sinkt=false;for(const b of B){const f=b.f??1,z=b.ziel??1;if(f===z)continue;b.f=calm||Math.abs(f-z)<.004?z:f+(z-f)*(1-Math.exp(-dt*4));if(b.f!==z)sinkt=true;for(const i of b.i)setze(b,inst[i][1],i)}if(mesh){mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null}}
+// Light trails: they keep to the right and take a random turn at every junction. w: corners of the way, the stop before the next junction first; k: way left to it; s: length of the tail
+// The way ahead and the tail belong to one light, others only turn into what is free. If nothing is, the light waits and its tail shrinks; with a short tail it may also turn round
+let licht=[];const LANG=45,KURZ=3,ECKEN=40,SPURW=1.1,HALT=SPURW+1,weit=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
+const richt=(a,b)=>{const l=weit(a,b);return[(b.x-a.x)/l,(b.z-a.z)/l]},rechts=(n,u,v,k=0)=>({x:n.x-SPURW*(u[1]+v[1])+u[0]*k,z:n.z+SPURW*(u[0]+v[0])+u[1]*k,n});
+const ecke=(a,b,c)=>{const u=richt(a,b),v=richt(b,c),d=u[0]*v[0]+u[1]*v[1],o=[0,0];return d>.5?[rechts(b,u,o)]:d<-.5?[rechts(b,u,o),rechts(b,v,o)]:[rechts(b,u,v)]};
+const halte=(a,b)=>rechts(b,richt(a,b),[0,0],-HALT),anfang=(a,b)=>rechts(a,richt(a,b),[0,0],SPURW),kurz=(a,b)=>weit(a,b)<SPURW*2+HALT;
+function abstand(a,b,c,d){const g=k=>Math.max(0,Math.min(a[k],b[k])-Math.max(c[k],d[k]),Math.min(c[k],d[k])-Math.max(a[k],b[k]));return Math.hypot(g('x'),g('z'))} // streets run along x or z
+const frei=(neu,l)=>licht.every(m=>{if(!m.w)return true;let s=m.k+m.s+1;for(let i=1;i<m.w.length&&s>0;i++){const a=m.w[i-1],w=weit(a,m.w[i])||1,r=Math.min(1,s/w),b={x:a.x+(m.w[i].x-a.x)*r,z:a.z+(m.w[i].z-a.z)*r};s-=w;
+  for(let j=1;j<neu.length;j++)if(!(m===l&&j===1&&(a===neu[0]||m.w[i]===neu[0]))&&abstand(a,b,neu[j-1],neu[j])<.9)return false}return true});
+function wege(a,b,um,t=0){const r=[];for(const c of b.e){if(c===a&&!um)continue;const e=ecke(a,b,c);if(!kurz(b,c))r.push([...e,halte(b,c)]);else if(t<5)for(const w of wege(b,c,false,t+1))r.push([...e,...w])}return r} // very short stretches are passed in one go
+const vorwaerts=(p,a,b)=>{let u=richt(a,b);for(let i=1;i<p.length;i++){const q=p[i-1],r=p[i];if(q.n!==r.n)u=richt(q.n,r.n);else continue;if((r.x-q.x)*u[0]+(r.z-q.z)*u[1]<0)return false}return true};
+const misch=o=>o.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function kopf(l){let k=l.k,i=1;for(;i<l.w.length-1&&k>weit(l.w[i-1],l.w[i]);i++)k-=weit(l.w[i-1],l.w[i]);const b=l.w[i-1],a=l.w[i],u=richt(a,b);return{x:b.x-u[0]*k,z:b.z-u[1]*k,u,i}}
+function lichter(){ // after a rebuild each goes on where it was, or on the closest free street if its own is gone
+ const max=Math.min(nodes.length>>1,2+nodes.length/7|0),neu=[];licht.length=Math.min(licht.length,max);while(licht.length<max)licht.push({c:Math.random()<.5?'#ff8a1f':'#29e0ff',v:5+Math.random()*6,s:LANG});
+ for(const l of licht){const n=l.w?.map(p=>nodes.find(m=>weit(m,p.n)<.1));if(n?.every((a,i)=>a&&(!i||a===n[i-1]||n[i-1].e.has(a))))l.w.forEach((p,i)=>p.n=n[i]);else{neu.push([l,l.w,l.w&&kopf(l)]);l.w=null}}
+ for(const [l,alt,h] of neu){let best=1e9,w=null;
+  for(const a of nodes)for(const b of a.e){if(kurz(a,b))continue;const p=[halte(a,b),anfang(a,b)],u=richt(a,b),len=weit(...p),k=h?Math.max(0,Math.min(len,(p[0].x-h.x)*u[0]+(p[0].z-h.z)*u[1])):Math.random()*len,
+    f=h?Math.hypot(p[0].x-u[0]*k-h.x,p[0].z-u[1]*k-h.z)+1-u[0]*h.u[0]-u[1]*h.u[1]:Math.random();if(f<best&&frei(p)){best=f;w=p;l.k=k}}
+  if(!w)continue;l.w=w;const lang=l.s;let da=weit(...w)-l.k,b=w[0].n,a=w[1].n;l.s=da;
+  while(da<lang&&w.length<ECKEN){const z=alt?.[w.length]?.n,vor=w.at(-2),o=misch([...a.e].filter(n=>n!==b&&!kurz(n,a)));if(z)o.sort((x,y)=>weit(x,z)-weit(y,z));
+   const n=o.find(n=>{l.w=w.slice(0,-1);const p=[vor,...ecke(n,a,b),anfang(n,a)];return frei(p,l)});l.w=w;if(!n)break;
+   const alt1=weit(vor,w.at(-1)),e=ecke(n,a,b)[0];w.pop();w.push(e,anfang(n,a));da+=weit(vor,e)-alt1+weit(e,w.at(-1));l.s=da;b=a;a=n}
+  l.s=Math.max(KURZ,Math.min(lang,da))}
+ licht=licht.filter(l=>l.w);
+ for(const l of licht){const g=new THREE.BufferGeometry,ix=[];for(let i=0;i<ECKEN;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ECKEN*6+6),3));g.setAttribute('u',new THREE.BufferAttribute(new Float32Array(ECKEN*2+2),1));g.setIndex(ix);
+  l.m=new THREE.Mesh(g,trailMat(l.c));l.m.frustumCulled=false;l.m.renderOrder=4;zieh(l)}
+ return licht}
+function zieh(l){const {position:P,u}=l.m.geometry.attributes,h=kopf(l);let a=h,s=0;
+ for(let i=0;i<=ECKEN;i++){const n=i&&l.w[h.i+i-1]||a,w=weit(a,n),r=Math.min(1,(l.s-s)/(w||1));a={x:a.x+(n.x-a.x)*r,z:a.z+(n.z-a.z)*r};s+=w*r;for(const j of[0,1]){P.setXYZ(i*2+j,a.x,j*.9,a.z);u.setX(i*2+j,1-s/l.s/2)}}
+ P.needsUpdate=u.needsUpdate=true}
+function fahre(dt){for(const l of licht){const d=l.v*dt;let steht=false;l.k-=d;
+  while(l.k<0&&!steht){const [h,v]=l.w,a=v.n,b=h.n,p=misch(wege(a,b,false)).concat(l.s<=KURZ?wege(a,b,true):[]).find(p=>vorwaerts([h,...p],a,b)&&frei([h,...p],l));
+   if(p){l.w.shift();let x=h;for(const n of p){l.k+=weit(x,n);l.w.unshift(n);x=n}}else{l.k=0;steht=true}}
+  l.s=steht?Math.max(KURZ,l.s-d):Math.min(LANG,l.s+d);
+  let s=l.k+l.s+1,i=1;while(i<l.w.length&&s>0)s-=weit(l.w[i-1],l.w[i++]);l.w.length=Math.max(2,i);zieh(l)}}
 function buildScene(){
  if(city){scene.remove(city);city.traverse(o=>{if(o.geometry&&o.geometry!==boxGeo)o.geometry.dispose();if(o.material&&o.material!==bMat)o.material.dispose()})}
- city=new THREE.Group();inst=[];seed=D.length*97+7; // same light trails after every rebuild
+ city=new THREE.Group();inst=[];
  for(const b of B){const L=[];
   if(b.o.c&&b.h>7)L.push([1,0,.62],[.72,.62,.25],[.42,.87,.13],[.05,1,.16]);
   else if(b.h>16)L.push([1,0,.86],[.7,.86,.14]);else L.push([1,0,1]);
@@ -310,11 +347,8 @@ function buildScene(){
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.d).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.07,depthWrite:false}));
   pl.position.set(d.x+d.w/2,y,d.z+d.d/2);pl.renderOrder=2;pl.userData.d=d;d.pl=pl;
   const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[0,0],[1,0],[1,1],[0,1]].map(p=>new THREE.Vector3(d.x+p[0]*d.w,y+.02,d.z+p[1]*d.d))),new THREE.LineBasicMaterial({color:d.c,transparent:true,opacity:.8}));ln.renderOrder=3;
-  const o=d.g*.2,x0=d.x-o,x1=d.x+d.w+o,z0=d.z-o,z1=d.z+d.d+o,pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]],pos=[],u=[],len=2*(x1-x0+z1-z0);let run=0;
-  for(let i=0;i<4;i++){const [a,b]=[pts[i],pts[i+1]],l=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]),r0=run/len,r1=(run+l)/len;run+=l;
-   pos.push(a[0],0,a[1],b[0],0,b[1],b[0],.9,b[1],a[0],0,a[1],b[0],.9,b[1],a[0],.9,a[1]);u.push(r0,r1,r1,r0,r1,r0)}
-  const tg=new THREE.BufferGeometry;tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('u',new THREE.Float32BufferAttribute(u,1));
-  const tr=new THREE.Mesh(tg,trailMat(rnd()<.5?'#ff8a1f':'#29e0ff'));tr.renderOrder=4;city.add(pl,ln,tr)}
+  city.add(pl,ln)}
+ for(const l of lichter())city.add(l.m);
  scene.add(city);light();if(ohne)vorschau();
 }
 const DAY={neu:o=>o.a<30,alt:o=>o.a>=OLD};
@@ -586,7 +620,7 @@ const rad=e=>{e.preventDefault();const t=e.timeStamp,ruhe=t-lw>350;lw=t;if(busy)
 for(const x of[st,$('#labels')])x.addEventListener('wheel',rad,{passive:false});
 
 let last=0;
-function step(dt){if(!calm)U.t.value+=dt;U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();male();if(!kino)placeLabels()}
+function step(dt){if(!calm){U.t.value+=dt;fahre(dt)}U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();male();if(!kino)placeLabels()}
 let lahm=0; // too slow for a while: switch the glow off, but do not remember that
 function loop(t){const roh=t-last,dt=Math.min(.05,roh/1000);last=t;if(glow1&&!LIVE&&!document.hidden&&roh<500){lahm=roh>34?lahm+1:Math.max(0,lahm-2);if(lahm>150){glow1=false;$('#glow').setAttribute('aria-pressed',false);melde(tr('Glow is off so that it runs smoothly','Leuchten ist aus, damit es flüssig läuft'))}}step(dt);requestAnimationFrame(loop)}
 function start(s){let o=root;for(const n of s?.path||[])o=o.c?.find(x=>x.c&&x.n===n)||o;cur=o;filt=s?.filt||'';typ=s?.typ||'';q=(s?.q||'').toLowerCase();$('#q').value=s?.q||'';
