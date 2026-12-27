@@ -471,10 +471,12 @@ async function grow(){
  const d=await ruf('/scan/look',{names});if(!d||busy)return;
  const jetzt=[];for(let o=cur;o.p;o=o.p)if(!o.virt)jetzt.unshift(o.n);if(jetzt.join('\n')!==names.join('\n'))return; // moved on meanwhile
  const kette=[...d.up,d.node];for(let i=1;i<kette.length;i++)kette[i-1].c=[kette[i]];
- const alt=sel&&path(sel.o);root=kette[0];SC.stats=d.stats;sumUp(root,null);cur=d.node;
+ const alt=sel&&path(sel.o),stand=new Map(B.map(b=>[path(b.o),b.f??1]));root=kette[0];SC.stats=d.stats;sumUp(root,null);cur=d.node;
  $('#lesen span').textContent=num(d.stats.files)+tr(' files',' Dateien');
  const bauen=!tour&&!P.size&&performance.now()>neuBau;
- if(bauen){const t=performance.now(),erst=!B.length;plan();if(gl){buildScene();makeLabels()}U.grow.value=1;neuBau=performance.now()+Math.max(erst?600:2500,(performance.now()-t)*12);
+ if(bauen){const t=performance.now(),erst=!B.length;plan();
+  vorschau();for(const b of B)b.f=stand.get(path(b.o))??b.ziel; // the preview carries on where it was, new buildings start at their final height
+  if(gl){buildScene();makeLabels()}U.grow.value=1;neuBau=performance.now()+Math.max(erst?600:2500,(performance.now()-t)*12);
   sel=alt?B.find(b=>path(b.o)===alt)||null:null;hov=null;if(alt&&!sel)card()}
  light();const y=$('#list').scrollTop;draw();$('#list').scrollTop=y}
 async function lebe(){$('#lesen').hidden=false;$('#ordner').hidden=true;$('#lesen span').textContent=tr('Reading ...','Lese ein ...');
