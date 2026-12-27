@@ -12,7 +12,7 @@ Viertel sind Ordner, Türme sind die Ordner und Dateien darin. Die Höhe zeigt d
 
 ## Starten
 
-ZIP entpacken, `Datropolis.cmd` doppelklicken und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf `Datropolis.cmd` ziehen.
+[ZIP herunterladen](https://github.com/noekk-werft/datropolis/releases/latest), entpacken, `Datropolis.cmd` doppelklicken und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf `Datropolis.cmd` ziehen.
 
 Im Ordner `python` liegen unveränderte, signierte Dateien von Python. Alles andere ist lesbarer Text, eine eigene Exe gibt es nicht. Beim ersten Start warnt Windows vielleicht trotzdem, weil die ZIP aus dem Internet kommt.
 

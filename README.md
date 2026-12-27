@@ -12,7 +12,7 @@ Districts are folders. Towers are the folders and files inside. Height is size, 
 
 ## Start
 
-Unpack the ZIP, double click `Datropolis.cmd` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto `Datropolis.cmd`.
+[Download the ZIP](https://github.com/noekk-werft/datropolis/releases/latest), unpack it, double click `Datropolis.cmd` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto `Datropolis.cmd`.
 
 The folder `python` holds unchanged, signed files of Python. Everything else is readable text, there is no exe of our own. Windows may still warn on the first start, because the ZIP comes from the Internet.
 
