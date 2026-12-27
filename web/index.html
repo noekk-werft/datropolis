@@ -405,7 +405,7 @@ function draw(){
  $('#merk').setAttribute('aria-pressed',zeigM);$('#kopf').hidden=!zeigM;
  const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
  $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
- if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;
+ if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;$('#kopf').innerHTML='';
  const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
  const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,q.length>1?150:500),m=items[0]?.s||1,L=$('#list');if(folge==='name')items.sort((a,b)=>!!a.rest-!!b.rest||!!b.c-!!a.c||ABC.compare(a.n,b.n));
  L.innerHTML=(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest:`,`${num(found.length)} Treffer, die 150 größten:`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?tr(' In very full folders only the 300 biggest files are searched.',' In sehr vollen Ordnern werden nur die 300 größten Dateien durchsucht.'):''}</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`);
@@ -439,8 +439,14 @@ function merke(o){if(!markbar(o))return;const p=path(o),d=durch(o);
  if(d){melde(tr(`Already covered by the marked folder “${d.n}”`,`Steckt schon im vorgemerkten Ordner „${d.n}“`));return}
  if(M0.has(p))M0.delete(p);else{for(const k of M0.keys())if(k.startsWith(p+SEP))M0.delete(k);M0.set(p,{p,s:o.s,k:o.c?o.k:0,a:o.a,t:o.t});const w=schutz(p);if(w)setTimeout(()=>melde(w+': '+o.n))}
  sichern();light();if(ohne)vorschau();draw();if(sel&&!$('#card').hidden)card(sel.o,true)}
+let knopf='';
 function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),frei=da.filter(e=>!schutz(e.p)),K=$('#kopf');
- K.innerHTML=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p><div><button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'');
+ const oben=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p>`:''),
+  unten=v.length?`<div><button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'',
+  alt=K.querySelector('div'),neu=unten+[...M0.keys()].join('\n');
+ // While a scan runs this is drawn again and again. The buttons stay, otherwise the question on "Clear" would be gone at once.
+ if(alt&&neu===knopf){while(K.firstChild!==alt)K.firstChild.remove();K.insertAdjacentHTML('afterbegin',oben)}else K.innerHTML=oben+unten;
+ knopf=neu;
  K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
   if(w==='kop')navigator.clipboard.writeText(frei.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
   if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change','Note'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung','Hinweis']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a,schutz(e.p)])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
@@ -465,10 +471,12 @@ const oeffne=(o,zeigen)=>ruf('/open',{path:path(o),reveal:!!zeigen}).then(c=>mel
 const merk=(k,v)=>{try{if(v===undefined){const x=sessionStorage[k];delete sessionStorage[k];return x&&JSON.parse(x)}sessionStorage[k]=JSON.stringify(v)}catch(e){}};
 async function lies(d){try{if(await ruf('/scan',d)!=='none')location.reload()}catch(c){melde(text(c))}}
 // The growing city: fetch the current folder every few seconds and rebuild around the camera. Not during a ride or a drag.
-let neuBau=0;
+let neuBau=0,druck=false; // druck: a button is held down, replacing it now would swallow the click
+addEventListener('pointerdown',e=>{druck=e.button===0&&!!e.target.closest?.('button')},true);
+for(const w of['pointerup','pointercancel','blur'])addEventListener(w,()=>druck=false); // blur of the window, not of a field in it
 async function grow(){
  const names=[];for(let o=cur;o.p;o=o.p)if(!o.virt)names.unshift(o.n);
- const d=await ruf('/scan/look',{names});if(!d||busy)return;
+ const d=await ruf('/scan/look',{names});if(!d||busy||druck)return;
  const jetzt=[];for(let o=cur;o.p;o=o.p)if(!o.virt)jetzt.unshift(o.n);if(jetzt.join('\n')!==names.join('\n'))return; // moved on meanwhile
  const kette=[...d.up,d.node];for(let i=1;i<kette.length;i++)kette[i-1].c=[kette[i]];
  const alt=sel&&path(sel.o),stand=new Map(B.map(b=>[path(b.o),b.f??1]));root=kette[0];SC.stats=d.stats;sumUp(root,null);cur=d.node;
