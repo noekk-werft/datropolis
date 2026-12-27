@@ -12,6 +12,7 @@ Die Exe ist nicht signiert. Beim ersten Start warnt Windows deshalb vielleicht v
 
 ## Was es kann
 
+- **Sofort loslegen:** Die Stadt wächst, während noch eingelesen wird, und du kannst schon darin herumfliegen.
 - **Hineinfliegen:** Ordner anklicken. Herauszoomen, Esc oder der Pfad führen eine Ebene höher.
 - **Rundflug und Lichtrenner:** Die Stadt fährt dich herum. Leertaste hält an, W und S ändern das Tempo.
 - **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.

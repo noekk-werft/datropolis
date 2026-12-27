@@ -35,7 +35,7 @@ button{cursor:pointer;background:none;border:0}
 #panel header{padding:14px 16px 10px}
 h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #spr{position:absolute;right:12px;top:12px;min-width:44px;min-height:36px;border:1px solid var(--ln);font-size:14px;font-weight:600}#ordner{display:flex;gap:8px;margin-top:10px}#ordner[hidden]{display:none}#ordner button{flex:1;min-height:40px;border:1px solid var(--ln);font-size:15px;font-weight:600}#ordner button:hover{border-color:var(--cy)}#ordner .haupt{background:var(--cy);color:#001017}
-#scan{position:fixed;inset:0;display:grid;place-items:center;background:#02070dd9;z-index:5}#scan[hidden]{display:none}#scan div{width:min(420px,86vw);padding:24px;background:var(--pan);border:1px solid var(--cy)}#scan h2{margin:0;font-size:19px;overflow-wrap:anywhere}#scan strong{display:block;font-size:40px;line-height:1.2;margin:8px 0 16px;font-variant-numeric:tabular-nums}#scan button{min-height:44px;padding:0 18px;border:1px solid var(--ln);font-weight:600}
+#lesen{display:flex;align-items:center;gap:10px;margin-top:10px;padding-left:12px;border:1px solid var(--cy);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#lesen[hidden]{display:none}#lesen span{flex:1}#lesen span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--cy);animation:puls 1s infinite alternate}@keyframes puls{to{opacity:.2}}#lesen button{min-height:40px;padding:0 12px;border-left:1px solid var(--ln);font-size:14px}
 #panel p{margin:0;color:var(--mut);font-size:14px}
 #q{width:100%;height:44px;margin-top:10px;background:#02070d;border:1px solid var(--ln);padding:0 12px;border-radius:0}
 #q::placeholder{color:var(--mut)}
@@ -85,6 +85,7 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <div id="fade"></div>
 <aside id="panel">
 <header><h1>Datropolis</h1><button id="spr" lang="de" aria-label="Auf Deutsch anzeigen">DE</button><p id="sum"></p>
+<div id="lesen" hidden role="status"><span></span><button id="scanx" data-de="Abbrechen">Cancel</button></div>
 <div id="ordner" hidden><button id="pick" data-de="Ordner wählen">Choose folder</button><button id="again" hidden data-de="Neu einlesen">Scan again</button></div>
 <input id="q" type="search" placeholder="Search files and folders" data-de-placeholder="Datei oder Ordner suchen" aria-label="Search files and folders" data-de-aria-label="Dateien und Ordner suchen" autocomplete="off"></header>
 <nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
@@ -106,7 +107,6 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <section id="card" hidden aria-live="polite"></section>
 <p id="hint"></p>
 
-<div id="scan" hidden role="dialog" aria-modal="true" aria-labelledby="scant"><div><h2 id="scant"></h2><strong id="scann"></strong><button id="scanx" data-de="Abbrechen">Cancel</button></div></div>
 <!--APP-->
 <script src="lib/three.min.js"></script>
 <script src="data/scan.js"></script><!-- missing before the first scan, then the demo city shows -->
@@ -123,7 +123,8 @@ let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,
 // ---------- Data ----------
 // scanner.py delivers window.SCAN={time,stats,tree}. Tree node: {n:name, s:bytes, a:age in days, t:type, c:[children] for folders only, k/rest: grouped files}
 // Without a scan the invented sample folders below are shown. Sample names are written as "English|German".
-const SC=window.SCAN;
+// While datropolis.py is still reading, APP.reading is the folder and the city grows with what is known so far (see grow()).
+const LIVE=!!APP?.reading,SC=LIVE?{stats:{},tree:{n:APP.reading,s:0,a:0,k:0,by:{},part:1,c:[]}}:window.SCAN;
 const T={video:[tr('Video','Video'),'#ff8a1f'],image:[tr('Images','Bilder'),'#29e0ff'],doc:[tr('Documents','Dokumente'),'#f2f7ff'],music:[tr('Music','Musik'),'#ff3d9a'],app:[tr('Programs','Programme'),'#ffd83d'],archive:[tr('Archives','Archive'),'#9b7bff'],other:[tr('Other','Sonstiges'),'#5fa08f']};
 const DOCS=tr('Invoice Contract Notes Letter Table Minutes Offer List','Rechnung Vertrag Notizen Bescheid Tabelle Protokoll Angebot Liste').split(' ');
 const NAME={
@@ -138,7 +139,7 @@ const G=1e9,files=(t,gb,age,n)=>{const w=[...Array(n)].map(()=>Math.pow(rnd(),3)
  return w.map((x,i)=>({n:NAME[t](i),s:Math.round(x/S*gb*G),a:Math.round(age*(i?1+rnd()*.7:1)),t}))};
 // F(name, type, GB, age, number of files, subfolders)
 const F=(n,t,gb,a,k,c=[])=>({n:n.split('|')[DE&&n.includes('|')?1:0],c:[...c,...(k?files(t,gb,a,k):[])]});
-const root=SC?SC.tree:F("Drive D|Laufwerk D",'doc',.4,3,5,[
+let root=SC?SC.tree:F("Drive D|Laufwerk D",'doc',.4,3,5,[
  F("Photos|Fotos",'image',2,40,8,[
   F("Norway 2024|Norwegen 2024",'image',12,640,14,[F('RAW','image',61,640,46),F("Best of|Auswahl",'image',7,600,24),F("Drone|Drohne",'video',38,640,17)]),
   F("Wedding|Hochzeit Tina",'image',44,1500,38),F("Garden|Garten",'image',9,12,30),F("Phone|Handy",'image',57,2,44),F("Grandpa's scans|Scans von Opa",'image',21,2600,36),F("Digicam 2009|Digicam 2009",'image',14,6300,42),F("Hiking 2016|Harz 2016",'image',18,3700,32),F("Cats|Katzen",'image',6,5,26)]),
@@ -155,7 +156,8 @@ const root=SC?SC.tree:F("Drive D|Laufwerk D",'doc',.4,3,5,[
  F('Downloads','archive',34,0,26,[F("Installers|Installationen",'app',27,190,24),F("Unpacked|Entpackt",'other',19,1100,20)]),
  F("Backups|Sicherungen",'archive',6,2300,3,[F('Laptop 2013','archive',190,4800,12),F("Phone 2017|Handy 2017",'archive',58,3400,9),F("Daily|Täglich",'archive',96,0,14)]),
  F('System','other',8,1,18,[F('Cache','other',23,0,30),F("Logs|Protokolle",'other',3,0,22),F("Drivers|Treiber",'app',6,1300,18)])]);
-const sumUp=(o,p)=>{o.p=p;if(o.rest&&!o.n)o.n=tr(`${num(o.k)} smaller files`,`${num(o.k)} kleinere Dateien`);if(!o.c)return;o.s=0;if(o.c.length)o.a=1e9;o.k=0;o.by={};
+const sumUp=(o,p)=>{o.p=p;if(o.rest&&!o.n)o.n=tr(`${num(o.k)} smaller files`,`${num(o.k)} kleinere Dateien`);if(o.part){o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';for(const x of o.c)sumUp(x,o);o.c.sort((a,b)=>b.s-a.s);return} // totals come from the scanner
+ if(!o.c)return;o.s=0;if(o.c.length)o.a=1e9;o.k=0;o.by={};
  for(const x of o.c){sumUp(x,o);o.s+=x.s;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;
   if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
  o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';o.c.sort((a,b)=>b.s-a.s)};
@@ -176,7 +178,7 @@ function squarify(items,x,z,w,d){ // [{o,v}] -> rectangles, as square as possibl
   for(const q of r){const b=q.v*k/e;out.push(w>=d?{o:q.o,x,z:z+p,w:e,d:b}:{o:q.o,x:x+p,z,w:b,d:e});p+=b}
   if(w>=d){x+=e;w-=e}else{z+=e;d-=e}}
  return out}
-const CITY=120,GAP=6,CAP=48,ZONES=28;
+const CITY=120,GAP=6,CAP=48,ZONES=28,LOW=1.25; // LOW: even the smallest house is higher than the light rider
 let cur=root,B=[],D=[],nodes=[],sel=null,hov=null,filt='',typ='',q='';
 
 // ---------- Scene ----------
@@ -196,7 +198,7 @@ const bMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
  void main(){vec3 a=abs(vN),P=vP*vS;vec2 p=a.x>.5?P.zy:a.y>.5?P.xz:P.xy,s=a.x>.5?vS.zy:a.y>.5?vS.xz:vS.xy;
  vec2 e=min(p,s-p);float d=min(e.x,e.y),fw=max(fwidth(d),.001);
  float mk=step(1.5,vSt.z),g=max(vSt.x,mk*.8),lit=vSt.y,sl=mod(vSt.z,2.);vec3 vC=mix(vCo,vec3(1.,.13,.2)*(.8+.35*sin(t*3.)),mk);
- float line=1.-smoothstep(.05,.05+fw*1.6,d),halo=exp(-d*3.2);
+ float lw=min(.05,distance(vW,cameraPosition)*.006),line=1.-smoothstep(lw,lw+fw*1.6,d),halo=exp(-d*3.2);
  vec3 c=vC*(.035+.05*g)+BG*.7;
  if(a.y<.5){vec2 cell=vec2(.55,.8),id=floor(p/cell),f=fract(p/cell);
   float win=step(.22,f.x)*step(f.x,.78)*step(.3,f.y)*step(f.y,.72);
@@ -217,7 +219,7 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMat
  fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+vec3(.02,.3,.42)*exp(-y*13.)*.75+vec3(.3,.1,.02)*exp(-y*30.)*(.5+.5*v.x)*.8,1.);}`})));
 const trailMat=c=>new THREE.ShaderMaterial({uniforms:{t:U.t,fs:U.fs,c:{value:new THREE.Color(c)},o:{value:rnd()},v:{value:.03+rnd()*.035}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  vertexShader:'attribute float u;varying float vu,vy;varying vec3 vW;void main(){vu=u;vy=position.y;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform float t,o,v;uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=fract(vu-t*v-o),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd)*b*fogf(vW),1.);}`});
+ fragmentShader:`uniform float t,o,v;uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=fract(vu-t*v-o),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd*(.25+.75*top))*b*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`});
 let city=null,mesh=null,inst=[];
 const M=new THREE.Matrix4();
 
@@ -235,14 +237,14 @@ function plan(){
   z.show=z.kids.slice(0,CAP);const rest=z.kids.slice(CAP);
   if(rest.length)z.show.push(sammel(rest,z.o))}
  const mx=Math.max(1,...zones.map(z=>z.s));
- const cells=squarify(zones.map(z=>({o:z,v:Math.pow(z.s/mx,.45)+.12})).sort((a,b)=>b.v-a.v),-CITY/2,-CITY/2,CITY,CITY);
+ const cells=squarify(zones.map(z=>({o:z,v:Math.pow(z.s/mx,.45)+.16})).sort((a,b)=>b.v-a.v),-CITY/2,-CITY/2,CITY,CITY);
  const top=Math.max(...zones.flatMap(z=>z.show.map(x=>x.s)));
- for(const c of cells){const g=Math.min(GAP,c.w*.3,c.d*.3),z=c.o,x=c.x+g/2,zz=c.z+g/2,w=c.w-g,d=c.d-g,m=Math.max(1,...z.show.map(k=>k.s));
+ for(const c of cells){const g=Math.min(GAP,c.w*.4,c.d*.4),z=c.o,x=c.x+g/2,zz=c.z+g/2,w=c.w-g,d=c.d-g,m=Math.max(1,...z.show.map(k=>k.s));
   D.push({o:z.o,loose:z.loose,g,name:z.loose?(z.kids.some(k=>k.c)?tr('Smaller folders and files','Kleinere Ordner und Dateien'):tr('Loose files','Lose Dateien')):z.o.n,s:z.s,cell:c,x,z:zz,w,d,c:col(z.o)});
   for(const r of squarify(z.show.map(o=>({o,v:Math.pow(o.s/m,.4)+.1})).sort((a,b)=>b.v-a.v),x+g/6,zz+g/6,w-g/3,d-g/3)){
    const f=.74;let bw=r.w*f,bd=r.d*f;bw=Math.min(bw,bd*1.7,13);bd=Math.min(bd,bw*1.7,13);
    const k=Math.max(0,Math.log10(r.o.s/1e5)/Math.log10(Math.max(top,1e6)/1e5));
-   B.push({o:r.o,x:r.x+r.w/2,z:r.z+r.d/2,w:bw,d:bd,h:.5+Math.pow(k,3)*36})}}
+   B.push({o:r.o,x:r.x+r.w/2,z:r.z+r.d/2,w:bw,d:bd,h:LOW+Math.pow(k,3)*36})}}
  // Streets for the flyover: corners of the districts and the stretches between them
  const key=(x,z)=>x.toFixed(1)+','+z.toFixed(1),N=new Map;
  const add=(x,z)=>{const k=key(x,z);if(!N.has(k))N.set(k,{x,z,e:new Set});return N.get(k)};
@@ -255,7 +257,7 @@ function plan(){
 }
 function buildScene(){
  if(city){scene.remove(city);city.traverse(o=>{if(o.geometry&&o.geometry!==boxGeo)o.geometry.dispose();if(o.material&&o.material!==bMat)o.material.dispose()})}
- city=new THREE.Group();inst=[];
+ city=new THREE.Group();inst=[];seed=D.length*97+7; // same light trails after every rebuild
  for(const b of B){const L=[];
   if(b.o.c&&b.h>7)L.push([1,0,.62],[.72,.62,.25],[.42,.87,.13],[.05,1,.16]);
   else if(b.h>16)L.push([1,0,.86],[.7,.86,.14]);else L.push([1,0,1]);
@@ -299,14 +301,14 @@ function makeLabels(){const L=$('#labels');L.innerHTML='';labs=[];
 const V=new THREE.Vector3;
 function placeLabels(){const used=[];for(const l of labs){V.copy(l.v).project(cam);
  const x=(V.x*.5+.5)*W-l.w/2,y=(-V.y*.5+.5)*H-l.h;
- let ok=V.z<1&&x>free.x-l.w*.3&&x+l.w<W+20&&y>66&&y+l.h<Math.min(free.b,H-44)&&U.grow.value>.6;
+ let ok=V.z<1&&x>free.x-l.w*.3&&x+l.w<W+20&&y>free.t&&y+l.h<Math.min(free.b,H-44)&&U.grow.value>.6;
  if(ok)for(const r of used)if(x<r[0]+r[2]+4&&x+l.w+4>r[0]&&y<r[1]+r[3]+2&&y+l.h+2>r[1]){ok=false;break}
  if(ok)used.push([x,y,l.w,l.h]);l.e.style.visibility=ok?'visible':'hidden';l.e.style.transform=`translate(${x|0}px,${y|0}px)`}}
 
 // ---------- Camera ----------
-let W=1,H=1,free={x:0,b:1};
+let W=1,H=1,free={x:0,b:1,t:66};
 const HOME={x:0,z:0,y:4,r:150,a:.62,p:.62},C={...HOME},G2={...HOME};
-function resize(){W=innerWidth;H=innerHeight;const p=$('#panel').getBoundingClientRect(),small=W<=640;free=small?{x:0,b:p.top}:{x:p.right,b:H};
+function resize(){W=innerWidth;H=innerHeight;const p=$('#panel').getBoundingClientRect(),small=W<=640;free=small?{x:0,b:p.top}:{x:p.right,b:H};free.t=$('#tools').getBoundingClientRect().bottom+6;
  if(!gl)return;gl.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,small?0:-p.right/2,small?(H-p.top)/2:0,W,H);
  HOME.r=Math.max(135,158*H/(W-free.x),140*H/free.b);U.fs.value=Math.max(250,HOME.r*1.6);cam.updateProjectionMatrix()}
 const home=()=>Object.assign(G2,HOME);
@@ -339,11 +341,11 @@ function draw(){
  $('#crumb').innerHTML='';for(let o=cur,a=[];;o=o.p){a.unshift(o);if(!o.p){a.forEach(x=>{const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>enter(x);$('#crumb').append(b)});break}}
  $('#merk').setAttribute('aria-pressed',zeigM);$('#kopf').hidden=!zeigM;
  const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
- $('#sum').textContent=zahl+(SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
+ $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
  if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;
  const found=[];if(q.length>1)(function w(o){for(const x of o.c){if(x.n.toLowerCase().includes(q))found.push(x);if(x.c)w(x)}})(root);
  const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,150),m=items[0]?.s||1,L=$('#list');
- L.innerHTML=items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`;
+ L.innerHTML=items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`;
  L.onclick=e=>{const b=e.target.closest('button');if(b)b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
  const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
  $('#bar').innerHTML=ts.map(t=>`<i style="--c:${T[t][1]};--f:${cur.by[t]/(cur.s||1)}"></i>`).join('');
@@ -361,7 +363,7 @@ const markbar=o=>!!o&&!!o.p&&!o.rest&&!o.virt;
 function durch(o){for(let x=o.p;x;x=x.p)if(!x.virt&&M0.has(path(x)))return x;return null}
 const gemerkt=o=>M0.size>0&&!o.rest&&(M0.has(path(o))||!!durch(o));
 function finde(p){let o=root,w=path(root);if(p===w)return o;w=w.replace(/\\$/,'')+SEP;if(!p.startsWith(w))return undefined; // undefined: other folder, null: no longer there
- for(const n of p.slice(w.length).split(SEP)){o=o.c?.find(x=>x.n===n&&!x.rest);if(!o)return null}return o}
+ for(const n of p.slice(w.length).split(SEP)){o=o.c?.find(x=>x.n===n&&!x.rest);if(!o)return LIVE?undefined:null}return o}
 let sz;function sichern(neu=true){const v=[...M0.values()].filter(e=>finde(e.p)!==null),n=v.length;
  $('#merk').textContent=n?tr('Cleanup list ','Merkliste ')+`${num(n)}, ${size(v.reduce((a,e)=>a+e.s,0))}`:tr('Cleanup list','Merkliste');
  if(HELF&&SC&&neu){clearTimeout(sz);sz=setTimeout(()=>ruf('/marks/save',{marks:[...M0.values()]}).catch(()=>melde(tr('List not saved, please restart Datropolis','Merkliste nicht gespeichert, bitte Datropolis neu starten'))),300)}}
@@ -392,14 +394,30 @@ const HINT=$('#hint').textContent=HELF&&SC?tr('Double click opens, right click o
 let mz;function melde(t){let e=$('#melde');if(!e||$('#card').hidden){e=$('#hint');e.textContent=t;clearTimeout(mz);mz=setTimeout(()=>e.textContent=HINT,6000)}else e.textContent=t}
 async function ruf(weg,d){let r;try{r=await fetch(weg,{method:'POST',headers:{'X-Key':HELF},body:JSON.stringify(d||{})})}catch(e){throw 'off'}const j=await r.json();if(!r.ok)throw j;return j}
 const oeffne=(o,zeigen)=>ruf('/open',{path:path(o),reveal:!!zeigen}).then(c=>melde(text(c)),c=>melde(text(c)));
-async function lies(d){try{if(await ruf('/scan',d)==='none')return;verfolge()}catch(c){melde(text(c))}}
-async function verfolge(){const x=$('#scan');let da=false;for(;;){let j;try{j=await ruf('/scan/status')}catch(c){x.hidden=true;melde(text(c));return}
-  if(!j.running){if(j.error){x.hidden=true;melde(text(j.error))}else location.reload();return}
-  if(!da){da=true;x.hidden=false;$('#scanx').focus()}$('#scant').textContent=tr('Reading ','Lese ')+j.root;$('#scann').textContent=num(j.files)+tr(' files',' Dateien');await new Promise(r=>setTimeout(r,300))}}
+const merk=(k,v)=>{try{if(v===undefined){const x=sessionStorage[k];delete sessionStorage[k];return x&&JSON.parse(x)}sessionStorage[k]=JSON.stringify(v)}catch(e){}};
+async function lies(d){try{if(await ruf('/scan',d)!=='none')location.reload()}catch(c){melde(text(c))}}
+// The growing city: fetch the current folder every few seconds and rebuild around the camera. Not during a ride or a drag.
+let neuBau=0;
+async function grow(){
+ const names=[];for(let o=cur;o.p;o=o.p)if(!o.virt)names.unshift(o.n);
+ const d=await ruf('/scan/look',{names});if(!d||busy)return;
+ const jetzt=[];for(let o=cur;o.p;o=o.p)if(!o.virt)jetzt.unshift(o.n);if(jetzt.join('\n')!==names.join('\n'))return; // moved on meanwhile
+ const kette=[...d.up,d.node];for(let i=1;i<kette.length;i++)kette[i-1].c=[kette[i]];
+ const alt=sel&&path(sel.o);root=kette[0];SC.stats=d.stats;sumUp(root,null);cur=d.node;
+ $('#lesen span').textContent=num(d.stats.files)+tr(' files',' Dateien');
+ const bauen=!tour&&!P.size&&performance.now()>neuBau;
+ if(bauen){const t=performance.now(),erst=!B.length;plan();if(gl){buildScene();makeLabels()}U.grow.value=1;neuBau=performance.now()+Math.max(erst?600:2500,(performance.now()-t)*12);
+  sel=alt?B.find(b=>path(b.o)===alt)||null:null;hov=null;if(alt&&!sel)card()}
+ light();const y=$('#list').scrollTop;draw();$('#list').scrollTop=y}
+async function lebe(){$('#lesen').hidden=false;$('#ordner').hidden=true;$('#lesen span').textContent=tr('Reading ...','Lese ein ...');
+ for(;;){try{const j=await ruf('/scan/status');
+   if(!j.running){const n=[];for(let o=cur;o.p;o=o.p)if(!o.virt)n.unshift(o.n);merk('ort',n);if(j.error)merk('fehler',j.error);$('#lesen span').textContent=tr('Building the city ...','Baue die Stadt ...');location.reload();return}
+   await grow()}catch(c){if(typeof c!=='string')throw c;$('#lesen').hidden=true;melde(text(c));return}
+  await new Promise(r=>setTimeout(r,700))}}
 $('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/lang',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
 if(HELF){setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
  $('#pick').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
- ruf('/scan/status').then(j=>j.running&&verfolge()).catch(()=>{});
+ if(LIVE)setTimeout(lebe,50);const f=merk('fehler');if(f)setTimeout(()=>melde(text(f)),300);
  if(SC){$('#again').hidden=false;$('#again').onclick=()=>lies({again:true});$('#expl').hidden=false;$('#expl').onclick=()=>oeffne(echt(cur));
   ruf('/marks').then(l=>{for(const e of l)if(!M0.has(e.p))M0.set(e.p,e);sichern(false);light();draw()}).catch(()=>{})}}
 let lo=null,lz=0;const doppelt=o=>{const t=performance.now(),j=o===lo&&t-lz<500;lo=j?null:o;lz=t;return j&&HELF&&SC&&!o.rest&&(oeffne(o),true)};
@@ -412,7 +430,7 @@ function enter(o,then){if(busy)return;const t=tour,tt=tief;if(o===cur){sel=null;
  const b=B.find(b=>b.o===o),d=D.find(d=>d.o===o&&!d.loose);
  let her=null;for(let x=cur;x;x=x.p)if(x.p===o)her=x; // going up: the folder we come from
  const swap=()=>{setTour(false);cur=o;sel=hov=null;card();plan();buildScene();makeLabels();draw();$('#list').scrollTop=0;const v=her&&(D.find(d=>d.o===her&&!d.loose)||B.find(b=>b.o===her||b.o.virt&&b.o.c.includes(her)));
-  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;if(t)setTour(true,tt);then?.()};
+  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;neuBau=0;if(t)setTour(true,tt);then?.()};
  if(calm||!gl)return swap();
  busy=1;if(b)Object.assign(G2,{x:b.x,z:b.z,y:b.h/2,r:9,p:.3});else if(d)Object.assign(G2,{x:d.x+d.w/2,z:d.z+d.d/2,r:30,p:.5});
  setTimeout(()=>$('#fade').style.opacity=1,b||d?260:0);setTimeout(swap,b||d?600:300)}
@@ -425,7 +443,7 @@ $('#tour').onclick=()=>setTour(!tour||tief);
 $('#stop').onclick=()=>fahrt();$('#lang').onclick=()=>fahrt(1/1.4142);$('#schn').onclick=()=>fahrt(1.4142);
 $('#renn').onclick=()=>setTour(!tour||!tief,true);
 $('#home').onclick=()=>{setTour(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
-addEventListener('keydown',e=>{if(!$('#scan').hidden)return;if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
  const k={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase();
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(tour&&(e.key===' '||k==='w'||k==='s')){e.preventDefault();if(e.key!==' ')fahrt(k==='w'?1.4142:1/1.4142);else if(!e.repeat)fahrt();return}
@@ -470,7 +488,7 @@ function start(s){let o=root;for(const n of s?.path||[])o=o.c?.find(x=>x.c&&x.n=
  document.fonts?.ready.then(()=>gl&&makeLabels())}
 const names=o=>o.p?[...names(o.p),o.n]:[];
 window.claude?.hot?.snapshot?.(()=>({path:names(cur),filt,typ,q:$('#q').value}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data||(LIVE?null:{path:merk('ort')}));
 }
 </script>
 </body>

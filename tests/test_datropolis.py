@@ -34,7 +34,9 @@ class Base(unittest.TestCase):
 
 class Scan(Base):
     def test_totals_match_the_disk(self):
-        tree, stats = scanner.scan(str(self.root))
+        scan = scanner.Scan(str(self.root))
+        self.assertTrue(scan.run())
+        tree, stats = scan.tree.node(), scan.stats
         files = [p for p in self.root.rglob("*") if p.is_file()]
         self.assertEqual(stats["files"], len(files))
         self.assertEqual(stats["bytes"], sum(p.stat().st_size for p in files))
@@ -43,9 +45,13 @@ class Scan(Base):
         def total(n):
             return sum(map(total, n["c"])) if "c" in n else n["s"]
         self.assertEqual(total(tree), stats["bytes"])
+        self.assertEqual((scan.tree.size, scan.tree.count), (stats["bytes"], stats["files"]))
+        self.assertEqual(sum(scan.tree.types.values()), stats["bytes"])
 
     def test_small_files_are_grouped(self):
-        tree, _ = scanner.scan(str(self.root))
+        scan = scanner.Scan(str(self.root))
+        scan.run()
+        tree = scan.tree.node()
         sub = next(c for c in tree["c"] if c["n"] == "sub")
         self.assertEqual([c["k"] for c in sub["c"] if c.get("rest")], [20])
 
@@ -56,13 +62,32 @@ class Scan(Base):
         except OSError:
             self.skipTest("no right to create links")
         try:
-            self.assertEqual(scanner.scan(str(self.root))[1]["links"], 1)
+            scan = scanner.Scan(str(self.root))
+            scan.run()
+            self.assertEqual(scan.stats["links"], 1)
         finally:
             link.unlink()
 
     def test_cancel(self):
-        with self.assertRaises(scanner.Cancelled):
-            scanner.scan(str(self.root), cancelled=lambda: True)
+        scan = scanner.Scan(str(self.root))
+        scan.cancelled = True
+        self.assertFalse(scan.run())
+
+    def test_unreadable_root(self):
+        scan = scanner.Scan(str(self.root / "missing"))
+        scan.run()
+        self.assertTrue(scan.tree.denied)
+
+    def test_look_into_a_scan(self):
+        scan = scanner.Scan(str(self.root))
+        scan.run()
+        app.job["scan"] = scan
+        try:
+            d = app.look(["sub", "deep", "gone"])
+            self.assertEqual(([u["n"] for u in d["up"]], d["node"]["n"], d["node"]["s"]), ([str(self.root), "sub"], "deep", 50))
+            self.assertEqual(d["up"][0]["s"], scan.stats["bytes"])
+        finally:
+            app.job["scan"] = None
 
 
 class Server(Base):

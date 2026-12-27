@@ -67,7 +67,8 @@ def change_settings(**values):
 # ---------- Opening files ----------
 def check(path):
     """Absolute path if it exists inside the scanned folder."""
-    root = read_json("settings.json", {}).get("root")
+    # While reading, the city already shows the new folder
+    root = job["root"] if job["running"] else read_json("settings.json", {}).get("root")
     if not root or not isinstance(path, str) or not path or "\0" in path or '"' in path:
         raise Refused("outside")
     p = os.path.abspath(path)
@@ -148,7 +149,7 @@ def pick_folder(title):
         ole.CoUninitialize()
 
 
-job = {"running": False, "files": 0, "root": "", "error": "", "cancel": False}
+job = {"running": False, "root": "", "error": "", "scan": None}
 
 
 def start_scan(path):
@@ -161,26 +162,38 @@ def start_scan(path):
     with lock:
         if job["running"]:
             raise Refused("busy")
-        job.update(running=True, files=0, root=path, error="", cancel=False)
+        job.update(running=True, root=path, error="", scan=scanner.Scan(path))
 
-    def work():
+    def work(scan):
         try:
-            tree, stats = scanner.scan(path, lambda n: job.update(files=n), lambda: job["cancel"])
-            if tree.get("x"):
-                raise Refused("denied")
-            data = {"time": int(time.time() * 1000), "stats": stats, "tree": tree}
-            write_data("scan.js", "window.SCAN=" + json.dumps(data, separators=(",", ":")) + ";\n")
-            change_settings(root=path)
-        except scanner.Cancelled:
-            job["error"] = "cancelled"
-        except Refused as e:
-            job["error"] = str(e)
+            if not scan.run():
+                job["error"] = "cancelled"
+            elif scan.tree.denied:
+                job["error"] = "denied"
+            else:
+                write_data("scan.js", "window.SCAN=" + scan.dump() + ";\n")
+                change_settings(root=path)
         except Exception as e:  # the page must never wait forever
             job["error"] = f"failed:{type(e).__name__}"
         finally:
-            job["running"] = False
+            job.update(running=False, scan=None)
 
-    threading.Thread(target=work, daemon=True).start()
+    threading.Thread(target=work, args=(job["scan"],), daemon=True).start()
+
+
+def look(names):
+    """What a running scan knows so far: the folders on the way (up) and the wanted folder with two levels below."""
+    scan = job["scan"]
+    if not scan or not isinstance(names, list):
+        return None
+    while names and scan.find(names) is None:
+        names = names[:-1]
+    folder = scan.find(names)
+    up, f = [], folder.parent
+    while f:
+        up.insert(0, f.node(0))
+        f = f.parent
+    return {"up": up, "node": folder.node(2), "stats": dict(scan.stats)}
 
 
 # ---------- Web server ----------
@@ -211,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"app": APP, "version": VERSION})
         way = "/index.html" if self.path == "/" else self.path
         same = self.headers.get("Sec-Fetch-Site", "same-origin") == "same-origin"
-        if way == "/data/scan.js" and same:
+        if way == "/data/scan.js" and same and not job["running"]:
             file = DATA / "scan.js"
         elif way == "/index.html" or way in PAGES and same:
             file = WEB / way[1:]
@@ -222,8 +235,9 @@ class Handler(BaseHTTPRequestHandler):
         last_seen = time.monotonic()
         body = file.read_bytes()
         if way == "/index.html":
-            app = {"key": KEY, "version": VERSION, "lang": read_json("settings.json", {}).get("lang")}
-            body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app)}</script>".encode(), 1)
+            app = {"key": KEY, "version": VERSION, "lang": read_json("settings.json", {}).get("lang"),
+                   "reading": job["root"] if job["running"] else None}
+            body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app).replace('<', chr(92) + 'u003c')}</script>".encode(), 1)
         self.reply(200, body, MIME[file.suffix])
 
     def do_POST(self):
@@ -263,9 +277,13 @@ class Handler(BaseHTTPRequestHandler):
                 start_scan(path)
             return "started" if path else "none"
         if self.path == "/scan/status":
-            return {k: job[k] for k in ("running", "files", "root", "error")}
+            scan = job["scan"]
+            return {"running": job["running"], "error": job["error"], "files": scan.stats["files"] if scan else 0}
+        if self.path == "/scan/look":
+            return look(d.get("names", []))
         if self.path == "/scan/cancel":
-            job["cancel"] = True
+            if scan := job["scan"]:
+                scan.cancelled = True
             return "ok"
         raise Refused("bad")
 
@@ -291,6 +309,59 @@ def show(address):
             pass
     webbrowser.open(address)
     return None
+
+
+def name_windows(pid):
+    """Tells Windows that the Edge windows of this process belong to Datropolis. Without this, pinning to the taskbar
+    pins Edge with the Edge icon."""
+    from ctypes import wintypes as w
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("a", w.DWORD), ("b", w.WORD), ("c", w.WORD), ("d", ctypes.c_ubyte * 8)]
+
+    class KEYNAME(ctypes.Structure):
+        _fields_ = [("fmt", GUID), ("pid", w.DWORD)]
+
+    class VALUE(ctypes.Structure):  # PROPVARIANT with a text
+        _fields_ = [("vt", w.USHORT), ("r1", w.USHORT), ("r2", w.USHORT), ("r3", w.USHORT),
+                    ("text", ctypes.c_wchar_p), ("pad", ctypes.c_void_p)]
+
+    ole, shell, user = ctypes.WinDLL("ole32"), ctypes.WinDLL("shell32"), ctypes.WinDLL("user32")
+    if getattr(sys, "frozen", False):
+        command, icon = f'"{sys.executable}"', f"{sys.executable},0"
+    else:
+        here = Path(__file__).resolve()
+        command = f'"{Path(sys.executable).with_name("pythonw.exe")}" "{here}"'
+        icon = f'{here.parent / "build" / "icon.ico"},0'
+    texts = {2: command, 3: icon, 4: "Datropolis", 5: "noekk-werft.Datropolis"}  # relaunch command, icon, name, app id
+    found = []
+
+    @ctypes.WINFUNCTYPE(w.BOOL, ctypes.c_void_p, ctypes.c_void_p)
+    def each(hwnd, _):
+        owner = w.DWORD()
+        user.GetWindowThreadProcessId(ctypes.c_void_p(hwnd), ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(ctypes.c_void_p(hwnd)):
+            found.append(hwnd)
+        return True
+
+    user.EnumWindows(each, None)
+    fmt, iid = GUID(), GUID()
+    ole.CLSIDFromString("{9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}", ctypes.byref(fmt))
+    ole.CLSIDFromString("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}", ctypes.byref(iid))
+    ole.CoInitializeEx(None, 2)
+    try:
+        for hwnd in found:
+            store = ctypes.c_void_p()
+            if shell.SHGetPropertyStoreForWindow(ctypes.c_void_p(hwnd), ctypes.byref(iid), ctypes.byref(store)):
+                continue
+            table = ctypes.cast(store, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+            put = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(table[6])
+            for number, text in texts.items():
+                put(store, ctypes.byref(KEYNAME(fmt, number)), ctypes.byref(VALUE(31, 0, 0, 0, text)))
+            ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(table[7])(store)  # Commit
+            ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(store)  # Release
+    finally:
+        ole.CoUninitialize()
 
 
 def ask(address, way, key=None, data=None):
@@ -338,7 +409,13 @@ def main(argv):
     born = time.monotonic()
     while True:
         time.sleep(1)
-        if job["running"] or (window and window.poll() is None):
+        if window and window.poll() is None:
+            try:
+                name_windows(window.pid)
+            except (OSError, AttributeError, ctypes.ArgumentError):
+                pass  # only the taskbar icon would be wrong
+            continue
+        if job["running"]:
             continue
         # Window closed: a tab elsewhere may still be in use. Edge can also hand over to a running process at once.
         closed = window and time.monotonic() - born > 15

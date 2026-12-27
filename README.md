@@ -12,6 +12,7 @@ The exe is not signed, so Windows may warn about an unknown publisher on the fir
 
 ## What it does
 
+- **Start right away:** the city grows while your folder is still being read, and you can already fly around in it.
 - **Fly in:** click a folder. Zoom out, press Esc or use the path to go one level up.
 - **Flyover and Light rider:** let the city drive you around. Space stops, W and S change the speed.
 - **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
