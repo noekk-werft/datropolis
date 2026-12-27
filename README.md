@@ -4,6 +4,12 @@
 
 Districts are folders. Towers are the folders and files inside. Height is size, colour is file type, and light is age: fresh things glow, things nobody touched for five years stand in the dark.
 
+![The whole window](docs/window.jpg)
+
+| ![City from above](docs/city.jpg) | ![Steering the paper plane](docs/plane.jpg) | ![Preview without marked folders](docs/preview.jpg) |
+|---|---|---|
+| City from above | Steering the paper plane | Preview without marked folders |
+
 ## Start
 
 Unpack the ZIP, double click `Datropolis.cmd` and choose a folder. Windows 10 or 11, no installation, no account, no Internet. You can also drop a folder onto `Datropolis.cmd`.

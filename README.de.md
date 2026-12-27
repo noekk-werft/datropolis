@@ -4,6 +4,12 @@
 
 Viertel sind Ordner, Türme sind die Ordner und Dateien darin. Die Höhe zeigt die Größe, die Farbe den Dateityp und das Licht das Alter: Frisches leuchtet, seit fünf Jahren Unberührtes steht im Dunkeln.
 
+![Das ganze Fenster](docs/window.jpg)
+
+| ![Stadt von oben](docs/city.jpg) | ![Selbst lenken im Papierflieger](docs/plane.jpg) | ![Vorschau ohne vorgemerkte Ordner](docs/preview.jpg) |
+|---|---|---|
+| Stadt von oben | Selbst lenken im Papierflieger | Vorschau ohne vorgemerkte Ordner |
+
 ## Starten
 
 ZIP entpacken, `Datropolis.cmd` doppelklicken und einen Ordner wählen. Windows 10 oder 11, ohne Installation, Konto oder Internet. Du kannst auch einen Ordner auf `Datropolis.cmd` ziehen.
