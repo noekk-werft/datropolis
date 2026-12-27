@@ -20,7 +20,9 @@ Im Ordner `python` liegen unveränderte, signierte Dateien von Python. Alles and
 - **Öffnen:** Doppelklick auf eine Datei, oder im Explorer zeigen.
 - **Merkliste:** per Rechtsklick, Taste M oder Kästchen vormerken. Pfade kopieren oder als CSV speichern. Was du gelöscht hast, steht nach dem nächsten Einlesen als „Schon weg“ da. Die Vorschau zeigt die Stadt ohne die vorgemerkten Sachen. Bei Systemdateien wie `pagefile.sys` und dem Windows-Ordner warnt die Liste, und beim Kopieren der Pfade bleiben sie außen vor.
 - **Foto und Video:** Stadt als PNG oder MP4 speichern. Ordnernamen kommen darin nie vor. H blendet die Bedienung aus.
-- **Suche** im ganzen Bestand, Filter nach Dateityp.
+- **Suche** im ganzen Bestand, auch mit Platzhaltern wie `*.pdf`. Filter nach Dateityp.
+- **Musik:** ein eigenes Stück als Schleife, aus, bis du sie einschaltest.
+- **Taskleiste:** „Ins Startmenü“ wählen, dann Datropolis im Startmenü mit der rechten Maustaste anheften. Heftest du das offene Fenster direkt an, landet dort vielleicht Edge.
 - Deutsch und Englisch.
 
 Die Höhen sind gestaucht: Ein doppelt so hoher Turm ist nicht doppelt so groß. Genaue Zahlen stehen in der Liste links.
@@ -34,7 +36,7 @@ Die Höhen sind gestaucht: Ein doppelt so hoher Turm ist nicht doppelt so groß.
 - Es lädt keine Cloud-Dateien herunter. OneDrive-Dateien, die nur online liegen, zählen mit 0 Byte.
 - Verknüpfungen und Junctions werden nicht verfolgt. In Ordnern mit mehr als 300 Dateien sind die kleineren je Dateityp zusammengefasst, die Suche findet sie nicht einzeln.
 
-Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen und den entpackten Ordner löschen, dann ist alles weg.
+Einstellungen, letzter Scan, Merkliste und das Fensterprofil von Microsoft Edge liegen in `%LOCALAPPDATA%\Datropolis`. Diesen und den entpackten Ordner löschen, dann ist alles weg. Falls angelegt, auch den Eintrag im Startmenü löschen.
 
 ## Aus dem Quelltext starten oder bauen
 

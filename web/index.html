@@ -71,7 +71,7 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #card p{margin:4px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 #card .akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card .akt button{position:static;width:auto;min-height:44px;height:auto;padding:0 14px;font-size:15px;font-weight:600;border:1px solid var(--ln)}#card .akt button:first-child{background:var(--cy);color:#001017;border-color:var(--cy)}
 #card>button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:22px}
-#extra{display:flex;gap:8px;margin-top:8px}#extra button{flex:1;min-height:40px;border:1px solid var(--ln);font-size:14px;font-weight:600}#extra button:hover{border-color:var(--cy)}#glow[aria-pressed=true]{color:var(--cy)}
+.zahl:empty{display:none}.zahl{padding:10px 16px 6px;margin:0;font-size:14px;color:var(--mut)}#extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#extra button{flex:1 1 40%;min-height:40px;border:1px solid var(--ln);font-size:14px;font-weight:600}#extra button:hover{border-color:var(--cy)}#glow[aria-pressed=true],#musik[aria-pressed=true]{color:var(--cy)}
 #rec{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;background:var(--pan);border:1px solid var(--ln);font-weight:600;font-variant-numeric:tabular-nums}#rec[hidden]{display:none}#rec span{padding:10px 16px}#rec.an span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a3c;margin-right:8px}#rec button{min-height:44px;padding:0 16px;border-left:1px solid var(--ln)}#rec:not(.an) button{display:none}
 .kino #panel,.kino #tools,.kino #labels,.kino #hint,.kino #card,.kino #fahrt{display:none}
 #fahrt{position:fixed;left:calc(50% + min(155px,21vw));bottom:52px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}#fahrt[hidden]{display:none}#fahrt button{min-height:44px;min-width:44px;padding:0 14px;background:var(--pan);border:1px solid var(--ln);font-weight:600}#fahrt button[aria-pressed=true]{background:var(--cy);color:#001017}#fahrt output{min-width:3.2em;text-align:center;font-weight:700;font-size:20px;text-shadow:0 0 6px #000}#fahrt span{width:100%;text-align:center;font-size:14px;color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000}
@@ -95,7 +95,7 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
 <div id="kopf" hidden></div>
 <div id="list"></div>
-<div id="types"><div id="bar"></div><div id="leg"></div><div id="extra"><button id="foto" data-de="Foto">Photo</button><button id="video" data-de="Video">Video</button><button id="glow" aria-pressed="true" data-de="Leuchten">Glow</button></div></div>
+<div id="types"><div id="bar"></div><div id="leg"></div><div id="extra"><button id="foto" data-de="Foto">Photo</button><button id="video" data-de="Video">Video</button><button id="glow" aria-pressed="true" data-de="Leuchten">Glow</button><button id="musik" aria-pressed="false" data-de="Musik">Music</button><button id="menue" hidden data-de="Ins Startmenü">Add to Start menu</button></div></div>
 </aside>
 <div id="tools">
 <button data-f="neu" aria-pressed="false" data-de="Frisch">Fresh</button>
@@ -317,7 +317,10 @@ function buildScene(){
 }
 const DAY={neu:o=>o.a<30,alt:o=>o.a>=OLD};
 let bigCut=0;
-const hit=o=>(!filt||(filt==='gross'?o.s>=bigCut:DAY[filt](o)))&&(!typ||(o.c?!!o.by[typ]&&o.t===typ:o.t===typ))&&(q.length<2||some(o,x=>x.n.toLowerCase().includes(q)));
+// Search: "*.pdf" and "scan_??.jpg" match the whole name, otherwise every word has to be in it
+let suchT='',suchF=null;
+function passt(n){if(q!==suchT){suchT=q;if(/[*?]/.test(q)){const e=new RegExp('^'+q.replace(/\*+/g,'*').replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','s');suchF=n=>e.test(n)}else{const w=q.split(/\s+/);suchF=n=>w.every(x=>n.includes(x))}}return suchF(n.toLowerCase())}
+const hit=o=>(!filt||(filt==='gross'?o.s>=bigCut:DAY[filt](o)))&&(!typ||(o.c?!!o.by[typ]&&o.t===typ:o.t===typ))&&(q.length<2||some(o,x=>!x.rest&&passt(x.n)));
 function light(){ // brightness of each building: age, filter, selection
  const s=B.map(b=>b.o.s).sort((a,b)=>b-a);bigCut=s[Math.min(9,s.length-1)]||0;
  if(!mesh)return;const A=mesh.geometry.attributes.aSt;
@@ -399,9 +402,9 @@ function draw(){
  const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
  $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
  if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;
- const found=[];if(q.length>1)(function w(o){for(const x of o.c){if(x.n.toLowerCase().includes(q))found.push(x);if(x.c)w(x)}})(root);
+ const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
  const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,150),m=items[0]?.s||1,L=$('#list');
- L.innerHTML=items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`;
+ L.innerHTML=(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest:`,`${num(found.length)} Treffer, die 150 größten:`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?tr(' In very full folders only the 300 biggest files are searched.',' In sehr vollen Ordnern werden nur die 300 größten Dateien durchsucht.'):''}</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`);
  L.onclick=e=>{const b=e.target.closest('button');if(b)b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
  const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
  $('#bar').innerHTML=ts.map(t=>`<i style="--c:${T[t][1]};--f:${cur.by[t]/(cur.s||1)}"></i>`).join('');
@@ -488,6 +491,17 @@ $('#video').onclick=()=>{const art=['video/mp4;codecs=avc1.640033','video/mp4;co
  zeigKino(true);$('#rec').hidden=false;$('#rec').className='an';recT=performance.now();const uhr=()=>{const t=(performance.now()-recT)/1000|0;$('#rec span').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;if(t>=300)stopp()};uhr();chip=setInterval(uhr,250);rec.start(1000)};
 const stopp=()=>rec?.state==='recording'&&rec.stop();$('#recx').onclick=stopp;
 $('#glow').setAttribute('aria-pressed',glow1);$('#glow').onclick=()=>{glow1=!glow1;$('#glow').setAttribute('aria-pressed',glow1);if(HELF)ruf('/settings',{glow:glow1}).catch(()=>{})};
+// Music: our own piece as a loop. A browser only plays after a click or key.
+let klang=null,laut=null,musik=APP?.music===true;
+async function spiele(){if(!musik)return;try{if(!klang){klang=new AudioContext();laut=klang.createGain();laut.gain.value=0;laut.connect(klang.destination);const b=await klang.decodeAudioData(await (await fetch('/music.ogg')).arrayBuffer()),n=klang.createBufferSource();n.buffer=b;n.loop=true;n.connect(laut);n.start()}
+ await klang.resume();if(musik)laut.gain.setTargetAtTime(.55,klang.currentTime,.5)}catch(e){klang=null;musik=false;$('#musik').setAttribute('aria-pressed',false);melde(tr('The music could not be played','Die Musik ließ sich nicht abspielen'))}}
+function still(){if(klang){laut.gain.setTargetAtTime(0,klang.currentTime,.12);setTimeout(()=>{if(!musik||document.hidden)klang?.suspend()},600)}}
+$('#musik').hidden=!HELF;$('#musik').setAttribute('aria-pressed',musik);
+$('#musik').onclick=()=>{musik=!musik;$('#musik').setAttribute('aria-pressed',musik);musik?spiele():still();ruf('/settings',{music:musik}).catch(()=>{})};
+if(musik)for(const w of['pointerdown','keydown'])addEventListener(w,e=>{if(!klang&&!e.target.closest?.('#musik'))spiele()},{once:true});
+document.addEventListener('visibilitychange',()=>document.hidden?still():musik&&klang&&spiele());
+$('#menue').hidden=!HELF||APP.menu!==false;
+$('#menue').onclick=async()=>{try{await ruf('/startmenu');$('#menue').hidden=true;melde(tr('Datropolis is in the Start menu. Right click it there to pin it to the taskbar.','Datropolis steht im Startmenü. Dort mit der rechten Maustaste an die Taskleiste anheften.'))}catch(e){melde(tr('That did not work','Das hat nicht geklappt'))}};
 $('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/settings',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
 if(HELF){setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
  $('#pick').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
@@ -510,13 +524,13 @@ function enter(o,then){if(busy)return;const t=tour,tt=tief,ts=selbst;if(o===cur)
  setTimeout(()=>$('#fade').style.opacity=1,b||d?260:0);setTimeout(swap,b||d?600:300)}
 const up=()=>cur.p&&enter(cur.p);
 
-$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();light();draw()};
+let tipp=0;$('#q').oninput=e=>{clearTimeout(tipp);tipp=setTimeout(()=>{q=$('#q').value.trim().toLowerCase();light();draw()},e.target.value?180:0)};
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=filt===b.dataset.f?'':b.dataset.f;light();draw()});
 $('#leg').onclick=e=>{const b=e.target.closest('button');if(b){typ=typ===b.dataset.t?'':b.dataset.t;light();draw()}};
 $('#tour').onclick=()=>setTour(!tour||tief);
 $('#stop').onclick=()=>fahrt();$('#selbst').onclick=()=>lenken(!selbst);$('#lang').onclick=()=>fahrt(1/1.4142);$('#schn').onclick=()=>fahrt(1.4142);
 $('#renn').onclick=()=>setTour(!tour||!tief,true);
-$('#home').onclick=()=>{setTour(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
+$('#home').onclick=()=>{clearTimeout(tipp);setTour(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
  const k={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase();
  if(e.ctrlKey||e.metaKey||e.altKey)return;

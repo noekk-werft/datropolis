@@ -20,7 +20,9 @@ The folder `python` holds unchanged, signed files of Python. Everything else is 
 - **Open:** double click a file, or show it in Explorer.
 - **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as already gone. The preview shows the city without them. System files such as `pagefile.sys` and the Windows folder get a warning and are left out when you copy the paths.
 - **Photo and video:** save the city as PNG or MP4. Folder names never appear in them. H hides the controls.
-- **Search** the whole scan, filter by file type.
+- **Search** the whole scan, also with wildcards such as `*.pdf`. Filter by file type.
+- **Music:** our own piece as a loop, off until you switch it on.
+- **Taskbar:** choose "Add to Start menu", then right click Datropolis in the Start menu and pin it. Pinning the open window directly may pin Edge instead.
 - English and German.
 
 Heights are compressed, so a tower twice as high is not twice as big. The list on the left has the exact numbers.
@@ -34,7 +36,7 @@ Heights are compressed, so a tower twice as high is not twice as big. The list o
 - It does not download cloud files. OneDrive files that are only online count as 0 bytes.
 - Links and junctions are not followed. In folders with more than 300 files, the smaller ones are grouped by type, and search does not find them one by one.
 
-Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the unpacked one to remove everything.
+Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the unpacked one to remove everything. If you added it, also delete the Start menu entry.
 
 ## Run or build from source
 

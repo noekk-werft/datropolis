@@ -29,8 +29,8 @@ WEB = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "web"
 DATA = Path(os.environ.get("DATROPOLIS_DATA") or
             Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "Datropolis")
 IDLE = 300  # seconds without a sign of life from a browser tab before the server stops
-MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2"}
-PAGES = {"/index.html", "/lib/three.min.js"} | {
+MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".ogg": "audio/ogg"}
+PAGES = {"/index.html", "/lib/three.min.js", "/music.ogg"} | {
     f"/fonts/chakra-petch-latin-{w}-normal.woff2" for w in (400, 500, 600, 700)}
 # Everything that would run something when opened
 NEVER_RUN = set("exe com bat cmd ps1 psm1 vbs vbe vb js jse wsf wsh wsc sct msi msp mst msix appx msixbundle "
@@ -237,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
         if way == "/index.html":
             saved = read_json("settings.json", {})
             app = {"key": KEY, "version": VERSION, "lang": saved.get("lang"), "glow": saved.get("glow", True),
+                   "music": saved.get("music", False), "menu": in_start_menu(saved),
                    "reading": job["root"] if job["running"] else None}
             body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app).replace('<', chr(92) + 'u003c')}</script>".encode(), 1)
         self.reply(200, body, MIME[file.suffix])
@@ -268,10 +269,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/marks/save":
             return save_marks(d["marks"]) or "ok"
         if self.path == "/settings":
-            allowed = {"lang": ("de", "en"), "glow": (True, False)}
+            allowed = {"lang": ("de", "en"), "glow": (True, False), "music": (True, False)}
             if not d or any(k not in allowed or v not in allowed[k] for k, v in d.items()):
                 raise Refused("bad")
             return change_settings(**d) or "ok"
+        if self.path == "/startmenu":
+            add_to_start_menu()
+            return "ok"
         if self.path == "/scan":
             path = d.get("path") or (read_json("settings.json", {}).get("root") if d.get("again")
                                      else pick_folder(str(d.get("title", "Datropolis"))))
@@ -313,6 +317,74 @@ def show(address):
     return None
 
 
+def own_start():
+    """Program, arguments and icon that start this Datropolis."""
+    here = Path(__file__).resolve()
+    icon = next((p for p in (here.parent / "icon.ico", here.parent / "tools" / "icon.ico") if p.is_file()), None)
+    return str(Path(sys.executable).with_name("pythonw.exe")), f'"{here}"', str(icon or sys.executable)
+
+
+def start_menu():
+    return Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Datropolis.lnk"
+
+
+def in_start_menu(saved):
+    return os.name != "nt" or saved.get("menu") == own_start()[1] and start_menu().is_file()
+
+
+def add_to_start_menu(target=None):
+    """Only when the user asks for it. A shortcut with our identity gives the taskbar the right icon and start command,
+    otherwise Windows pins Edge."""
+    class GUID(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_ushort), ("c", ctypes.c_ushort), ("d", ctypes.c_ubyte * 8)]
+
+    class KEYNAME(ctypes.Structure):
+        _fields_ = [("fmt", GUID), ("pid", ctypes.c_uint32)]
+
+    class VALUE(ctypes.Structure):
+        _fields_ = [("vt", ctypes.c_ushort), ("r", ctypes.c_ushort * 3), ("text", ctypes.c_wchar_p),
+                    ("pad", ctypes.c_void_p)]
+
+    def guid(text):
+        g = GUID()
+        ole.CLSIDFromString(ctypes.c_wchar_p(text), ctypes.byref(g))
+        return g
+
+    def call(obj, index, *args):
+        table = ctypes.cast(obj, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+        kinds = [type(a) for a in args]
+        result = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *kinds)(table[index])(obj, *args)
+        if result < 0 and index != 2:
+            raise Refused("shortcut")
+
+    ole, text = ctypes.WinDLL("ole32"), ctypes.c_wchar_p
+    program, arguments, icon = own_start()
+    link, store, file = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
+    ole.CoInitializeEx(None, 2)
+    try:
+        kind, iid = guid("{00021401-0000-0000-C000-000000000046}"), guid("{000214F9-0000-0000-C000-000000000046}")
+        if ole.CoCreateInstance(ctypes.byref(kind), None, 1, ctypes.byref(iid), ctypes.byref(link)):
+            raise Refused("shortcut")
+        call(link, 20, text(program))
+        call(link, 11, text(arguments))
+        call(link, 9, text(str(Path(__file__).resolve().parent)))
+        call(link, 7, text("Datropolis"))
+        call(link, 17, text(icon), ctypes.c_int(0))
+        call(link, 0, ctypes.pointer(guid("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}")), ctypes.pointer(store))
+        key = KEYNAME(guid("{9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}"), 5)
+        call(store, 6, ctypes.pointer(key), ctypes.pointer(VALUE(31, (0, 0, 0), "noekk-werft.Datropolis", None)))
+        call(store, 7)
+        call(link, 0, ctypes.pointer(guid("{0000010B-0000-0000-C000-000000000046}")), ctypes.pointer(file))
+        call(file, 6, text(str(target or start_menu())), ctypes.c_int(1))
+    finally:
+        for obj in (file, store, link):
+            if obj:
+                call(obj, 2)
+        ole.CoUninitialize()
+    if not target:
+        change_settings(menu=arguments)
+
+
 named = set()
 
 
@@ -348,13 +420,8 @@ def name_windows(pid):
                     ("text", ctypes.c_wchar_p), ("pad", ctypes.c_void_p)]
 
     ole, shell, user = ctypes.WinDLL("ole32"), ctypes.WinDLL("shell32"), ctypes.WinDLL("user32")
-    if getattr(sys, "frozen", False):
-        command, icon = f'"{sys.executable}"', f"{sys.executable},0"
-    else:
-        here = Path(__file__).resolve()
-        command = f'"{Path(sys.executable).with_name("pythonw.exe")}" "{here}"'
-        icon = next((p for p in (here.parent / "icon.ico", here.parent / "tools" / "icon.ico") if p.is_file()), None)
-        icon = f"{icon},0" if icon else f"{sys.executable},0"
+    program, arguments, icon = own_start()
+    command, icon = f'"{program}" {arguments}', f"{icon},0"
     texts = {2: command, 3: icon, 4: "Datropolis", 5: "noekk-werft.Datropolis"}  # relaunch command, icon, name, app id
     found = []
 
