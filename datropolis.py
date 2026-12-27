@@ -329,12 +329,16 @@ def start_menu():
 
 
 def in_start_menu(saved):
-    return os.name != "nt" or saved.get("menu") == own_start()[1] and start_menu().is_file()
+    return os.name != "nt" or bool(saved.get("menuId")) and saved.get("menu") == own_start()[1] and start_menu().is_file()
 
 
-def add_to_start_menu(target=None):
-    """Only when the user asks for it. A shortcut with our identity gives the taskbar the right icon and start command,
-    otherwise Windows pins Edge."""
+def add_to_start_menu(target=None, name=None):
+    """Only when the user asks for it. A shortcut with the identity of the window gives the taskbar the right icon and
+    start command, otherwise Windows pins Edge."""
+    name = name or identity["id"]
+    if not name:
+        raise Refused("shortcut")
+
     class GUID(ctypes.Structure):
         _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_ushort), ("c", ctypes.c_ushort), ("d", ctypes.c_ubyte * 8)]
 
@@ -372,7 +376,7 @@ def add_to_start_menu(target=None):
         call(link, 17, text(icon), ctypes.c_int(0))
         call(link, 0, ctypes.pointer(guid("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}")), ctypes.pointer(store))
         key = KEYNAME(guid("{9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3}"), 5)
-        call(store, 6, ctypes.pointer(key), ctypes.pointer(VALUE(31, (0, 0, 0), "noekk-werft.Datropolis", None)))
+        call(store, 6, ctypes.pointer(key), ctypes.pointer(VALUE(31, (0, 0, 0), name, None)))
         call(store, 7)
         call(link, 0, ctypes.pointer(guid("{0000010B-0000-0000-C000-000000000046}")), ctypes.pointer(file))
         call(file, 6, text(str(target or start_menu())), ctypes.c_int(1))
@@ -382,31 +386,15 @@ def add_to_start_menu(target=None):
                 call(obj, 2)
         ole.CoUninitialize()
     if not target:
-        change_settings(menu=arguments)
+        change_settings(menu=arguments, menuId=name)
 
 
-named = set()
+identity = {"id": None}
 
 
-def renew_button(ole, hwnd, GUID):
-    """The taskbar reads the identity when it makes the button. ITaskbarList takes the button away and adds it again."""
-    kind, iid, bar = GUID(), GUID(), ctypes.c_void_p()
-    ole.CLSIDFromString("{56FDF344-FD6D-11D0-958A-006097C9A090}", ctypes.byref(kind))
-    ole.CLSIDFromString("{56FDF342-FD6D-11D0-958A-006097C9A090}", ctypes.byref(iid))
-    if ole.CoCreateInstance(ctypes.byref(kind), None, 1, ctypes.byref(iid), ctypes.byref(bar)):
-        return
-    table = ctypes.cast(bar, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
-    plain = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)
-    window = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p)
-    plain(table[3])(bar)  # HrInit
-    for step in (5, 4, 6):  # DeleteTab, AddTab, ActivateTab
-        window(table[step])(bar, hwnd)
-    plain(table[2])(bar)  # Release
-
-
-def name_windows(pid):
-    """Tells Windows that the Edge windows of this process belong to Datropolis. Without this, pinning to the taskbar
-    pins Edge with the Edge icon."""
+def read_identity(pid):
+    """Edge gives its app windows an identity for the taskbar. Our shortcut takes over exactly this one, so the pinned
+    icon and the window belong together from the start. The window itself stays untouched."""
     from ctypes import wintypes as w
 
     class GUID(ctypes.Structure):
@@ -415,14 +403,10 @@ def name_windows(pid):
     class KEYNAME(ctypes.Structure):
         _fields_ = [("fmt", GUID), ("pid", w.DWORD)]
 
-    class VALUE(ctypes.Structure):  # PROPVARIANT with a text
-        _fields_ = [("vt", w.USHORT), ("r1", w.USHORT), ("r2", w.USHORT), ("r3", w.USHORT),
-                    ("text", ctypes.c_wchar_p), ("pad", ctypes.c_void_p)]
+    class VALUE(ctypes.Structure):
+        _fields_ = [("vt", w.USHORT), ("r", w.USHORT * 3), ("text", ctypes.c_wchar_p), ("pad", ctypes.c_void_p)]
 
     ole, shell, user = ctypes.WinDLL("ole32"), ctypes.WinDLL("shell32"), ctypes.WinDLL("user32")
-    program, arguments, icon = own_start()
-    command, icon = f'"{program}" {arguments}', f"{icon},0"
-    texts = {2: command, 3: icon, 4: "Datropolis", 5: "noekk-werft.Datropolis"}  # relaunch command, icon, name, app id
     found = []
 
     @ctypes.WINFUNCTYPE(w.BOOL, ctypes.c_void_p, ctypes.c_void_p)
@@ -444,16 +428,17 @@ def name_windows(pid):
             if shell.SHGetPropertyStoreForWindow(ctypes.c_void_p(hwnd), ctypes.byref(iid), ctypes.byref(store)):
                 continue
             table = ctypes.cast(store, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
-            put = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(table[6])
-            for number, text in texts.items():
-                put(store, ctypes.byref(KEYNAME(fmt, number)), ctypes.byref(VALUE(31, 0, 0, 0, text)))
-            ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)(table[7])(store)  # Commit
+            value = VALUE()
+            ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(table[5])(
+                store, ctypes.byref(KEYNAME(fmt, 5)), ctypes.byref(value))
+            text = value.text if value.vt == 31 else None
+            ole.PropVariantClear(ctypes.byref(value))
             ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(store)  # Release
-            if hwnd not in named:
-                named.add(hwnd)
-                renew_button(ole, hwnd, GUID)
+            if text:
+                return text
     finally:
         ole.CoUninitialize()
+    return None
 
 
 def ask(address, way, key=None, data=None):
@@ -500,12 +485,12 @@ def main(argv):
         window = show(address)
     born = time.monotonic()
     while True:
-        time.sleep(1 if not window or time.monotonic() - born > 20 else 0.25)
+        time.sleep(1)
         if window and window.poll() is None:
             try:
-                name_windows(window.pid)
+                identity["id"] = read_identity(window.pid) or identity["id"]
             except (OSError, AttributeError, ctypes.ArgumentError):
-                pass  # only the taskbar icon would be wrong
+                pass  # then the Start menu entry has to wait
             continue
         if job["running"]:
             continue
