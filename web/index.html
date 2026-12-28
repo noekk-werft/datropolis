@@ -389,7 +389,7 @@ const home=()=>Object.assign(G2,HOME);
 let tour=null;const tp=new THREE.Vector3,tl=new THREE.Vector3;
 let tempo=1,halt=false,gang=1; // gang follows the speed smoothly, so braking and starting do not jerk
 function fahrt(f){if(f)tempo=Math.max(.25,Math.min(3,tempo*f)),halt=false;else halt=!halt;zeigFahrt()}
-function zeigFahrt(){$('#fahrt').hidden=!tour;$('#selbst').setAttribute('aria-pressed',selbst);$('#selbst').textContent=selbst?tr('Autopilot','Autopilot'):tr('Steer yourself','Selbst lenken');$('#fahrt span').textContent=selbst?tr('A and D steer, W and S change the speed, Space stops, Enter goes into the building ahead','A und D lenken, W und S ändern das Tempo, Leertaste hält an, Enter fährt ins Gebäude vor dir'):tr('Space stops, W and S change the speed, A or D takes the controls','Leertaste hält an, W und S ändern das Tempo, A oder D übernimmt das Steuer');$('#stop').textContent=halt?tr('Go on','Weiter'):tr('Stop','Anhalten');$('#stop').setAttribute('aria-pressed',halt);$('#tacho').textContent=num(tempo,{maximumFractionDigits:2})+'×'}
+function zeigFahrt(){$('#fahrt').hidden=!tour;$('#selbst').setAttribute('aria-pressed',selbst);$('#selbst').textContent=selbst?tr('Autopilot','Autopilot'):tr('Steer yourself','Selbst lenken');$('#fahrt span').textContent=selbst?tr('A and D steer, W and S change the speed, Space stops, Enter goes into the building ahead, Backspace goes one level up','A und D lenken, W und S ändern das Tempo, Leertaste hält an, Enter fährt ins Gebäude vor dir, Rücktaste eine Ebene höher'):tr('Space stops, W and S change the speed, A or D takes the controls','Leertaste hält an, W und S ändern das Tempo, A oder D übernimmt das Steuer');$('#stop').textContent=halt?tr('Go on','Weiter'):tr('Stop','Anhalten');$('#stop').setAttribute('aria-pressed',halt);$('#tacho').textContent=num(tempo,{maximumFractionDigits:2})+'×'}
 let selbst=false,vorn=null;const FL={x:0,z:0,r:0,v:0,y:0,stoss:0},spur=[];
 function lenken(an,start){selbst=an;flieger.visible=an;for(const f of faden)f.visible=an;spur.length=0;vorn=null;hov=null;light();if(!sel)card();
  if(an){document.activeElement?.blur?.();tief=true;$('#tour').setAttribute('aria-pressed',false);$('#renn').setAttribute('aria-pressed',true);if(start)Object.assign(FL,start);else Object.assign(FL,{x:tp.x,z:tp.z,r:Math.atan2(tl.x-tp.x,tl.z-tp.z),v:0});tp.set(FL.x-Math.sin(FL.r)*3,2,FL.z-Math.cos(FL.r)*3)}
@@ -567,7 +567,8 @@ function enter(o,then){if(busy)return;const t=tour,tt=tief,ts=selbst;if(o===cur)
  const b=B.find(b=>b.o===o),d=D.find(d=>d.o===o&&!d.loose);
  let her=null;for(let x=cur;x;x=x.p)if(x.p===o)her=x; // going up: the folder we come from
  const swap=()=>{setTour(false);cur=o;sel=hov=null;card();plan();buildScene();makeLabels();draw();$('#list').scrollTop=0;const v=her&&(D.find(d=>d.o===her&&!d.loose)||B.find(b=>b.o===her||b.o.virt&&b.o.c.includes(her)));
-  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;neuBau=0;if(t){setTour(true,tt);if(ts&&tour)lenken(true,{x:0,z:CITY/2+9,r:Math.PI,v:0});if(ts&&drinnen(FL.x,FL.z,1))FL.z+=6}then?.()};
+  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;neuBau=0;const st=v&&(v.pl?v:D.find(d=>d.loose)); // steering: start in the street in front of it
+  if(t){setTour(true,tt);if(ts&&tour)lenken(true,v?{x:v.pl?v.x:v.x-v.w/2,z:st.z+st.d+st.g/2,r:Math.PI/2,v:0}:{x:0,z:CITY/2+9,r:Math.PI,v:0});if(ts&&!v&&drinnen(FL.x,FL.z,1))FL.z+=6}then?.()};
  if(calm||!gl)return swap();
  busy=1;if(b)Object.assign(G2,{x:b.x,z:b.z,y:b.h/2,r:9,p:.3});else if(d)Object.assign(G2,{x:d.x+d.w/2,z:d.z+d.d/2,r:30,p:.5});
  setTimeout(()=>$('#fade').style.opacity=1,b||d?260:0);setTimeout(swap,b||d?600:300)}
@@ -586,6 +587,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape
  if(tour&&(e.key===' '||k==='w'||k==='s')){e.preventDefault();if(e.key!==' ')fahrt(k==='w'?1.4142:1/1.4142);else if(!e.repeat)fahrt();return}
  if(tour&&(k==='a'||k==='d')){e.preventDefault();keys.add(k);if(!selbst)lenken(true);return}
  if(selbst&&(e.key==='Enter'||k==='e')){e.preventDefault();if(vorn&&!e.repeat&&(vorn.o.virt||!vorn.o.rest))pick(vorn);return}
+ if(selbst&&e.key==='Backspace'){e.preventDefault();if(!e.repeat)up();return}
  if('wasd'.includes(k)&&k.length===1){if(tour)setTour(false);keys.add(k);if(e.key.startsWith('Arrow'))e.preventDefault()}
  if(k==='h'&&!e.repeat&&!rec)zeigKino(!kino);
  if(k==='m'&&!e.repeat)merke((hov||sel)?.o);

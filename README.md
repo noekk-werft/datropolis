@@ -23,7 +23,7 @@ The folder `python` holds unchanged, signed files of Python. Everything else is 
 - **Loose files:** the district with the files that are directly in the open folder. Empty folders and all folders after the 28 biggest stand there too, and then it is called "Smaller folders and files".
 - **"... more":** a district shows its 48 biggest buildings. The rest is inside this collective building, click it to fly in.
 - **Flyover and Light rider:** let the city drive you around. Space stops, W and S change the speed.
-- **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file. "Autopilot" hands the controls back. Enter takes you into the building ahead.
+- **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file. "Autopilot" hands the controls back. Enter takes you into the building ahead, Backspace one level up, right next to where you came from.
 - **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
 - **Open:** double click a file in the city or in the list, or show it in Explorer. The button "In Explorer" opens the folder you are in.
 - **Scan again:** reads the same folder once more, so that the city is up to date.

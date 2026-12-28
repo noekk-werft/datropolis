@@ -23,7 +23,7 @@ Im Ordner `python` liegen unveränderte, signierte Dateien von Python. Alles and
 - **Lose Dateien:** So heißt das Viertel mit den Dateien, die direkt im geöffneten Ordner liegen. Leere Ordner und alle Ordner nach den 28 größten stehen auch dort, dann heißt es „Kleinere Ordner und Dateien“.
 - **„… weitere“:** Ein Viertel zeigt seine 48 größten Gebäude. Der Rest steckt in diesem Sammelgebäude, ein Klick fliegt hinein.
 - **Rundflug und Lichtrenner:** Die Stadt fährt dich herum. Leertaste hält an, W und S ändern das Tempo.
-- **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. „Autopilot“ gibt das Steuer wieder ab. Enter bringt dich in das Gebäude vor dir.
+- **Selbst lenken:** Drück während der Fahrt A oder D, dann fliegst du einen Papierflieger, gefaltet aus einer Datei. „Autopilot“ gibt das Steuer wieder ab. Enter bringt dich in das Gebäude vor dir, die Rücktaste eine Ebene höher, direkt neben das, aus dem du kommst.
 - **Frisch, Vergessen, Speicherfresser:** beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, und die zehn größten Gebäude.
 - **Öffnen:** Doppelklick auf eine Datei in der Stadt oder in der Liste, oder im Explorer zeigen. Der Knopf „Im Explorer“ öffnet den Ordner, in dem du gerade bist.
 - **Neu einlesen:** liest denselben Ordner noch einmal, damit die Stadt wieder stimmt.
