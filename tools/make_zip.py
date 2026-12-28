@@ -1,6 +1,6 @@
 """Packs Datropolis with the signed files of the installed Python into one ZIP. Nothing gets compiled into a new exe.
 
-python tools/make_zip.py   ->  release/Datropolis-1.0.0.zip
+python tools/make_zip.py   ->  release/Datropolis-1.1.0.zip
 """
 import hashlib
 import py_compile
@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HOME = Path(__file__).resolve().parent.parent
 PYTHON = Path(sys.base_prefix)
 TAG = f"python{sys.version_info[0]}{sys.version_info[1]}"

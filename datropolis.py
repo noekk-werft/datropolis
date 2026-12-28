@@ -22,7 +22,7 @@ from pathlib import Path
 
 import scanner
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 APP = "datropolis"
 PORT = 8790
 WEB = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "web"
