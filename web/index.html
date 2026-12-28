@@ -44,6 +44,15 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #crumb button:last-child{color:var(--ink);font-weight:600}
 #crumb button+button::before{content:"/";color:var(--mut);margin-right:10px}
 #sort{display:flex;gap:16px;padding:0 16px}#sort[hidden]{display:none}#sort button{min-height:36px;padding:0;font-size:14px;color:var(--mut)}#sort button:hover{color:#fff}#sort button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#baum{display:none;flex:1;overflow-y:auto;padding:10px 16px 18px;border-top:1px solid var(--ln);scrollbar-color:var(--ln) transparent}#panel.baum #baum{display:block}#panel.baum :is(#crumb,#kopf,#sort,#list,#types){display:none}
+#wahl{display:none;flex:1;overflow-y:auto;padding:0 16px 14px;scrollbar-color:var(--ln) transparent}#panel.wahl #wahl{display:block}#panel.wahl :is(#crumb,#kopf,#sort,#list,#bar,#leg){display:none}#panel.wahl #types{border-top:1px solid var(--ln)}
+#wahl h2{font-size:16px;margin:10px 0 2px}#wahl label{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px;cursor:pointer}#wahl label span{flex:1}#wahl input{accent-color:var(--cy)}#wahl input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--ln);background:none;cursor:pointer}#wahl input[type=range]{width:100%}#wahl select{font:inherit;font-size:14px;color:inherit;background:var(--bg);border:1px solid var(--ln);min-height:32px;padding:0 6px;max-width:60%}#wahl input[type=checkbox]{width:20px;height:20px;margin:0}#wahl output{font-weight:600;font-variant-numeric:tabular-nums}#wahl button{width:100%;min-height:40px;margin-top:6px;border:1px solid var(--ln);font-size:14px;font-weight:600}#wahl button:hover{border-color:var(--cy)}
+#ordner button[aria-pressed=true]{background:var(--cy);color:#001017}
+#baum .ast{display:grid;grid-template-columns:minmax(0,1fr) auto}#baum .kind{grid-column:1/-1;padding-left:14px}
+#baum .auf{min-height:36px;padding:0;text-align:left;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#baum .auf:hover{color:var(--cy)}#baum .ast.on>.auf{color:var(--cy);font-weight:700}
+#baum .auf::before{content:"";display:inline-block;border:5px solid transparent;border-left:7px solid var(--mut);margin-right:5px}#baum .auf[aria-expanded=true]::before{transform:translate(-2px,2px) rotate(90deg)}
+#baum .bau{display:none;padding:0 10px;font-size:14px;font-weight:600;background:var(--cy);color:#001017}#baum .ast.on>.bau{display:block}
+#baum p{padding:7px 0}#dialog{width:100%;min-height:40px;margin-top:12px;border:1px solid var(--ln);font-size:14px;font-weight:600}#dialog:hover{border-color:var(--cy)}
 #list{flex:1;overflow-y:auto;scrollbar-color:var(--ln) transparent}
 #list .z{display:grid;grid-template-columns:minmax(0,1fr) 44px}#list .z.on,#list .z:hover{background:#0d3344}
 #list .mk{display:grid;place-items:center}#list .mk::before{content:"";width:14px;height:14px;border:2px solid var(--mut)}#list .mk[aria-pressed=true]::before{background:#ff2a3c;border-color:#ff2a3c}
@@ -55,6 +64,7 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #list i{grid-column:1/-1;height:4px;background:#0c2633;margin-top:4px}
 #list i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);opacity:var(--o)}
 #list em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paar{color:var(--ink);font-weight:600;border-top:1px solid var(--ln)}.paar em{display:block;font-style:normal}.akt2{padding:4px 16px 8px}.akt2 button{min-height:44px;padding:0 14px;font-weight:600;border:1px solid var(--cy);color:var(--cy)}
 #types{padding:10px 16px 18px;border-top:1px solid var(--ln)}
 #bar{display:flex;height:10px;gap:2px}#bar i{background:var(--c);flex:var(--f) 0 3px}
 #leg{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px}
@@ -68,22 +78,25 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #card{position:fixed;right:16px;bottom:52px;width:min(320px,46vw);background:var(--pan);border:1px solid var(--c,var(--ln));padding:14px 16px}
 #card[hidden]{display:none}
 #card h2{margin:0 30px 4px 0;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+#card .wert{color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#card .wert:empty{display:none}
 #card strong{font-size:30px;line-height:1.1;display:block}
 #card p{margin:4px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+#card .rat{margin-top:8px}#card .rat button{position:static;display:block;width:100%;height:auto;min-height:44px;margin-top:6px;padding:8px 12px;text-align:left;font-size:15px;line-height:1.35;border:1px solid var(--c)}#card .rat button:hover{background:#0c2633}
 #card .akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card .akt button{position:static;width:auto;min-height:44px;height:auto;padding:0 14px;font-size:15px;font-weight:600;border:1px solid var(--ln)}#card .akt button:first-child{background:var(--cy);color:#001017;border-color:var(--cy)}
 #card>button{position:absolute;right:0;top:0;width:44px;height:44px;font-size:22px}
-.zahl:empty{display:none}.zahl{padding:10px 16px 6px;margin:0;font-size:14px;color:var(--mut)}#extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#extra button{flex:1 1 40%;min-height:40px;border:1px solid var(--ln);font-size:14px;font-weight:600}#extra button:hover{border-color:var(--cy)}#glow[aria-pressed=true],#musik[aria-pressed=true]{color:var(--cy)}
+.zahl:empty{display:none}.zahl{padding:10px 16px 6px;margin:0;font-size:14px;color:var(--mut)}#extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#extra button{flex:1 1 40%;min-height:40px;border:1px solid var(--ln);font-size:14px;font-weight:600}#extra button:hover{border-color:var(--cy)}#glow[aria-pressed=true],#musik[aria-pressed=true],#einst[aria-pressed=true]{color:var(--cy)}
 #rec{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;background:var(--pan);border:1px solid var(--ln);font-weight:600;font-variant-numeric:tabular-nums}#rec[hidden]{display:none}#rec span{padding:10px 16px}#rec.an span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff2a3c;margin-right:8px}#rec button{min-height:44px;padding:0 16px;border-left:1px solid var(--ln)}#rec:not(.an) button{display:none}
 .kino #panel,.kino #tools,.kino #labels,.kino #hint,.kino #card,.kino #fahrt{display:none}
 #fahrt{position:fixed;left:calc(50% + min(155px,21vw));bottom:52px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}#fahrt[hidden]{display:none}#fahrt button{min-height:44px;min-width:44px;padding:0 14px;background:var(--pan);border:1px solid var(--ln);font-weight:600}#fahrt button[aria-pressed=true]{background:var(--cy);color:#001017}#fahrt output{min-width:3.2em;text-align:center;font-weight:700;font-size:20px;text-shadow:0 0 6px #000}#fahrt span{width:100%;text-align:center;font-size:14px;color:var(--ink);text-shadow:0 0 6px #000,0 0 2px #000}
-#fahrt:not([hidden])~#card{bottom:178px}#fahrt:not([hidden])~#hint:not(.m){visibility:hidden}
+#zeitr{position:fixed;left:calc(50% + min(155px,21vw));bottom:52px;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;width:min(520px,calc(100vw - 24px));padding:8px 12px;background:var(--pan);border:1px solid var(--ln)}#zeitr[hidden]{display:none}#zeitr button{min-height:40px;min-width:40px;padding:0 14px;border:1px solid var(--ln);font-weight:600}#zeitr input{flex:1;accent-color:var(--cy)}#zeitr output{min-width:150px;font-weight:600;font-variant-numeric:tabular-nums}#zeitr span{flex-basis:100%;text-align:center;font-size:14px;color:var(--mut)}.kino #zeitr{display:none}
+:is(#fahrt,#zeitr):not([hidden])~#card{bottom:178px}#fahrt:not([hidden])~#hint:not(.m){visibility:hidden}
 #hint{position:fixed;right:16px;bottom:16px;margin:0;font-size:14px;color:var(--mut);text-shadow:0 0 6px #000;text-align:right}
 @media(max-width:640px){
 #panel{left:0;right:0;top:auto;bottom:0;width:auto;height:42%;clip-path:none;border-width:1px 0 0}
 #panel header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:8px 16px}
 h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(100% - 52px)}#types,#hint{display:none}
 #tools{max-width:none;left:12px;right:12px;top:12px;justify-content:flex-start}#tools button{padding:0 10px}
-#card{left:12px;right:12px;width:auto;bottom:calc(42% + 10px)}#fahrt{left:50%;bottom:calc(42% + 10px)}#fahrt span{display:none}}
+#card{left:12px;right:12px;width:auto;bottom:calc(42% + 10px)}#fahrt,#zeitr{left:50%;bottom:calc(42% + 10px)}#fahrt span{display:none}}
 </style>
 <div id="stage" role="img" aria-label="3D city of folders" data-de-aria-label="3D-Stadt der Ordner"></div>
 <div id="labels"></div>
@@ -91,18 +104,34 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <aside id="panel">
 <header><h1>Datropolis</h1><button id="spr" lang="de" aria-label="Auf Deutsch anzeigen">DE</button><p id="sum"></p>
 <div id="lesen" hidden role="status"><span></span><button id="scanx" data-de="Abbrechen">Cancel</button></div>
-<div id="ordner" hidden><button id="pick" data-de="Ordner wählen">Choose folder</button><button id="again" hidden data-de="Neu einlesen">Scan again</button></div>
-<input id="q" type="search" placeholder="Search files and folders" data-de-placeholder="Datei oder Ordner suchen" aria-label="Search files and folders" data-de-aria-label="Dateien und Ordner suchen" autocomplete="off"></header>
+<div id="ordner" hidden><button id="pick" aria-pressed="false" data-de="Ordner wählen">Choose folder</button><button id="again" hidden data-de="Neu einlesen">Scan again</button></div>
+<input id="q" type="search" placeholder="Search files, folders, programs" data-de-placeholder="Datei, Ordner, Programm suchen" aria-label="Search files, folders and programs" data-de-aria-label="Dateien, Ordner und Programme suchen" autocomplete="off"></header>
+<div id="baum"><div id="aeste"></div><button id="dialog" data-de="Mit dem Windows-Dialog wählen">Choose with the Windows dialog</button></div>
+<div id="wahl"><h2 data-de="Stadt">City</h2><label><span data-de="Ansicht">Mode</span><select id="modus"><option value="life" data-de="Stadtleben">City life</option><option value="analysis" data-de="Analyse, schlank und schnell">Analysis, lean and fast</option></select></label><label for="leutzahl"><span data-de="Bewohner">People</span><output id="leutaus" for="leutzahl"></output></label><input id="leutzahl" type="range" min="0" max="50">
+<label for="hauszahl"><span data-de="Gebäude je Viertel">Buildings per district</span><output id="hausaus" for="hauszahl"></output></label><input id="hauszahl" type="range" min="24" max="200" step="8">
+<label><span data-de="ELION und die Türme zeigen">Show ELION and the towers</span><input id="elan" type="checkbox"></label>
+<label><span data-de="Schilder">Signs</span><select id="schilder"><option value="all" data-de="Alle">All</option><option value="few" data-de="Wenige">Few</option><option value="none" data-de="Keine">None</option></select></label>
+<label><span data-de="Zeppelin">Airship</span><input id="zeppan" type="checkbox"></label>
+<label><span data-de="Nebel über Vergessenem">Fog over forgotten folders</span><input id="nebelan" type="checkbox"></label>
+<label><span data-de="Tauben, Staubmäuse und Nachtwächter">Pigeons, dust mice and night watchman</span><input id="kleinan" type="checkbox"></label>
+<label><span data-de="Rohrpost zwischen den Vierteln">Tube mail between districts</span><input id="rohran" type="checkbox"></label>
+<label><span data-de="Cloud-Dateien als Umriss">Cloud files as outlines</span><input id="wolkean" type="checkbox"></label>
+<label><span data-de="Fahrzeug">Vehicle</span><select id="fahrzeug"><option value="plane" data-de="Papierflieger">Paper plane</option><option value="capsule" data-de="Rohrpostkapsel">Tube mail capsule</option></select></label>
+<label><span data-de="Fahrgeräusch">Driving sound</span><input id="summan" type="checkbox"></label>
+<label><span data-de="Jeden Tag neu einlesen">Scan again every day</span><input id="tagan" type="checkbox"></label>
+<h2 data-de="Farben der Dateitypen">File type colours</h2><label><span data-de="Farbwelt">Colour world</span><select id="welt"></select></label><div id="farben"></div><button id="farbweg" data-de="Farben zurücksetzen">Reset colours</button></div>
 <nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
 <div id="kopf" hidden></div>
 <div id="sort" role="group" aria-label="Sort" data-de-aria-label="Sortieren"><button data-s="size" data-de="Nach Größe">By size</button><button data-s="name" data-de="Nach Name">By name</button></div>
 <div id="list"></div>
-<div id="types"><div id="bar"></div><div id="leg"></div><div id="extra"><button id="foto" data-de="Foto">Photo</button><button id="video" data-de="Video">Video</button><button id="glow" aria-pressed="true" data-de="Leuchten">Glow</button><button id="musik" aria-pressed="false" data-de="Musik">Music</button><button id="menue" hidden data-de="Ins Startmenü">Add to Start menu</button></div></div>
+<div id="types"><div id="bar"></div><div id="leg"></div><div id="extra"><button id="foto" data-de="Foto">Photo</button><button id="video" data-de="Video">Video</button><button id="glow" aria-pressed="true" data-de="Leuchten">Glow</button><button id="musik" aria-pressed="false" data-de="Musik">Music</button><button id="einst" hidden aria-pressed="false" data-de="Einstellungen">Settings</button><button id="buch" hidden data-de="Handbuch">Manual</button><button id="menue" hidden data-de="Ins Startmenü">Add to Start menu</button></div></div>
 </aside>
 <div id="tools">
 <button data-f="neu" aria-pressed="false" data-de="Frisch">Fresh</button>
 <button data-f="alt" aria-pressed="false" data-de="Vergessen">Forgotten</button>
 <button data-f="gross" aria-pressed="false" data-de="Speicherfresser">Space hogs</button>
+<button data-f="mehr" hidden aria-pressed="false" data-de="Wachstum">Growth</button>
+<button id="zeitk" aria-pressed="false" data-de="Zeitreise">Time travel</button>
 <button id="tour" aria-pressed="false" data-de="Rundflug">Flyover</button>
 <button id="renn" aria-pressed="false" data-de="Lichtrenner">Light rider</button>
 <button id="home" data-de="Übersicht">Overview</button>
@@ -110,6 +139,7 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <button id="merk" aria-pressed="false" data-de="Merkliste">Cleanup list</button>
 </div>
 <div id="fahrt" hidden><button id="lang" aria-label="Slower" data-de-aria-label="Langsamer">−</button><button id="stop" aria-pressed="false">Stop</button><button id="schn" aria-label="Faster" data-de-aria-label="Schneller">+</button><output id="tacho">1×</output><button id="selbst" aria-pressed="false"></button><span></span></div>
+<div id="zeitr" hidden><button id="zlos" data-de="Abspielen">Play</button><input id="zregler" type="range" min="0" max="120" aria-label="Date" data-de-aria-label="Datum"><output id="zdatum" for="zregler"></output><button id="zzu" aria-label="Back to today" data-de-aria-label="Zurück zu heute">×</button><span data-de="Zeigt nur, was heute noch da ist, nach der letzten Änderung.">Only shows what still exists today, by its last change.</span></div>
 <section id="card" hidden aria-live="polite"></section>
 <p id="hint"></p>
 
@@ -128,11 +158,12 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 // ---------- Data ----------
-// scanner.py delivers window.SCAN={time,stats,tree}. Tree node: {n:name, s:bytes, a:age in days, t:type, c:[children] for folders only, k/rest: grouped files}
+// scanner.py delivers window.SCAN={time,stats,tree}. Tree node: {n:name, s:bytes, a:age in days, t:type, c:[children] for folders only, k/rest: grouped files, f: those files as [name, bytes, age, bytes in the cloud], o: bytes that are in the cloud only, g: bytes gained since the last scan, w: new since then}
 // Without a scan the invented sample folders below are shown. Sample names are written as "English|German".
 // While datropolis.py is still reading, APP.reading is the folder and the city grows with what is known so far (see grow()).
 const LIVE=!!APP?.reading,SC=LIVE?{stats:{},tree:{n:APP.reading,s:0,a:0,k:0,by:{},part:1,c:[]}}:window.SCAN;
 const T={video:[tr('Video','Video'),'#ff8a1f'],image:[tr('Images','Bilder'),'#29e0ff'],doc:[tr('Documents','Dokumente'),'#f2f7ff'],music:[tr('Music','Musik'),'#ff3d9a'],app:[tr('Programs','Programme'),'#ffd83d'],archive:[tr('Archives','Archive'),'#9b7bff'],other:[tr('Other','Sonstiges'),'#5fa08f']};
+const FARBEN=Object.fromEntries(Object.entries(T).map(([t,x])=>[t,x[1]]));for(const t in APP?.colors)if(T[t])T[t][1]=APP.colors[t]; // FARBEN: the colours as delivered
 const DOCS=tr('Invoice Contract Notes Letter Table Minutes Offer List','Rechnung Vertrag Notizen Bescheid Tabelle Protokoll Angebot Liste').split(' ');
 const NAME={
  video:i=>`Clip_${String(i+1).padStart(3,'0')}.${i%4?'mp4':'mov'}`,
@@ -163,17 +194,21 @@ let root=SC?SC.tree:F("Drive D|Laufwerk D",'doc',.4,3,5,[
  F('Downloads','archive',34,0,26,[F("Installers|Installationen",'app',27,190,24),F("Unpacked|Entpackt",'other',19,1100,20)]),
  F("Backups|Sicherungen",'archive',6,2300,3,[F('Laptop 2013','archive',190,4800,12),F("Phone 2017|Handy 2017",'archive',58,3400,9),F("Daily|Täglich",'archive',96,0,14)]),
  F('System','other',8,1,18,[F('Cache','other',23,0,30),F("Logs|Protokolle",'other',3,0,22),F("Drivers|Treiber",'app',6,1300,18)])]);
-const sumUp=(o,p)=>{o.p=p;if(o.rest&&!o.n)o.n=tr(`${num(o.k)} smaller files`,`${num(o.k)} kleinere Dateien`);if(o.part){o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';for(const x of o.c)sumUp(x,o);o.c.sort((a,b)=>b.s-a.s);return} // totals come from the scanner
- if(!o.c)return;o.s=0;if(o.c.length)o.a=1e9;o.k=0;o.by={};
- for(const x of o.c){sumUp(x,o);o.s+=x.s;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;
+const sumUp=(o,p)=>{o.p=p;if(p?.w)o.w=1;if(!o.c){o.j=o.a<7?o.k||1:0;if(o.w)o.g=o.s} // j: files changed within the last week
+ if(o.rest&&!o.n)o.n=tr(`${num(o.k)} smaller files`,`${num(o.k)} kleinere Dateien`);if(o.part){o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';for(const x of o.c)sumUp(x,o);o.c.sort((a,b)=>b.s-a.s);return} // totals come from the scanner
+ if(!o.c)return;o.s=o.j=o.o=0;if(o.c.length)o.a=1e9;o.k=0;o.by={};
+ for(const x of o.c){sumUp(x,o);o.s+=x.s;o.j+=x.j;o.o+=x.o||0;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;
   if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
- o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';o.c.sort((a,b)=>b.s-a.s)};
+ o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';if(o.w)o.g=o.s;o.c.sort((a,b)=>b.s-a.s)};
 sumUp(root,null);
 const size=b=>{const u=[tr('bytes','Byte'),'KB','MB','GB','TB'];let i=0;while(b>=1000&&i<4){b/=1000;i++}return num(b,{maximumFractionDigits:b<10&&i?1:0})+' '+u[i]};
 const REL=new Intl.RelativeTimeFormat(L,{numeric:'auto'}),ago=d=>d<60?REL.format(-d,'day'):d<730?REL.format(-Math.round(d/30.4),'month'):REL.format(-Math.floor(d/365),'year');
 const path=o=>o.p?(SC?path(o.p).replace(/\\$/,'')+'\\':path(o.p)+' / ')+o.n:o.n, col=o=>T[o.t][1];
 const OLD=1826, glow=a=>a<30?1:a<365?.62:a<OLD?.36:.1;
-const some=(o,f)=>f(o)||!!o.c&&o.c.some(x=>some(x,f));
+const some=(o,f)=>f(o)||!!o.c&&o.c.some(x=>some(x,f))||!!o.f&&o.f.some(f);
+// The names of grouped files only become entries of their own when somebody asks for them
+let alleDa=false;function alle(){if(alleDa||LIVE)return;alleDa=true;(function w(o){for(const x of o.c){if(x.f)x.f=x.f.map(([n,s,a,c])=>({n,s,a,t:x.t,o:c||0,p:o}));if(x.c)w(x)}})(root)}
+const steckt=(o,x)=>o===x||!!o.f?.includes(x)||!!o.virt&&o.c.some(y=>steckt(y,x)); // a building shows this file
 
 // ---------- City plan ----------
 function squarify(items,x,z,w,d){ // [{o,v}] -> rectangles, as square as possible
@@ -185,15 +220,15 @@ function squarify(items,x,z,w,d){ // [{o,v}] -> rectangles, as square as possibl
   for(const q of r){const b=q.v*k/e;out.push(w>=d?{o:q.o,x,z:z+p,w:e,d:b}:{o:q.o,x:x+p,z,w:b,d:e});p+=b}
   if(w>=d){x+=e;w-=e}else{z+=e;d-=e}}
  return out}
-const CITY=120,GAP=6,CAP=48,ZONES=28,LOW=1.25; // LOW: even the smallest house is higher than the light rider
-let cur=root,B=[],D=[],nodes=[],sel=null,hov=null,filt='',typ='',q='';
+const CITY=120,GAP=6,ZONES=28,LOW=1.25;let CAP=APP?.buildings||48; // LOW: even the smallest house is higher than the light rider
+let cur=root,B=[],D=[],Z=[],nodes=[],sel=null,hov=null,filt='',typ='',q='';
 
 // ---------- Scene ----------
 let gl;try{gl=new THREE.WebGLRenderer({antialias:true})}catch(e){}
 if(!gl){$('#stage').innerHTML='<p style="padding:40vh 24px 0 46vw">'+tr('WebGL is not available here. The list on the left still works.','WebGL ist hier nicht verfügbar. Die Liste links funktioniert trotzdem.')+'</p>'}
 if(window.THREE)THREE.ColorManagement.enabled=false;
 if(gl){gl.outputColorSpace=THREE.LinearSRGBColorSpace;gl.setPixelRatio(Math.min(devicePixelRatio,1.75));$('#stage').append(gl.domElement)}
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(48,1,.3,900),U={t:{value:0},grow:{value:1},fs:{value:250}};
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(48,1,.3,900),U={t:{value:0},grow:{value:1},fs:{value:250},an:{value:1}};
 const FOG='uniform float fs;float fogf(vec3 w){float d=distance(w,cameraPosition)/fs;return exp(-d*d);} const vec3 BG=vec3(.008,.027,.05);';
 const boxGeo=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
 const bMat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
@@ -222,14 +257,23 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400).rotateX(-Math.PI/
  fragmentShader:`varying vec3 vW;${FOG}float gr(float k,float w){vec2 p=vW.xz/k,f=abs(fract(p-.5)-.5)/fwidth(p);return (1.-min(min(f.x,f.y)/w,1.))*clamp(1.-length(fwidth(p))*1.5,0.,1.);}
  void main(){float f=fogf(vW);vec3 c=BG*.8+vec3(.03,.42,.55)*(gr(3.,1.2)*.22+gr(15.,1.6)*.55);gl_FragColor=vec4(mix(BG,c,f),mix(1.,.8,f));}`}));
 scene.add(ground);
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
- fragmentShader:`varying vec3 v;void main(){float y=max(v.y,0.);gl_FragColor=vec4(vec3(.008,.027,.05)+(vec3(.02,.3,.42)*exp(-y*11.)*.8+vec3(.3,.1,.02)*exp(-y*24.)*(.5+.5*v.x)*.8)*smoothstep(0.,.075,y),1.);}`})));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(800,32,24),new THREE.ShaderMaterial({uniforms:{el:{value:new THREE.Vector2(-76,-106)},an:U.an},side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
+ fragmentShader:`uniform vec2 el;uniform float an;varying vec3 v;void main(){float y=max(v.y,0.),s=max(0.,dot(normalize(v.xz),normalize(el-cameraPosition.xz)));gl_FragColor=vec4(vec3(.008,.027,.05)+(vec3(.1,.5,.42)*exp(-y*7.)*pow(s,14.)*.8*an+vec3(.02,.3,.42)*exp(-y*11.)*.8+vec3(.3,.1,.02)*exp(-y*24.)*(.5+.5*v.x)*.8)*smoothstep(0.,.075,y),1.);}`})));
 const trailMat=c=>new THREE.ShaderMaterial({uniforms:{fs:U.fs,c:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
  vertexShader:'attribute float u;varying float vu,vy;varying vec3 vW;void main(){vu=u;vy=position.y;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform vec3 c;varying float vu,vy;varying vec3 vW;${FOG}void main(){float k=clamp(vu,0.,1.),b=pow(k,7.),hd=smoothstep(.992,.998,k);float top=smoothstep(.75,.95,vy/.9);gl_FragColor=vec4((c*(.35+top)+hd*(.25+.75*top))*b*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`});
+// Search lights: a beam rises into the sky from every building that matches the search, and a wide one from a district whose own name matches. The more there are, the dimmer each one is.
+const strahlMat=c=>new THREE.ShaderMaterial({uniforms:{fs:U.fs,auf:{value:0},hell:{value:1},c:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:'uniform float auf;varying float vy;varying vec3 vN,vW;void main(){vy=position.y;vN=normal;vec4 w=instanceMatrix*vec4(position,1.);w.y*=auf;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`uniform float hell;uniform vec3 c;varying float vy;varying vec3 vN,vW;${FOG}void main(){vec2 v=normalize(cameraPosition.xz-vW.xz);float k=abs(dot(normalize(vN.xz),v));gl_FragColor=vec4(c*k*k*pow(1.-vy,1.3)*hell*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`}),sGeo=new THREE.CylinderGeometry(1,1,1,16,1,true).translate(0,.5,0);
+const strahl=new THREE.InstancedMesh(sGeo,strahlMat('#b3edff'),(ZONES+1)*201);
+strahl.visible=false;strahl.frustumCulled=false;strahl.renderOrder=5;scene.add(strahl);
+function strahlen(){const l=q.length>1?[...D.filter(d=>d.on).map(d=>({x:d.x+d.w/2,z:d.z+d.d/2,w:d.w*.6,d:d.d*.6,oben:140})),...B.filter(b=>b.tr)]:[],u=strahl.material.uniforms;if(l.length&&!strahl.visible)u.auf.value=calm?1:0;
+ strahl.visible=l.length>0;strahl.count=l.length;u.hell.value=Math.min(.85,.85*Math.sqrt(20/(l.length||1)));
+ l.forEach((b,i)=>{const r=Math.max(.2,Math.min(b.w,b.d)*.35);strahl.setMatrixAt(i,M.makeScale(r,b.oben||60,r).setPosition(b.x,0,b.z))});strahl.instanceMatrix.needsUpdate=true}
 let city=null,mesh=null,inst=[];
 // Glow: draw the scene into a texture, blur its bright parts at a quarter and an eighth of the size and add them on top
-let glow1=APP?.glow!==false,RT=null;
+let glow1=APP?.glow!==false&&APP?.mode!=='analysis',RT=null;
 const QS=new THREE.Scene,QC=new THREE.Camera,quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;QS.add(quad);
 const pass=(u,f)=>new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;'+f});
 const PB=pass({a:{value:null}},'uniform sampler2D a;void main(){vec3 c=texture2D(a,v).rgb;float m=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.3,.85,m),1.);}'),
@@ -244,53 +288,311 @@ function male(){if(!glow1||!RT){gl.setRenderTarget(null);gl.render(scene,cam);re
  w(RT[1],RT[2],2);PB.uniforms.a.value=RT[1].texture;PW.uniforms.a.value=RT[1].texture;PW.uniforms.d.value.set(0,0);lauf(PW,RT[3]);w(RT[3],RT[4],3);
  PM.uniforms.a.value=RT[0].texture;PM.uniforms.b.value=RT[1].texture;PM.uniforms.c.value=RT[3].texture;lauf(PM,null)}
 // The paper plane: a file folded into a dart, with two threads of light behind the wing tips
-const flieger=new THREE.Group,SPUR=46,faden=[];flieger.visible=false;
+const flieger=new THREE.Group,papier=new THREE.Group,kapsel=new THREE.Group,SPUR=46,faden=[];flieger.visible=false;let KAPSEL=APP?.vehicle==='capsule';
 {const n=[0,0,.95],l=[.62,.2,-.55],r=[-.62,.2,-.55],a=[.1,.16,-.6],b=[-.1,.16,-.6],k=[0,-.2,-.6],tri=[n,l,a, n,b,r, n,a,k, n,k,b],g=new THREE.BufferGeometry;
  g.setAttribute('position',new THREE.Float32BufferAttribute(tri.flat(),3));
- flieger.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#1b7896',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1})));
- const e=[n,l,l,a,a,n,n,r,r,b,b,n,a,k,k,b,k,n],h=new THREE.BufferGeometry;h.setAttribute('position',new THREE.Float32BufferAttribute(e.flat(),3));flieger.add(new THREE.LineSegments(h,new THREE.LineBasicMaterial({color:'#ffffff'})));
+ papier.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#1b7896',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1})));
+ const e=[n,l,l,a,a,n,n,r,r,b,b,n,a,k,k,b,k,n],h=new THREE.BufferGeometry;h.setAttribute('position',new THREE.Float32BufferAttribute(e.flat(),3));papier.add(new THREE.LineSegments(h,new THREE.LineBasicMaterial({color:'#ffffff'})));
  for(let i=0;i<2;i++){const f=new THREE.BufferGeometry,ix=[];f.setAttribute('position',new THREE.BufferAttribute(new Float32Array(SPUR*6),3));const c=new Float32Array(SPUR*6);for(let j=0;j<SPUR;j++){const q=Math.pow(1-j/(SPUR-1),1.6);for(let v=0;v<2;v++)c.set([.16*q,.88*q,q],j*6+v*3);if(j)ix.push(j*2-2,j*2-1,j*2,j*2,j*2-1,j*2+1)}
   f.setAttribute('color',new THREE.BufferAttribute(c,3));f.setIndex(ix);const m=new THREE.Mesh(f,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.visible=false;m.renderOrder=5;scene.add(m);faden.push(m)}
- flieger.scale.setScalar(.56);scene.add(flieger)}
+ // The other vehicle: a capsule of the tube mail, glass between two padded caps, with a rolled letter of light inside
+ const teil=(r,l,z,m,k=20,r2=r)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r2,l,k).rotateX(Math.PI/2),m);t.position.z=z;kapsel.add(t)},matt=c=>new THREE.MeshBasicMaterial({color:c}),ring=z=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.31,.018,6,32),matt('#ffffff'));t.position.z=z;kapsel.add(t)};
+ teil(.1,.8,0,matt('#d9fbff'),6);teil(.27,.95,0,new THREE.MeshBasicMaterial({color:'#29e0ff',transparent:true,opacity:.28,depthWrite:false}));
+ teil(.31,.22,-.55,matt('#a8500a'));teil(.2,.26,.57,matt('#a8500a'),20,.31);for(const z of[-.66,-.44,.44])ring(z);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2,t=new THREE.Mesh(new THREE.BoxGeometry(.02,.02,.9),matt('#29e0ff'));t.position.set(Math.cos(a)*.27,Math.sin(a)*.27,0);kapsel.add(t)}
+ flieger.add(papier,kapsel);flieger.scale.setScalar(.56);scene.add(flieger)}
+const steigEin=()=>{papier.visible=!KAPSEL;kapsel.visible=KAPSEL};steigEin();
+// The airship: circles above the city and shows on a screen how big it is and how many files it has
+// Analysis: no people, animals, tubes, airship, fog, light trails and glow. What was chosen in the settings comes back with "City life"
+let ANALYSE=APP?.mode==='analysis';const WUNSCH={ZEPP:APP?.blimp!==false,NEBEL:APP?.fog!==false,KLEIN:APP?.critters!==false,ROHR:APP?.tubes!==false,LEUTE:APP?.people??20,glow:APP?.glow!==false};
+let ZEPP=WUNSCH.ZEPP&&!ANALYSE;const zepp=new THREE.Group,schirm=document.createElement('canvas'),schrift=new THREE.CanvasTexture(schirm);let zs='',zw=0;
+{const huelle=new THREE.ShaderMaterial({uniforms:{fs:U.fs},vertexShader:'varying vec3 vP,vW;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`varying vec3 vP,vW;${FOG}void main(){float a=atan(vP.y,vP.z)/6.2831853*12.,b=vP.x/1.7,l=min(abs(fract(a-.5)-.5)/fwidth(a),abs(fract(b-.5)-.5)/fwidth(b));l=min(l,99.);vec3 c=vec3(.02,.07,.11)+vec3(.16,.88,1.)*(1.-smoothstep(.4,1.6,l))*.75;gl_FragColor=vec4(mix(BG,c,pow(fogf(vW),.5)),1.);}`}),
+  da=(g,x,y,z)=>{const m=new THREE.Mesh(g,huelle);m.position.set(x,y,z);zepp.add(m)};
+ da(new THREE.SphereGeometry(1,40,24).scale(9,2.7,2.7),0,0,0);da(new THREE.BoxGeometry(2.6,.8,1),.6,-2.9,0);for(const [y,z] of[[2,0],[-2,0],[0,2],[0,-2]])da(new THREE.BoxGeometry(2.4,y?2:.12,z?2:.12),-7.6,y,z);
+ schrift.wrapS=THREE.RepeatWrapping;schrift.generateMipmaps=false;schrift.minFilter=THREE.LinearFilter;
+ for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(11,1.7),new THREE.MeshBasicMaterial({map:schrift}));m.position.set(.4,.1,s*2.72);m.rotation.y=s>0?0:Math.PI;zepp.add(m)}
+ zepp.scale.setScalar(1.6);zepp.position.set(0,47,46);scene.add(zepp)}
+function schwebe(dt){zepp.visible=ZEPP;if(!ZEPP)return;const s=size(root.s)+tr(' in ',' in ')+num(root.k)+tr(' files',' Dateien')+'   +++   ';
+ if(s!==zs){zs=s;const c=schirm.getContext('2d'),f='600 52px "Chakra Petch",sans-serif';c.font=f;schirm.width=Math.ceil(c.measureText(s).width);schirm.height=64;c.fillStyle='#03141d';c.fillRect(0,0,schirm.width,64);c.font=f;c.fillStyle='#ffb35c';c.textBaseline='middle';c.fillText(s,0,34);schrift.dispose();schrift.needsUpdate=true;schrift.repeat.x=11/1.7*64/schirm.width}
+ if(calm)return;zw+=dt*.055;schrift.offset.x=(schrift.offset.x+dt*90/schirm.width)%1;zepp.position.set(Math.sin(zw)*62,47+Math.sin(zw*5)*.8,Math.cos(zw)*46);zepp.rotation.y=Math.atan2(Math.sin(zw)*46,Math.cos(zw)*62)}
+// ---------- The ruler of the city ----------
+// Windows in person: a citadel on the main axis behind the city, higher than any tower can get, and a calm figure of light above it. The tower fills up with the memory in use,
+// the heartbeat follows the processor. Both are real values from datropolis.py. Without them the tower stays dark and nothing beats.
+const HERR=tr({name:'ELION',lang:'Executive Logic & Infrastructure Operations Nexus'},{name:'ELION',lang:'Executive Logic & Infrastructure Operations Nexus'});
+const EL={o:{n:HERR.name},x:-76,z:-106,c:'#7dffcf',cpu:null,ram:null,net:null,puls:0,da:1,an:APP?.ruler!==false,teile:[]},EU={fs:U.fs,ph:{value:0},ram:{value:0},herz:{value:0},px:{value:1},da:{value:1},netz:{value:new THREE.Vector2}};
+{const mat=(turm,farbe='vec3(.49,1.,.81)',glut='herz*.35')=>new THREE.ShaderMaterial({uniforms:EU,vertexShader:'varying vec2 v;varying vec3 vN,vW;void main(){v=uv;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float ph,ram,herz;uniform vec2 netz;varying vec2 v;varying vec3 vN,vW;${FOG}const vec3 C=${farbe};
+  void main(){float x=v.x*6.,f=fract(x),e=min(f,1.-f)/max(fwidth(x),.0001),y=min(v.y,1.-v.y)/max(fwidth(v.y),.0001),line=1.-smoothstep(1.,2.4,min(e,y));
+  vec3 c=BG*.7+C*.05;if(abs(vN.y)>.9)c+=C*.06;else{c+=C*line*.75;
+  ${turm?`float an=step(v.y,ram),s=fract(x*4.);c+=C*an*(.2+.3*smoothstep(.35,.5,s)*smoothstep(.65,.5,s)*(.5+.5*sin(v.y*40.-ph*2.+floor(x*4.)*2.4)));
+  c+=vec3(1.)*step(.001,ram)*(1.-smoothstep(1.,2.6,abs(v.y-ram)/max(fwidth(v.y),.0001)));`:`c+=C*${glut}*exp(-v.y*2.);`}}
+  gl_FragColor=vec4(mix(BG,c,pow(fogf(vW),.3)),1.);}`});
+ const steine=new Map,g=new THREE.Group,stein=mat(false),glas=mat(true),teil=(o,u,h,y,m,x=0,z=0)=>{const k=new THREE.CylinderGeometry(o,u,h,6,1).translate(x,y+h/2,z).toNonIndexed();steine.has(m)?steine.get(m).push(k):steine.set(m,[k])};
+ teil(13.4,14,1.2,0,stein);teil(10.4,11.2,1.8,1.2,stein);teil(7,8,2.4,3,stein);teil(3.4,5,20,5.4,glas);teil(5,3.4,1.2,25.4,stein);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;teil(.2,1,15-i%2*5,1.2,stein,Math.sin(a)*11.6,Math.cos(a)*11.6)}
+ // The figure: threads of light that rise and take the shape of head, shoulders and a long robe
+ const N=6000,A=new Float32Array(N*3);for(let i=0;i<N;i++)A.set([(i%48)/48*Math.PI*2,Math.random(),Math.random()],i*3);
+ const pg=new THREE.BufferGeometry;pg.setAttribute('position',new THREE.BufferAttribute(A,3));
+ const fig=new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:EU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float ph,herz,px,da;varying float l;varying vec3 vW;
+  float r(float h){float k=mix(.17,.075,smoothstep(0.,.5,h));k=mix(k,.135,smoothstep(.5,.72,h));k=mix(k,.03,smoothstep(.75,.83,h))*(1.-smoothstep(.85,.87,h));float y=(h-.915)/.075;return max(k,abs(y)<1.?.056*sqrt(1.-y*y):0.);}
+  void main(){float h=fract(position.y+ph*.012*(.5+position.z)),a=position.x+h*1.6+(position.z-.5)*.05,k=r(h)*12.;
+  vec4 w=modelMatrix*vec4(cos(a)*k,h*12.,sin(a)*k*mix(.6,.95,step(.84,h)),1.);vW=w.xyz;
+  float brust=exp(-pow((h-.66)*14.,2.));l=smoothstep(0.,.12,h)*(.45+.4*step(.84,h))+brust*herz*1.2;l*=da;
+  gl_Position=projectionMatrix*viewMatrix*w;gl_PointSize=clamp(.2*(1.+brust*herz)*px/gl_Position.w,1.3,9.);}`,
+  fragmentShader:`uniform float herz;varying float l;varying vec3 vW;${FOG}void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.49,1.,.81),vec3(1.),.35)*l*smoothstep(.5,.2,d)*pow(fogf(vW),.3),1.);}`}));
+ fig.position.y=27.4;fig.frustumCulled=false;fig.renderOrder=5;g.add(fig);
+ EL.ziel=new THREE.Mesh(new THREE.CylinderGeometry(4,13,39.4,6).translate(0,19.7,0));EL.ziel.visible=false;g.add(EL.ziel); // only for the mouse
+ // A beam into the sky, and on the ground a square whose avenues all lead to him. Light runs along them towards the citadel
+ const licht=(geo,f,y)=>{const k=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:EU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'varying vec3 vP,vN,vW;void main(){vP=position;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:`uniform float ph,herz,da;varying vec3 vP,vN,vW;${FOG}uniform vec2 netz;const vec3 C=vec3(.49,1.,.81);void main(){${f}}`}));k.position.set(EL.x,y,EL.z);k.renderOrder=3;k.frustumCulled=false;scene.add(k);EL.teile.push(k);return k};
+ licht(new THREE.CylinderGeometry(5,1.6,260,24,1,true).translate(0,130,0),'vec2 v=normalize(cameraPosition.xz-vW.xz);float k=abs(dot(normalize(vN.xz),v));gl_FragColor=vec4(mix(C,vec3(1.),.3)*k*k*k*pow(1.-vP.y/260.,2.)*(.5+.3*herz)*da,1.);',52);
+ licht(new THREE.CircleGeometry(150,48).rotateX(-Math.PI/2),`if(max(abs(vW.x),abs(vW.z))<61.)discard;
+  float d=length(vP.xz),a=atan(vP.x,vP.z)-.622,s=6.2831853/12.,m=mod(a+s*.5,s)-s*.5,q=abs(m)*d,haupt=step(abs(a),s*.5),w=fwidth(q)+.05;
+  float weg=1.-smoothstep(.12,.12+w,abs(q-mix(.9,2.4,haupt))),lauf=pow(fract(d*.03+ph*.22),10.)*(1.-smoothstep(0.,mix(.9,2.4,haupt),q));
+  vec2 p=abs(vP.xz);float h=max(p.x*.866+p.y*.5,p.y),ring=0.;for(int i=0;i<3;i++)ring+=(1.-smoothstep(.12,.12+fwidth(h)+.05,abs(h-29.-float(i)*4.5)))*(.8-float(i)*.22);
+  float aus=1.-smoothstep(30.,mix(105.,150.,haupt),d);
+  gl_FragColor=vec4(C*((weg*(.35+.35*haupt)+lauf*(.5+.4*haupt))*step(25.,h)*aus+ring+.16*exp(-max(0.,d-20.)*.05))*pow(fogf(vW),.4),1.);`,.05);
+ // The network: a chalice on the left catches the light that comes in, a spire on the right sends it out. Brighter with more traffic, dark without any
+ [[-1,'vec3(.16,.88,1.)','x',[4.6,1.9,15,3]],[1,'vec3(1.,.54,.12)','y',[.5,3.3,17,3]]].forEach(([s,c,n,[o,u,h,y]])=>{
+  const x=s*Math.cos(.622)*27,z=-s*Math.sin(.622)*27,m=mat(false,c,`netz.${n}*.9`),fuss=new THREE.Vector3(x*1.95,(y+h)*1.95-1,z*1.95),weg=new THREE.Vector3(s*Math.cos(.622)*.6,1,-s*Math.sin(.622)*.6).normalize();
+  teil(5.2,5.7,1,0,m,x,z);teil(3.3,4.2,2,1,m,x,z);teil(o,u,h,y,m,x,z);EL.ziel.add(new THREE.Mesh(new THREE.CylinderGeometry(4.6,5.7,y+h,6).translate(x,(y+h)/2,z)));
+  const v=a=>`vec3(${a.toArray().map(k=>k.toFixed(4))})`;
+  licht(new THREE.CylinderGeometry(2.6,1,170,20,1,true).translate(0,85,0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),weg)).translate(...fuss),
+   `vec3 u=${v(weg)},d=cameraPosition-vW;d=normalize(d-u*dot(d,u));float k=abs(dot(normalize(vN),d)),l=dot(vP-${v(fuss)},u),p=pow(fract(${s<0?'-':''}l*.03-ph*.8),5.);
+   gl_FragColor=vec4(mix(${c},vec3(1.),k*k*k*.35)*k*k*netz.${n}*(.55+.9*p)*pow(1.-l/170.,1.5)*da,1.);`,0)});
+ for(const [m,l] of steine){const k=new THREE.BufferGeometry;for(const [n,s] of[['position',3],['normal',3],['uv',2]])k.setAttribute(n,new THREE.Float32BufferAttribute(l.flatMap(x=>[...x.attributes[n].array]),s));g.add(new THREE.Mesh(k,m))}
+ g.position.set(EL.x,0,EL.z);scene.add(g);const mir=g.clone();scene.add(mir);EL.teile.push(g,mir);if(!EL.an)EL.da=EU.da.value=U.an.value=0;EL.hoch=k=>{g.scale.set(1.95,1.95*k,1.95);mir.scale.set(1.95,-1.95*k,1.95)};EL.hoch(Math.max(EL.da,.001))}
+function herrscher(dt){const k=1-Math.exp(-dt*2);
+ // He sinks into the ground while the camera is inside the citadel or looks at the city from behind it, and for good when he is switched off
+ const l=Math.hypot(EL.x,EL.z),vor=(cam.position.x*EL.x+cam.position.z*EL.z)/l,quer=Math.abs(cam.position.x*EL.z-cam.position.z*EL.x)/l,weg=!EL.an||Math.hypot(vor-l,quer)<30||vor>l&&quer<45;
+ if(EL.da!==+!weg){EL.da=calm||Math.abs(EL.da-!weg)<.004?+!weg:EL.da+(!weg-EL.da)*(1-Math.exp(-dt*5));EL.hoch(Math.max(EL.da,.001));EU.da.value=EL.da}
+ U.an.value+=(EL.an-U.an.value)*(calm?1:k);for(const t of EL.teile)t.visible=EL.an||EL.da>0;
+EU.ram.value+=((EL.ram?EL.ram.used/EL.ram.total:0)-EU.ram.value)*(calm?1:k);
+ const n=EU.netz.value,hell=b=>Math.min(1,Math.log10(1+(b||0)/1000)/4.5);n.x+=(hell(EL.net?.in)-n.x)*(calm?1:k);n.y+=(hell(EL.net?.out)-n.y)*(calm?1:k); // 1 KB a second just glimmers, 30 MB shine fully
+ if(calm){EU.herz.value=(EL.cpu||0)/100;return}
+ EU.ph.value+=dt;EL.puls=EL.cpu===null?0:EL.puls+dt*(.6+EL.cpu/100*1.8);const p=EL.puls%1;EU.herz.value=EL.cpu===null?0:(.35+.65*EL.cpu/100)*Math.exp(-p*4.5)*Math.min(1,p*14)}
+// The adviser: few hints, only what matters, and a click leads to the place. The sign above him says how many there are, nothing pops up
+const VOLL=.1,LAST=25,DAUER=60e3; // less than this part of the drive is free, processor load in percent, for how long
+const viel=new Map;let abfall=null; // since when a program has been this busy, sum of the suggestions
+function merkeLast(){const t=performance.now(),da=new Set;for(const x of volk||[])if(x.cpu>=LAST){const n=x.n.toLowerCase(),v=viel.get(n);da.add(n);if(v&&t-v.t<1e4)v.t=t;else viel.set(n,{ab:t,t,n:x.n})}for(const n of viel.keys())if(!da.has(n))viel.delete(n)}
+function rat(){if(!SC||LIVE)return[];const r=[],S=SC.stats,gr=o=>o.c.filter(x=>x.c&&!x.virt);
+ if(root.p===null&&S.free>=0&&S.used>0&&S.free/(S.free+S.used)<VOLL){const o=gr(root)[0];r.push([tr(`Your drive is filling up, only ${size(S.free)} are free. ${o?`The most space goes to “${o.n}”, ${size(o.s)}.`:''}`,`Dein Laufwerk wird voll, frei sind nur noch ${size(S.free)}. ${o?`Am meisten Platz braucht „${o.n}“, ${size(o.s)}.`:''}`),()=>o?go(o):home()])}
+ for(const v of viel.values()){const m=Math.floor((v.t-v.ab)/60e3);if(v.t-v.ab>=DAUER)r.push([tr(`${v.n} has kept the processor busy for ${m} minute${m>1?'s':''}. That can be perfectly fine.`,`${v.n} beschäftigt den Prozessor seit ${m} Minute${m>1?'n':''}. Das kann völlig in Ordnung sein.`),()=>besuche(v.n)])}
+ if(DIFF){const l=gr(root).filter(o=>o.g>=1e8&&o.g>=o.s*.05).sort((a,b)=>b.g-a.g);if(l.length)r.push([tr(`Since the last scan ${l.length===1?`“${l[0].n}” has`:`${num(l.length)} folders have`} grown a lot${l.length===1?`, by ${size(l[0].g)}`:`. The most: “${l[0].n}”, ${size(l[0].g)}`}.`,`Seit dem letzten Einlesen ${l.length===1?`ist „${l[0].n}“ deutlich gewachsen, um ${size(l[0].g)}`:`sind ${num(l.length)} Ordner deutlich gewachsen. Am meisten: „${l[0].n}“, ${size(l[0].g)}`}.`),()=>{filt='mehr';go(l[0])}])}
+ if(abfall?.s>=1e9)r.push([tr(`${num(abfall.n)} old installers, caches or unpacked archives take ${size(abfall.s)}. Have a look at the suggestions.`,`${num(abfall.n)} alte Installationsdateien, Zwischenspeicher oder entpackte Archive belegen ${size(abfall.s)}. Schau dir die Vorschläge an.`),()=>{seite();q=$('#q').value='';zeigM=tipps=true;zwill=false;light();draw()}]);
+ return r}
+let raete=[];const zeigRat=()=>{raete=rat();if(raete.length!==EL.rat){EL.rat=raete.length;if(gl&&EL.an)makeLabels()}};
+const werte=()=>[EL.cpu===null?'':tr('Processor ','Prozessor ')+num(EL.cpu)+' %',EL.ram?tr('Memory ','Arbeitsspeicher ')+num(Math.round(EL.ram.used/EL.ram.total*100))+' %, '+tr(...['of','von'].map(w=>num(EL.ram.used/2**30,{maximumFractionDigits:1})+` ${w} `+num(EL.ram.total/2**30,{maximumFractionDigits:1})+' GB')):'',EL.net?tr('Network ','Netzwerk ')+tr(`${size(EL.net.in)}/s in, ${size(EL.net.out)}/s out`,`${size(EL.net.in)}/s herein, ${size(EL.net.out)}/s hinaus`):''];
+async function fuehle(){if(document.hidden)return;try{const v=await ruf('/vitals',{files:LEUTE>0&&!!SC});ankunft(v.new);EL.cpu=v.cpu;EL.ram=v.ram;EL.net=v.net;volk=v.people;merkeLast();if(gl)bevoelkern(volk);if(!druck)zeigRat()}catch(e){EL.cpu=EL.ram=EL.net=null;bevoelkern()}const e=document.querySelectorAll('#card .wert'),p=sel?sel.o.leut:gast;(p?leutWerte(p):werte()).forEach((t,i)=>e[i]&&(e[i].textContent=t))}
+function audienz(){sel=EL;light();card(EL.o);draw();if(!tour)Object.assign(G2,{x:EL.x,z:EL.z,y:46,r:112,p:.06,a:HOME.a+Math.PI*2*Math.round((C.a-HOME.a)/Math.PI/2)})}
+
+// ---------- The people ----------
+// Every figure is a program that is running right now, the biggest ones by memory. One appears when a program starts and dissolves into light when it ends.
+// Colours and bands of the prism come from the name, so a program looks the same every day.
+// They walk on pavements around the districts and on the square of the citadel, the street stays free. The prism between the shoulder blades shines with the processor load.
+let LEUTE=ANALYSE?0:WUNSCH.LEUTE,volk=null;const GROSS=1.2; // how many figures, the last list of programs, how tall (the smallest house has 1.25). Pace, prism and camera follow
+const RAND=CITY/2+2.8,leute=new Map;let gehwege=[],gast=null,gesucht=''; // gesucht: found by search, stays even if it is not among the biggest
+const wuerfel=n=>{let h=2166136261;for(const c of n)h=Math.imul(h^c.codePointAt(0),16777619);return k=>{h=Math.imul(h^h>>>15,2246822507)+k|0;return((h^h>>>13)>>>0)/4294967296}};
+const mGeo=(()=>{const N=1100,A=new Float32Array(N*3),g=new THREE.BufferGeometry;for(let i=0;i<N;i++)A.set([(i%22)/22*Math.PI*2,Math.random(),Math.random()],i*3);g.setAttribute('position',new THREE.BufferAttribute(A,3));return g})();
+const lGeo=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,.68,-.2],3)),pGeo=new THREE.OctahedronGeometry(1).scale(.075,.19,.055),zGeo=new THREE.CylinderGeometry(.3,.3,1.05,8).translate(0,.52,0);
+const farbton=h=>[0,1/3,2/3].map(k=>.6+.4*Math.cos((h+k)*Math.PI*2));
+const leutfarbe=s=>`rgb(${s.map(x=>Math.round(x*255))})`;
+let nummer=0;
+function mensch(n,wacht){const w=wuerfel(n.toLowerCase()),h=w(5),sig=farbton(h),u={sig:{value:new THREE.Vector3(...sig)},sig2:{value:new THREE.Vector3(...farbton(h+.2+w(6)*.6))},band:{value:1+Math.floor(w(7)*4)},fs:U.fs,ph:EU.ph,px:EU.px,da:{value:0},geh:{value:w(1)*6},hell:{value:0},matt:{value:1}},g=new THREE.Group,p={g,u,wacht,c:leutfarbe(sig),w:[w(2),w(3)],v:GROSS*(.6+w(4)*.4),s:0,da:0,fort:false,nr:nummer++,quer:.42,spur:.42,warte:0,zu:null};
+ const fig=new THREE.Points(mGeo,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float ph,px,da,geh;varying float l;varying vec3 vW;
+  float r(float h){float k=mix(.15,.085,smoothstep(0.,.5,h));k=mix(k,.14,smoothstep(.5,.72,h));k=mix(k,.032,smoothstep(.75,.83,h))*(1.-smoothstep(.85,.87,h));float y=(h-.915)/.075;return max(k,abs(y)<1.?.06*sqrt(1.-y*y):0.);}
+  void main(){float h=fract(position.y+ph*.05*(.5+position.z)),a=position.x+h*1.4,k=r(h),q=cos(a)<0.?-1.:1.,o=1.-da;
+  vec3 p=vec3(cos(a)*k,h,sin(a)*k*mix(.62,.95,step(.84,h)));p.z+=sin(geh)*q*.13*(1.-smoothstep(0.,.48,h));p.y+=abs(cos(geh))*.018;
+  p.xz*=1.+o*5.*position.z;p.y+=o*(.2+1.6*fract(position.z*7.3));
+  vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;l=(.5+.45*step(.84,h)+.2*exp(-pow((h-.68)*12.,2.)))*da;
+  gl_Position=projectionMatrix*viewMatrix*w;gl_PointSize=clamp(${(GROSS*.013).toFixed(4)}*px/gl_Position.w,1.4,7.);}`,
+  fragmentShader:`uniform float matt;varying float l;varying vec3 vW;${FOG}void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.49,1.,.81),vec3(1.),.45)*l*matt*smoothstep(.5,.2,d)*fogf(vW)*smoothstep(.4,3.,distance(vW,cameraPosition)),1.);}`}));
+ const prisma=new THREE.Mesh(pGeo,new THREE.ShaderMaterial({uniforms:u,transparent:true,vertexShader:'varying vec3 vP,vW;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float hell,da,band,ph,matt;uniform vec3 sig,sig2;varying vec3 vP,vW;${FOG}void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW))),v=normalize(cameraPosition-vW);float f=abs(dot(n,v)),e=min(min(abs(vP.x)/.075,abs(vP.z)/.055),abs(vP.y)/.19),k=1.-smoothstep(0.,.09,e);
+  float m=smoothstep(.25,.45,abs(fract((vP.y/.38+.5)*band-ph*.12)-.5));vec3 c=mix(mix(sig,sig2,m),vec3(1.),hell*.12)*(.35+.45*f*f+k*.7)*(.7+.8*hell);gl_FragColor=vec4(mix(BG,c,fogf(vW)),da*matt);}`}));
+ // From afar the prism stays visible as a small light
+ const punkt=new THREE.Points(lGeo,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'uniform float px;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;gl_PointSize=px*.022;}',
+  fragmentShader:`uniform float hell,da,matt;uniform vec3 sig;varying vec3 vW;${FOG}void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(sig,vec3(1.),hell*.3)*(exp(-d*d*7.)*(1.1+hell)-.002)*smoothstep(1.,.8,d)*da*matt*fogf(vW)*smoothstep(8.,40.,distance(vW,cameraPosition)),1.);}`}));punkt.frustumCulled=false;punkt.renderOrder=5;
+ if(wacht){u.sig.value.set(1,.72,.25);u.sig2.value.set(1,.45,.1);p.c='#ffb840';const l=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:'#ffd27a'}));l.position.set(-.2,.42,.16);g.add(l)}
+ p.ziel=new THREE.Mesh(zGeo);p.ziel.visible=false;p.ziel.userData.p=p;fig.frustumCulled=false;fig.renderOrder=5;prisma.position.set(0,.68,-.2);p.prisma=prisma;
+ g.add(fig,prisma,punkt,p.ziel);g.scale.setScalar(GROSS);scene.add(g);p.o={n,leut:p};ansiedeln(p);return p}
+// Closed ways: two around the citadel, one around the whole city and one around every district. d: its district, m: its centre, n: where it can be left: {b: next way, x: whether along x, lo and hi: from where to where, von and nach: the two edges, h: bridge or not}
+function wegeplan(){for(const b of boegen)loesche(b);boegen=[];gehwege=(EL.an?[31.2,35.7]:[]).map(a=>{const r=a/.866;return[[r,0],[r/2,a],[-r/2,a],[-r,0],[-r/2,-a],[r/2,-a]].map(([x,z])=>[EL.x+x,EL.z+z])});if(D.length||!EL.an)gehwege.push([[-RAND,-RAND],[RAND,-RAND],[RAND,RAND],[-RAND,RAND]]);
+ for(const d of D){const w=(d.weg=Math.min(1.2,d.g*.2))/2;gehwege.push([[d.x-w,d.z-w],[d.x+d.w+w,d.z-w],[d.x+d.w+w,d.z+d.d+w],[d.x-w,d.z+d.d+w]])}
+ gehwege=gehwege.map(p=>({p,n:[],l:p.map(([x,z],i)=>{const n=p[(i+1)%p.length];return Math.hypot(n[0]-x,n[1]-z)})}));for(const w of gehwege)w.s=w.l.reduce((a,b)=>a+b,0);
+ const e=EL.an?2:0,ring=gehwege[e],R=CITY/2,neben=(a,b,x,von,nach,lo,hi,h=true)=>{if(hi-lo>.5){a.n.push({b,x,lo,hi,von,nach,h});b.n.push({b:a,x,lo,hi,von:nach,nach:von,h})}};
+ D.forEach((d,i)=>{const w=d.gw=gehwege[e+1+i],k=d.weg/2;w.d=d;w.m={x:d.x+d.w/2,z:d.z+d.d/2};w.r={x0:d.x-k,x1:d.x+d.w+k,z0:d.z-k,z1:d.z+d.d+k}});
+ for(const d of D){const c=d.cell,a=d.gw,r=a.r;for(const f of D){const g=f.cell,s=f.gw.r;
+   if(Math.abs(c.x+c.w-g.x)<.01)neben(a,f.gw,true,r.x1,s.x0,Math.max(r.z0,s.z0)+.2,Math.min(r.z1,s.z1)-.2);
+   if(Math.abs(c.z+c.d-g.z)<.01)neben(a,f.gw,false,r.z1,s.z0,Math.max(r.x0,s.x0)+.2,Math.min(r.x1,s.x1)-.2)}
+  if(c.x<.01-R)neben(a,ring,true,r.x0,-RAND,r.z0,r.z1);if(c.x+c.w>R-.01)neben(a,ring,true,r.x1,RAND,r.z0,r.z1);
+  if(c.z<.01-R)neben(a,ring,false,r.z0,-RAND,r.x0,r.x1);if(c.z+c.d>R-.01)neben(a,ring,false,r.z1,RAND,r.x0,r.x1)}
+ if(EL.an){neben(gehwege[0],gehwege[1],false,EL.z+31.2,EL.z+35.7,EL.x-14,EL.x+14,false);if(ring)neben(gehwege[1],ring,false,EL.z+35.7,-RAND,-RAND+.4,EL.x+20)}
+ for(const p of leute.values())ansiedeln(p)}
+// Everyone has somewhere to go: another district or ELION, picked at random. If the program just had a file in this city open, the way leads to the district of that file, at a quicker pace.
+const zufall=l=>l[Math.random()*l.length|0];
+function route(a,z){const k=new Map([[a,0]]),her=new Map,offen=[a];
+ while(offen.length){offen.sort((a,b)=>k.get(a)-k.get(b));const w=offen.shift();if(w===z)break;
+  for(const u of w.n){const s=k.get(w)+(w.d&&u.b.d?weit(w.m,u.b.m)*(.7+Math.random()*.6):40);if(s<(k.get(u.b)??1e9)){k.set(u.b,s);her.set(u.b,[w,u]);offen.push(u.b)}}}
+ const r=[];for(let w=z;w!==a;){const h=her.get(w);if(!h)return null;r.unshift(h[1]);w=h[0]}return r}
+// District in which a path lies on this level of the city, or nothing if it lies elsewhere
+function viertel(f){if(!SC||!f)return null;const o=echt(cur),w=path(o).replace(/\\$/,'')+SEP;if(!f.toLowerCase().startsWith(w.toLowerCase()))return null;
+ const n=f.slice(w.length).split(SEP)[0].toLowerCase(),k=cur.c.find(x=>!x.rest&&x.n.toLowerCase()===n);if(!k&&cur.virt)return null;return D.find(d=>d.o===k&&!d.loose)||D.find(d=>d.loose)||null}
+function ziel(p){if(p.wacht)return runde(p);const d=viertel(p.wert?.file);p.echt=!!d;p.neu=false;let r=null;
+ if(d)r=route(p.weg,p.nach=d.gw);else for(let i=0;i<5&&!r;i++){const l=gehwege.filter(w=>w!==p.weg&&w.n.length);if(!l.length)break;p.nach=EL.an&&Math.random()<.15?gehwege[Math.random()*2|0]:zufall(l);r=route(p.weg,p.nach)}
+ if(!r)p.nach=null;p.route=r||[];weiter(p)}
+const auf=(w,x,z)=>{let b=1e9,r=0,s=0;w.p.forEach((a,i)=>{const n=w.p[(i+1)%w.p.length],l=w.l[i]||1,u=[(n[0]-a[0])/l,(n[1]-a[1])/l],k=Math.max(0,Math.min(l,(x-a[0])*u[0]+(z-a[1])*u[1])),d=Math.hypot(a[0]+u[0]*k-x,a[1]+u[1]*k-z);if(d<b){b=d;r=s+k}s+=w.l[i]});return r};
+// The next stretch: along the pavement to the place where the way crosses over, or a stroll at the destination
+function weiter(p){const u=p.route.shift();p.h=null;if(!u){p.rest=6+Math.random()*20;if(p.hog){const d=((auf(p.weg,p.hog.x,p.hog.z)-p.s)%p.weg.s+p.weg.s)%p.weg.s;p.ri=d<=p.weg.s/2?1:-1;p.rest=p.ri>0?d:p.weg.s-d}return}
+ const o=p.g.position,t=Math.max(u.lo,Math.min(u.hi,(u.x?o.z:o.x)+(Math.random()-.5)*6)),a=u.x?[u.von,t]:[t,u.von],z=u.x?[u.nach,t]:[t,u.nach],l=Math.abs(u.nach-u.von),d=((auf(p.weg,...a)-p.s)%p.weg.s+p.weg.s)%p.weg.s;
+ p.ri=d<=p.weg.s/2?1:-1;p.rest=p.ri>0?d:p.weg.s-d;p.h={b:u.b,a,z,l,h:u.h?Math.min(2,1.15/Math.max(.3,1-(2.6/l)**2)):0}} // high enough for the light trails underneath
+// Nobody walks through anybody: everyone keeps to the right, overtakes in the middle if it is free, otherwise waits. Whoever has waited too long squeezes past
+const BREIT=.4,SEITE=.42;
+const pace=p=>p.v*(p.echt&&p.weg!==p.nach?2.5:1);
+function platz(p,dt){const o=p.g.position,ux=Math.sin(p.r),uz=Math.cos(p.r);let zu=false,vorbei=false,mitte=true;
+ for(const q of leute.values()){if(q===p||!q.da)continue;const x=q.g.position.x-o.x,z=q.g.position.z-o.z;if(Math.abs(x)>4||Math.abs(z)>4||Math.abs(q.g.position.y-o.y)>.8)continue;
+  const vor=x*ux+z*uz,quer=z*ux-x*uz,mit=Math.cos(q.r-p.r); // quer: how far to the right of p
+  if(vor>-.6&&vor<4&&Math.abs(quer+p.quer)<BREIT&&!(vor<1.4&&mit>.5&&q.quer>.2))mitte=false;
+  if(vor<=0||vor>1.4||Math.abs(quer)>=BREIT)continue;
+  if(q.steht>0||mit>.5&&pace(q)<pace(p))vorbei=true;
+  if(vor<.62&&!(q.zu===p&&p.nr<q.nr))zu=q}
+ p.spur=p.auf?0:vorbei&&mitte||p.spur===0&&vorbei?0:SEITE;p.zu=zu||null;
+ p.warte=zu?p.warte+dt:0;p.quer+=Math.max(-dt*1.2,Math.min(dt*1.2,p.spur-p.quer));return!zu||p.warte>3}
+function geh(p,dt){if(p.steht>0){p.steht-=dt;stelle(p,p.x,p.z,p.hog.x-p.x,p.hog.z-p.z,dt,0);if(p.steht<=0){leuchteAn(p,false);ziel(p)}return}
+ if(!platz(p,dt)){stelle(p,p.x,p.z,Math.sin(p.r),Math.cos(p.r),dt,p.y);return}const d=pace(p)*dt;p.u.geh.value+=d/GROSS*9;
+ if(p.auf){const h=p.h,k=Math.min(1,(p.k+=d)/h.l),x=(h.z[0]-h.a[0])/h.l,z=(h.z[1]-h.a[1])/h.l;stelle(p,h.a[0]+x*k*h.l,h.a[1]+z*k*h.l,x,z,dt,h.h*4*k*(1-k));
+  if(k===1){p.weg=h.b;p.s=auf(h.b,...h.z);p.auf=false;p.neu?ziel(p):weiter(p)}return}
+ if(p.neu)ziel(p);
+ p.s+=p.ri*d;p.rest-=d;if(p.h?.h&&p.rest<1.5&&!p.h.m)bogen(p);stehe(p,dt);
+ if(p.rest<=0){if(p.h){p.auf=true;p.k=0}else if(p.hog&&p.weg===p.nach){p.steht=10;leuchteAn(p,true)}else ziel(p)}}
+// Bridges of light: one grows over the street ahead of whoever wants to cross and fades behind them
+let boegen=[];const bGeo=new THREE.PlaneGeometry(.42,1,2,28).rotateX(-Math.PI/2).translate(0,0,.5);
+function loesche(b){scene.remove(b.m);entsorge(b.m.material)}
+function bogen(p){const h=p.h,m=new THREE.Mesh(bGeo,new THREE.ShaderMaterial({uniforms:{fs:U.fs,c:p.u.sig,da:p.u.da,k:{value:-1.5},l:{value:h.l},h:{value:h.h},hell:{value:p.echt?1.4:.9}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  vertexShader:'uniform float l,h;varying vec2 v;varying vec3 vW;void main(){v=vec2(position.x/.21,position.z*l);vec4 w=modelMatrix*vec4(position.x,h*4.*position.z*(1.-position.z),v.y,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform vec3 c;uniform float k,l,da,hell;varying vec2 v;varying vec3 vW;${FOG}void main(){float kopf=clamp((k+1.5)/1.5,0.,1.)*l;if(v.y>kopf)discard;float r=smoothstep(.55,.9,abs(v.x)),vorn=exp(-(kopf-v.y)*5.)*step(kopf,l-.01);
+   gl_FragColor=vec4(mix(c,vec3(1.),.25+.3*r)*(.35+.65*r+vorn)*hell*smoothstep(k-1.9,k-.3,v.y)*da*fogf(vW)*smoothstep(.4,3.,distance(vW,cameraPosition)),1.);}`}));
+ m.position.set(h.a[0],.06,h.a[1]);m.rotation.y=Math.atan2(h.z[0]-h.a[0],h.z[1]-h.a[1]);m.frustumCulled=false;m.renderOrder=4;scene.add(m);boegen.push({m,p,h});h.m=m}
+function bruecken(dt){boegen=boegen.filter(b=>{const k=b.m.material.uniforms.k;if(b.p.h===b.h)k.value=b.p.auf?b.p.k:-b.p.rest;else k.value+=b.p.v*dt*1.5;if(k.value<b.h.l+2)return true;loesche(b);return false})}
+function ansiedeln(p){if(!gehwege.length)return;const n=EL.an?3:1;let k=p.w[0]<.5?p.w[0]*2*n|0:-1;if(k<0&&gehwege.length>n){let s=(p.w[0]-.5)*2*gehwege.slice(n).reduce((a,w)=>a+w.s,0);k=n;while(k<gehwege.length-1&&s>gehwege[k].s)s-=gehwege[k++].s}
+ p.weg=gehwege[Math.max(0,Math.min(k,gehwege.length-1))];p.s=p.w[1]*p.weg.s;p.r=null;p.auf=false;p.steht=0;p.ri=p.w[1]<.5?1:-1;stehe(p,0);ziel(p)}
+function stehe(p,dt){const {p:e,l,s}=p.weg;let i=0,k=p.s=(p.s%s+s)%s;while(i<l.length-1&&k>l[i])k-=l[i++];const a=e[i],b=e[(i+1)%e.length],x=(b[0]-a[0])/(l[i]||1),z=(b[1]-a[1])/(l[i]||1),r=p.ri||1;stelle(p,a[0]+x*k,a[1]+z*k,x*r,z*r,dt,0)}
+function stelle(p,x,z,ux,uz,dt,y){const r=Math.atan2(ux,uz);
+ p.r=p.r===null?r:p.r+Math.atan2(Math.sin(r-p.r),Math.cos(r-p.r))*(1-Math.exp(-dt*5));p.x=x;p.z=z;p.y=y;p.g.position.set(x-Math.cos(p.r)*p.quer,.06+y,z+Math.sin(p.r)*p.quer);p.g.rotation.y=p.r}
+function bevoelkern(l,genau){const da=new Map((l||[]).map((x,i)=>[x.n.toLowerCase(),{...x,i}]));
+ for(const [n,p] of leute){if(p.wacht)continue;const x=da.get(n);p.fort=!x||n!==gesucht&&!bringt(n)&&x.i>=LEUTE*(genau?1:1.5);const alt=viertel(p.wert?.file);p.wert=x;if(viertel(x?.file)!==alt)p.neu=true} // some leeway, so nobody comes and goes just because the order changes
+ for(const [n,x] of da)if((x.i<LEUTE||n===gesucht||LEUTE&&bringt(n))&&!leute.has(n)){const p=mensch(x.n);p.wert=x;p.neu=!!x.file;leute.set(n,p)}}
+function menschen(dt){for(const [n,p] of leute){const z=p.fort?0:1;p.da=calm?z:Math.max(0,Math.min(1,p.da+Math.sign(z-p.da)*dt*.7));p.u.da.value=p.da*p.da*(3-2*p.da);
+  if(p.fort&&!p.da){p.h=null;scene.remove(p.g);for(const k of p.g.children)if(k!==p.ziel)entsorge(k.material);leute.delete(n);continue}
+  const h=Math.min(1,Math.sqrt((p.wert?.cpu||0)/20));p.u.hell.value+=(h-p.u.hell.value)*(calm?1:1-Math.exp(-dt*3)); // 1 % glimmers, 20 % shines fully
+  p.u.matt.value+=((glanz.length&&!bringt(n)&&sel!==p?.2:1)-p.u.matt.value)*(calm?1:1-Math.exp(-dt*3));
+  const w=cam.position.distanceTo(p.g.position)/GROSS;p.ziel.scale.set(Math.max(1,w*.036),Math.max(1,w*.022),Math.max(1,w*.036)); // stays easy to hit from afar
+  if(calm)continue;p.prisma.rotation.y+=dt*.8;p.prisma.position.y=.68+Math.sin(EU.ph.value*1.7+p.w[1]*9)*.012;
+  if(p.weg)geh(p,dt)}
+ bruecken(dt)}
+const ramtext=r=>r<2**30?num(r/2**20,{maximumFractionDigits:r<2**20*10?1:0})+' MB':num(r/2**30,{maximumFractionDigits:1})+' GB';
+const leutWerte=p=>p.wacht?[tr('Goes round to the biggest space hogs','Dreht seine Runde zu den größten Speicherfressern'),p.hog?(p.steht>0?tr('Shines at: ','Leuchtet an: '):tr('On the way to: ','Unterwegs zu: '))+`${p.hog.o.n}, ${size(p.hog.o.s)}`:'','','']:p.wert?[tr('Memory ','Arbeitsspeicher ')+ramtext(p.wert.ram),p.wert.cpu===null?'':tr('Processor ','Prozessor ')+num(p.wert.cpu,{maximumFractionDigits:1})+' %',p.info&&sel===p?tr('Running since ','Läuft seit ')+new Date(p.info.since).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'',wohin(p)]:[tr('This program has ended.','Dieses Programm ist beendet.'),'','',''];
+// Only what Windows reported counts as work with a file, everything else is called a stroll
+function wohin(p){const w=p.wert;if(w.file){const f=w.file.slice(w.file.lastIndexOf('\\')+1),t=new Date(w.at).toLocaleTimeString(LOC,{hour:'numeric',minute:'2-digit',second:'2-digit'});return tr(`Had open at ${t}: ${f}`,`Hatte um ${t} offen: ${f}`)}
+ const n=p.nach;if(!n||p.weg===n||calm)return tr('Just strolling','Geht nur spazieren');const z=n.d?n.d.name:gehwege.indexOf(n)<2&&EL.an?HERR.name:'';return z?tr(`Strolling towards ${z}`,`Spaziert Richtung ${z}`):tr('Just strolling','Geht nur spazieren')}
+function treffe(p){sel=p;light();card(p.o);draw();if(!p.wacht)ruf('/program',{name:p.o.n}).then(i=>{p.info=i;if(sel===p)card(p.o)},()=>{});if(!tour){folgt=p;hinten=true;Object.assign(G2,{r:GROSS*3,p:.4})}}
+// The camera follows the figure that was clicked. Dragging turns around it, moving the city or WASD lets it go
+let folgt=null,hinten=false,nah=1; // hinten: stays behind its back until somebody turns the view, nah: closer if a house is in the way
+function mitgehen(dt){if(folgt&&(sel!==folgt||folgt.fort))folgt=null;let k=1;
+ if(folgt){const o=folgt.g.position;G2.x=o.x;G2.z=o.z;G2.y=o.y+GROSS*.5;if(hinten){const a=folgt.r+Math.PI-.2-G2.a;G2.a+=Math.atan2(Math.sin(a),Math.cos(a))*(calm?1:1-Math.exp(-dt*2))}
+  const s=Math.sin(C.a)*Math.cos(C.p)*C.r,c=Math.cos(C.a)*Math.cos(C.p)*C.r;if(C.r<20)for(let i=.25;i<=1;i+=.05)if(drinnen(C.x+s*i,C.z+c*i,.2,C.y+Math.sin(C.p)*C.r*i)){k=i-.05;break}}
+ nah+=(k-nah)*(calm?1:1-Math.exp(-dt*6))}
+// From the search: fly to the figure, it appears if it was not among the biggest
+function besuche(n){gesucht=n.toLowerCase();bevoelkern(volk);const p=leute.get(gesucht);if(!p||p.fort)return melde(text('ended'));if(tour)setTour(false);treffe(p)}
+
 const M=new THREE.Matrix4();
+// Once the last material of a kind is gone, three.js throws its compiled shader away, and the next one of that kind makes the picture stall. So one of every kind stays
+const muster=new Map;function entsorge(m){const k=[m.type,m.vertexShader,m.fragmentShader,m.side,m.vertexColors,m.transparent,m.blending,!!m.map].join('\n');if(!muster.has(k))muster.set(k,m);if(muster.get(k)!==m)m.dispose()}
+
+// ---------- Arrivals ----------
+// A file that arrives in the scanned folder gets its tower at once. It shines for a while in the colour of the program that brought it, everyone else turns pale meanwhile.
+// The scan on the disk stays as it is, so only a new scan makes the tower permanent.
+const GLANZ=12,neue=new Map;let glanz=[],saeulen=[],umbau=false; // seconds, everything that arrived by number, what shines now, their beams, whether towers are missing
+const bringt=n=>glanz.some(g=>g.by.toLowerCase()===n),knapp=n=>n.length>40?n.slice(0,24)+' … '+n.slice(-12):n;
+const turm=o=>{for(let x=o;x&&x!==cur;x=x.p){const b=B.find(b=>steckt(b.o,x));if(b)return b}return null}; // the file itself or the folder it is in
+function zaehle(p,o,v){tippListe=null;for(let x=p;x;x=x.p){x.s+=v*o.s;x.k+=v;x.j=(x.j||0)+v;x.by[o.t]=(x.by[o.t]||0)+v*o.s;if(v>0)x.a=0;x.t=Object.keys(x.by).sort((a,b)=>x.by[b]-x.by[a])[0]||'other';x.c.sort((a,b)=>b.s-a.s)}}
+function raus(o){const i=o.p?o.p.c.indexOf(o):-1;if(i<0)return;o.p.c.splice(i,1);zaehle(o.p,o,-1)}
+function rein(e,o){const w=path(root).replace(/\\$/,'')+SEP;if(!e.path.toLowerCase().startsWith(w.toLowerCase()))return null;
+ const t=e.path.slice(w.length).split(SEP),n=t.pop(),da=(p,n,f)=>p.c.find(x=>!x.rest&&!x.c===!f&&x.n.toLowerCase()===n.toLowerCase());let p=root;
+ for(const x of t){let k=da(p,x,true);if(!k){k={n:x,p,a:0,s:0,k:0,by:{},t:'other',c:[]};p.c.push(k)}p=k}
+ const alt=da(p,n);if(alt)raus(alt);o=Object.assign(o||alt||{},{n,s:e.size,t:e.type,a:0,p});p.c.push(o);zaehle(p,o,1);return o}
+function ankunft(l){if(!SC||LIVE)return;let neu=false;
+ for(const e of l||[]){const a=neue.get(e.id);if(a?.at===e.at&&a.path===e.path&&a.size===e.size&&a.by===e.by||e.at<SC.time)continue; // older ones are in the scan
+  let o=a?.o||null;if(o)raus(o);if(e.gone){if(o)umbau=neu=true;o=null}else o=rein(e,o);
+  neue.set(e.id,{...e,o});glanz=glanz.filter(g=>g.id!==e.id);
+  if(!o)continue;umbau=neu=true;
+  if(Date.now()-e.at<GLANZ*1e3)glanz.unshift({id:e.id,o,by:e.by,c:e.by?leutfarbe(farbton(wuerfel(e.by.toLowerCase())(5))):'#e6f8ff',bis:performance.now()+GLANZ*1e3})}
+ if(!gl){if(neu){draw();umbau=false}return}
+ if(umbau&&!tour&&!P.size&&!busy&&!druck&&!cur.virt&&performance.now()>neuBau&&ruht())baue();else if(neu){schein();makeLabels()}}
+const ruht=()=>!keys.size&&Math.hypot(G2.x-C.x,G2.y-C.y,G2.z-C.z,G2.r-C.r)<.5&&Math.abs(G2.a-C.a)+Math.abs(G2.p-C.p)<.01; // rebuilding while the picture moves would show as a jerk
+// Builds the city again around the camera and the people
+function baue(){umbau=false;const t=performance.now(),f=new Map(B.map(b=>[b.o,b.f??1])),s=sel&&sel!==EL&&!sel.o.leut?sel.o:null,wo=[...leute.values()].map(p=>[p,p.g.position.x,p.g.position.z,p.r]),y=$('#list').scrollTop,frisch=new Set([...neue.values()].map(e=>e.o));
+ plan();vorschau();for(const b of B)b.f=f.get(b.o)??(frisch.has(b.o)&&!calm?.02:b.ziel); // a new tower grows out of the ground
+ if(s){sel=B.find(b=>b.o===s)||null;if(!sel)card()}hov=null;buildScene();makeLabels();
+ for(const [p,x,z,r] of wo){let n=null;for(const w of gehwege){p.weg=w;p.s=auf(w,x,z);stehe(p,0);const d=weit(p.g.position,{x,z});if(!n||d<n.d)n={d,w,s:p.s}}if(n){p.weg=n.w;p.s=n.s;p.r=r;stehe(p,0);ziel(p)}}
+ draw();$('#list').scrollTop=y;neuBau=performance.now()+Math.max(1500,(performance.now()-t)*12)}
+function schein(){for(const s of saeulen){scene.remove(s);entsorge(s.material);s.dispose()}saeulen=[];for(const b of B)b.gl=null;
+ for(const g of glanz){const b=turm(g.o);if(!b)continue;if(b.gl){b.gl.mehr++;continue}b.gl={...g,mehr:0};
+  const m=new THREE.InstancedMesh(sGeo,strahlMat(g.c),1),r=Math.max(.6,Math.min(b.w,b.d)*.45);m.setMatrixAt(0,M.makeScale(r,60,r).setPosition(b.x,0,b.z));m.frustumCulled=false;m.renderOrder=5;m.userData=g;m.material.uniforms.c.value.lerp(new THREE.Color('#fff'),.3);m.material.uniforms.auf.value=calm?1:g.auf||0;scene.add(m);saeulen.push(m)}
+ if(mesh){const A=mesh.geometry.attributes.aCol,k=new THREE.Color;inst.forEach(([b],i)=>k.set(b.gl?.c||col(b.o)).toArray(A.array,i*3));A.needsUpdate=true}light()}
+function leuchte(dt){if(!glanz.length)return;const t=performance.now(),n=glanz.length;glanz=glanz.filter(g=>g.bis>t);if(glanz.length<n){schein();makeLabels()}
+ for(const m of saeulen){const g=m.userData,u=m.material.uniforms;if(!calm)u.auf.value=g.auf=u.auf.value+(1-u.auf.value)*(1-Math.exp(-dt*3));u.hell.value=Math.min(1,(g.bis-t)/2000)*(calm?1.3:1.4+.4*Math.sin(t/260))}}
 
 // Collective building: you can fly in like into a folder, but it is none. Its entries keep their real path.
-function sammel(rest,p){const o={n:tr(`${num(rest.length)} more`,`${num(rest.length)} weitere`),p,c:rest,rest:true,virt:true,s:0,a:1e9,k:0,by:{}};
- for(const x of rest){o.s+=x.s;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
+function sammel(rest,p){const o={n:tr(`${num(rest.length)} more`,`${num(rest.length)} weitere`),p,c:rest,rest:true,virt:true,s:0,a:1e9,k:0,j:0,o:0,g:0,by:{}};
+ for(const x of rest){o.s+=x.s;o.j+=x.j||0;o.o+=x.o||0;o.g+=x.g||0;o.a=Math.min(o.a,x.a);o.k+=x.c?x.k:x.k||1;if(x.c)for(const t in x.by)o.by[t]=(o.by[t]||0)+x.by[t];else o.by[x.t]=(o.by[x.t]||0)+x.s}
  o.t=Object.keys(o.by).sort((a,b)=>o.by[b]-o.by[a])[0]||'other';return o}
 const echt=o=>{while(o.virt)o=o.p;return o};
 const hoch=(s,top)=>LOW+Math.pow(Math.max(0,Math.log10(s/1e5)/Math.log10(Math.max(top,1e6)/1e5)),3)*36;
 function plan(){
- B=[];D=[];
+ B=[];D=[];Z=[];
  const full=cur.c.filter(o=>o.c?.length),dirs=full.slice(0,ZONES),small=new Set(dirs),loose=cur.c.filter(o=>!small.has(o));if(!cur.c.length){nodes=[];return}
  let zones=dirs.map(o=>({o,kids:o.c}));
  if(loose.length)zones.push({o:cur,kids:loose,loose:true});
+ const frisch=new Set([...neue.values()].map(e=>e.o));
  for(const z of zones){z.s=z.kids.reduce((a,x)=>a+x.s,0);
-  z.show=z.kids.slice(0,CAP);const rest=z.kids.slice(CAP);
+  let l=z.kids;if(l.length>CAP&&frisch.size)l=[...l.filter(x=>frisch.has(x)).reverse(),...l.filter(x=>!frisch.has(x))]; // whatever just arrived gets its own tower
+  z.show=l.slice(0,CAP);const rest=l.slice(CAP);
   if(rest.length)z.show.push(sammel(rest,z.o))}
  const mx=Math.max(1,...zones.map(z=>z.s));
  const cells=squarify(zones.map(z=>({o:z,v:Math.pow(z.s/mx,.45)+.16})).sort((a,b)=>b.v-a.v),-CITY/2,-CITY/2,CITY,CITY);
  const top=Math.max(...zones.flatMap(z=>z.show.map(x=>x.s)));
  for(const c of cells){const g=Math.min(GAP,c.w*.4,c.d*.4),z=c.o,x=c.x+g/2,zz=c.z+g/2,w=c.w-g,d=c.d-g,m=Math.max(1,...z.show.map(k=>k.s));
-  D.push({o:z.o,loose:z.loose,g,name:z.loose?(z.kids.some(k=>k.c)?tr('Smaller folders and files','Kleinere Ordner und Dateien'):tr('Loose files','Lose Dateien')):z.o.n,s:z.s,cell:c,x,z:zz,w,d,c:col(z.o)});
-  for(const r of squarify(z.show.map(o=>({o,v:Math.pow(o.s/m,.4)+.1})).sort((a,b)=>b.v-a.v),x+g/6,zz+g/6,w-g/3,d-g/3)){
+  D.push({o:z.o,kids:z.kids,alt:z.loose?Math.min(...z.kids.map(k=>k.a)):z.o.a,loose:z.loose,g,name:z.loose?(z.kids.some(k=>k.c)?tr('Smaller folders and files','Kleinere Ordner und Dateien'):tr('Loose files','Lose Dateien')):z.o.n,s:z.s,cell:c,x,z:zz,w,d,c:col(z.o)});
+  // A folder without subfolders is a single district. Alleys split it into blocks, so there are streets between the towers as well
+  const l=z.show.map(o=>({o,v:Math.pow(o.s/m,.4)+.1})).sort((a,b)=>b.v-a.v),n=cells.length===1&&l.length>=12?Math.max(4,Math.min(12,Math.round(l.length/8))):1,blocks=[...Array(n)].map((_,i)=>l.slice(l.length*i/n|0,l.length*(i+1)/n|0));
+  const felder=n>1?squarify(blocks.map(o=>({o,v:o.reduce((a,b)=>a+b.v,0)})).sort((a,b)=>b.v-a.v),c.x,c.z,c.w,c.d):[{...c,o:l}],lager=D.at(-1).felder=[];Z.push(...felder);
+  for(const f of felder){const g=Math.min(GAP,f.w*.4,f.d*.4),x=f.x+g/2,zz=f.z+g/2,w=f.w-g,d=f.d-g;lager.push({x,z:zz,w,d});for(const r of squarify(f.o,x+g/6,zz+g/6,w-g/3,d-g/3)){
    const f=.74;let bw=r.w*f,bd=r.d*f;bw=Math.min(bw,bd*1.7,13);bd=Math.min(bd,bw*1.7,13);
-   B.push({o:r.o,x:r.x+r.w/2,z:r.z+r.d/2,w:bw,d:bd,h:hoch(r.o.s,top),top})}}
- // Streets for the flyover: corners of the districts and the stretches between them
+   B.push({o:r.o,x:r.x+r.w/2,z:r.z+r.d/2,w:bw,d:bd,h:hoch(r.o.s,top),top})}}}
+ // Streets for the flyover: corners of the districts and blocks and the stretches between them
  const key=(x,z)=>x.toFixed(1)+','+z.toFixed(1),N=new Map;
  const add=(x,z)=>{const k=key(x,z);if(!N.has(k))N.set(k,{x,z,e:new Set});return N.get(k)};
- for(const {cell:c} of D)for(const x of[c.x,c.x+c.w])for(const z of[c.z,c.z+c.d])add(x,z);
+ for(const c of Z)for(const x of[c.x,c.x+c.w])for(const z of[c.z,c.z+c.d])add(x,z);
  const all=[...N.values()];
- for(const {cell:c} of D)for(const [ax,z0,z1,v] of[[c.x,c.z,c.z+c.d,1],[c.x+c.w,c.z,c.z+c.d,1],[c.z,c.x,c.x+c.w,0],[c.z+c.d,c.x,c.x+c.w,0]]){
+ for(const c of Z)for(const [ax,z0,z1,v] of[[c.x,c.z,c.z+c.d,1],[c.x+c.w,c.z,c.z+c.d,1],[c.z,c.x,c.x+c.w,0],[c.z+c.d,c.x,c.x+c.w,0]]){
   const on=all.filter(n=>Math.abs((v?n.x:n.z)-ax)<.1&&(v?n.z:n.x)>z0-.1&&(v?n.z:n.x)<z1+.1).sort((a,b)=>v?a.z-b.z:a.x-b.x);
   for(let i=1;i<on.length;i++){on[i-1].e.add(on[i]);on[i].e.add(on[i-1])}}
  nodes=all;
+ // Where a lot changed within the last week. The light trails feel it from a few junctions away
+ const js=D.map(d=>d.loose?d.kids.reduce((a,x)=>a+(x.j||0),0):d.o.j||0),mj=Math.max(1,...js);for(const n of all)n.hot=0;
+ D.forEach((d,i)=>{const c=d.cell;for(const n of all)if(n.x>c.x-.1&&n.x<c.x+c.w+.1&&n.z>c.z-.1&&n.z<c.z+c.d+.1)n.hot=Math.max(n.hot,Math.sqrt(js[i]/mj))});
+ for(let i=0;i<6;i++)for(const n of all)for(const m of n.e)n.hot=Math.max(n.hot,m.hot*.75);
 }
 // Preview: the plan stays, marked buildings sink into the ground and folders shrink by what is marked inside them
-let ohne=false,sinkt=false;
+let ohne=false,sinkt=false,tipps=false,zwill=false;
 function setze(b,l,i){const h=Math.max(b.h*(b.f??1),.03);M.makeScale(Math.max(b.w*l[0],.16),h*l[2],Math.max(b.d*l[0],.16)).setPosition(b.x,h*l[1],b.z);mesh.setMatrixAt(i,M)}
 function bleibt(o){if(gemerkt(o))return 0;if(!o.c||!M0.size)return o.s;if(o.virt)return o.c.reduce((a,x)=>a+bleibt(x),0);const p=path(o).replace(/\\$/,'')+SEP;let s=o.s;for(const e of M0.values())if(e.p.startsWith(p)&&finde(e.p))s-=e.s;return Math.max(0,s)}
-function vorschau(){for(const b of B){const s=ohne?bleibt(b.o):b.o.s;b.ziel=ohne&&s<=0&&(b.o.s>0||gemerkt(b.o))?0:s===b.o.s?1:hoch(s,b.top)/b.h}sinkt=true}
+function vorschau(){for(const b of B){if(zeit!==null){b.ziel=damals(b);continue}const s=ohne?bleibt(b.o):b.o.s;b.ziel=ohne&&s<=0&&(b.o.s>0||gemerkt(b.o))?0:s===b.o.s?1:hoch(s,b.top)/b.h}sinkt=true}
 function sinke(dt){sinkt=false;for(const b of B){const f=b.f??1,z=b.ziel??1;if(f===z)continue;b.f=calm||Math.abs(f-z)<.004?z:f+(z-f)*(1-Math.exp(-dt*4));if(b.f!==z)sinkt=true;for(const i of b.i)setze(b,inst[i][1],i)}if(mesh){mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null}}
 // Light trails: they keep to the right and take a random turn at every junction. w: corners of the way, the stop before the next junction first; k: way left to it; s: length of the tail
 // The way ahead and the tail belong to one light, others only turn into what is free. If nothing is, the light waits and its tail shrinks; with a short tail it may also turn round
@@ -304,9 +606,10 @@ const frei=(neu,l)=>licht.every(m=>{if(!m.w)return true;let s=m.k+m.s+1;for(let 
 function wege(a,b,um,t=0){const r=[];for(const c of b.e){if(c===a&&!um)continue;const e=ecke(a,b,c);if(!kurz(b,c))r.push([...e,halte(b,c)]);else if(t<5)for(const w of wege(b,c,false,t+1))r.push([...e,...w])}return r} // very short stretches are passed in one go
 const vorwaerts=(p,a,b)=>{let u=richt(a,b);for(let i=1;i<p.length;i++){const q=p[i-1],r=p[i];if(q.n!==r.n)u=richt(q.n,r.n);else continue;if((r.x-q.x)*u[0]+(r.z-q.z)*u[1]<0)return false}return true};
 const misch=o=>o.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const lenke=o=>o.map(x=>[Math.random()*(1.15-(x.at(-1).n.hot||0)),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); // mostly towards the districts where a lot changed
 function kopf(l){let k=l.k,i=1;for(;i<l.w.length-1&&k>weit(l.w[i-1],l.w[i]);i++)k-=weit(l.w[i-1],l.w[i]);const b=l.w[i-1],a=l.w[i],u=richt(a,b);return{x:b.x-u[0]*k,z:b.z-u[1]*k,u,i}}
 function lichter(){ // after a rebuild each goes on where it was, or on the closest free street if its own is gone
- const max=Math.min(nodes.length>>1,2+nodes.length/7|0),neu=[];licht.length=Math.min(licht.length,max);while(licht.length<max)licht.push({c:Math.random()<.5?'#ff8a1f':'#29e0ff',v:5+Math.random()*6,s:LANG});
+ const max=ANALYSE?0:Math.min(nodes.length>>1,2+nodes.length/7|0),neu=[];licht.length=Math.min(licht.length,max);while(licht.length<max)licht.push({c:Math.random()<.5?'#ff8a1f':'#29e0ff',v:5+Math.random()*6,s:LANG});
  for(const l of licht){const n=l.w?.map(p=>nodes.find(m=>weit(m,p.n)<.1));if(n?.every((a,i)=>a&&(!i||a===n[i-1]||n[i-1].e.has(a))))l.w.forEach((p,i)=>p.n=n[i]);else{neu.push([l,l.w,l.w&&kopf(l)]);l.w=null}}
  for(const [l,alt,h] of neu){let best=1e9,w=null;
   for(const a of nodes)for(const b of a.e){if(kurz(a,b))continue;const p=[halte(a,b),anfang(a,b)],u=richt(a,b),len=weit(...p),k=h?Math.max(0,Math.min(len,(p[0].x-h.x)*u[0]+(p[0].z-h.z)*u[1])):Math.random()*len,
@@ -325,13 +628,17 @@ function zieh(l){const {position:P,u}=l.m.geometry.attributes,h=kopf(l);let a=h,
  for(let i=0;i<=ECKEN;i++){const n=i&&l.w[h.i+i-1]||a,w=weit(a,n),r=Math.min(1,(l.s-s)/(w||1));a={x:a.x+(n.x-a.x)*r,z:a.z+(n.z-a.z)*r};s+=w*r;for(const j of[0,1]){P.setXYZ(i*2+j,a.x,j*.9,a.z);u.setX(i*2+j,1-s/l.s/2)}}
  P.needsUpdate=u.needsUpdate=true}
 function fahre(dt){for(const l of licht){const d=l.v*dt;let steht=false;l.k-=d;
-  while(l.k<0&&!steht){const [h,v]=l.w,a=v.n,b=h.n,p=misch(wege(a,b,false)).concat(l.s<=KURZ?wege(a,b,true):[]).find(p=>vorwaerts([h,...p],a,b)&&frei([h,...p],l));
+  while(l.k<0&&!steht){const [h,v]=l.w,a=v.n,b=h.n,p=lenke(wege(a,b,false)).concat(l.s<=KURZ?wege(a,b,true):[]).find(p=>vorwaerts([h,...p],a,b)&&frei([h,...p],l));
    if(p){l.w.shift();let x=h;for(const n of p){l.k+=weit(x,n);l.w.unshift(n);x=n}}else{l.k=0;steht=true}}
   l.s=steht?Math.max(KURZ,l.s-d):Math.min(LANG,l.s+d);
   let s=l.k+l.s+1,i=1;while(i<l.w.length&&s>0)s-=weit(l.w[i-1],l.w[i++]);l.w.length=Math.max(2,i);zieh(l)}}
+let NEBEL=WUNSCH.NEBEL&&!ANALYSE;
+const dunst=(k,d,i)=>new THREE.ShaderMaterial({uniforms:{fs:U.fs,t:U.t,k:{value:k},g:{value:new THREE.Vector2(d.w,d.d)},i:{value:i}},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'varying vec2 v;varying vec3 vW;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`uniform float k,i,t;uniform vec2 g;varying vec2 v;varying vec3 vW;${FOG}float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(a),h(a+vec2(1.,0.)),f.x),mix(h(a+vec2(0.,1.)),h(a+1.),f.x),f.y);}
+ void main(){vec2 p=vW.xz*.22+vec2(t*.06,t*.035)*(1.+i*.5)+i*17.,e=min(v,1.-v)*g;float w=n(p)*.6+n(p*2.3)*.4;gl_FragColor=vec4(vec3(.36,.5,.6),k*smoothstep(.15,.75,w)*smoothstep(0.,2.5,min(e.x,e.y))*fogf(vW)*smoothstep(1.,6.,distance(vW,cameraPosition)));}`});
 function buildScene(){
- if(city){scene.remove(city);city.traverse(o=>{if(o.geometry&&o.geometry!==boxGeo)o.geometry.dispose();if(o.material&&o.material!==bMat)o.material.dispose()})}
- city=new THREE.Group();inst=[];
+ if(city){scene.remove(city);city.traverse(o=>{if(o.geometry&&o.geometry!==boxGeo)o.geometry.dispose();if(o.material&&o.material!==bMat)entsorge(o.material)})}
+ city=new THREE.Group();inst=[];gebaut++;
  for(const b of B){const L=[];
   if(b.o.c&&b.h>7)L.push([1,0,.62],[.72,.62,.25],[.42,.87,.13],[.05,1,.16]);
   else if(b.h>16)L.push([1,0,.86],[.7,.86,.14]);else L.push([1,0,1]);
@@ -343,47 +650,163 @@ function buildScene(){
  g.setAttribute('aCol',new THREE.InstancedBufferAttribute(C,3));g.setAttribute('aSt',new THREE.InstancedBufferAttribute(S,4));
  mesh.frustumCulled=false;const mir=new THREE.InstancedMesh(g,bMat,n);mir.instanceMatrix=mesh.instanceMatrix;mir.scale.y=-1;mir.frustumCulled=false;
  city.add(mesh,mir);
- for(const d of D){const y=.06;
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.d).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.07,depthWrite:false}));
-  pl.position.set(d.x+d.w/2,y,d.z+d.d/2);pl.renderOrder=2;pl.userData.d=d;d.pl=pl;
-  const ln=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[0,0],[1,0],[1,1],[0,1]].map(p=>new THREE.Vector3(d.x+p[0]*d.w,y+.02,d.z+p[1]*d.d))),new THREE.LineBasicMaterial({color:d.c,transparent:true,opacity:.8}));ln.renderOrder=3;
-  city.add(pl,ln)}
+ for(const d of D){const y=.06;d.nebel=[];
+  const ecken=d.felder.map(f=>[[0,0],[1,0],[1,1],[0,1]].map(p=>[f.x+p[0]*f.w,y,f.z+p[1]*f.d])),geo=a=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a.flat(3),3));
+  const pl=new THREE.Mesh(geo(ecken.map(([a,b,c,d])=>[a,c,b,a,d,c])),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.07,depthWrite:false}));
+  pl.renderOrder=2;pl.userData.d=d;d.pl=pl;
+  const ln=new THREE.LineSegments(geo(ecken.map(e=>e.map((a,i)=>[a,e[(i+1)%4]]))),new THREE.LineBasicMaterial({color:d.c,transparent:true,opacity:.8}));ln.position.y=.02;ln.renderOrder=3;d.ln=ln;
+  city.add(pl,ln);
+  // Fog over what was forgotten: from two years on, thickest from five years on
+  const alt=Math.max(0,Math.min(1,(d.alt-730)/(OLD-730)));if(alt)for(const [i,h] of[.9,1.9,3.1].entries()){const f=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.d).rotateX(-Math.PI/2),dunst(alt*(.75-i*.15),d,i));f.position.set(d.x+d.w/2,h,d.z+d.d/2);f.renderOrder=4;f.visible=NEBEL;d.nebel.push(f);city.add(f)}}
  for(const l of lichter())city.add(l.m);
- scene.add(city);light();if(ohne)vorschau();
+ wegeplan();const pf=[],pl=[];for(const d of D.length?[...D,{x:-RAND+.6,z:-RAND+.6,w:2*RAND-1.2,d:2*RAND-1.2,weg:1.2}]:[]){const e=[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>[d.x+a*d.w,d.z+b*d.d,d.x+a*d.w+(a*2-1)*d.weg,d.z+b*d.d+(b*2-1)*d.weg]);
+  e.forEach((a,i)=>{const b=e[(i+1)%4],y=.045;pf.push(a[0],y,a[1],b[0],y,b[1],a[2],y,a[3],a[2],y,a[3],b[0],y,b[1],b[2],y,b[3]);pl.push(a[2],y,a[3],b[2],y,b[3])})}
+ const pg=a=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3)),weg=(K,M,a,o)=>{const m=new K(pg(a),new M({color:'#7dffcf',transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=2;city.add(m)};
+ weg(THREE.Mesh,THREE.MeshBasicMaterial,pf,.13);weg(THREE.LineSegments,THREE.LineBasicMaterial,pl,.3);
+ scene.add(city);schmuck();schein();if(ohne||zeit!==null)vorschau();
 }
-const DAY={neu:o=>o.a<30,alt:o=>o.a>=OLD};
+// ---------- Growth, time travel and what lives in the city ----------
+const DIFF=SC?.diff,wann=t=>new Date(t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+// What disappeared below the current folder since the last scan: [names from here on, bytes, type]
+function weg(){if(!DIFF||cur.virt)return[];const w=names(cur);return DIFF.gone.filter(([p])=>p.length>w.length&&w.every((n,i)=>n===p[i])).map(([p,s,t])=>[p.slice(w.length),s,t])}
+// Once after a scan everything that is gone stands there again for a second and falls apart into cubes of light. The button "Growth" shows it again
+let staub=null;const stGeo=new THREE.BoxGeometry(1,1,1);
+function zerfalle(einmal){if(!gl||calm||staub)return;const l=weg().slice(0,24);if(!l.length)return;
+ if(einmal)try{if(localStorage.zerfallen===String(SC.time))return;localStorage.zerfallen=SC.time}catch(e){return}
+ const top=B[0]?.top||1e9,O=[],R=[],K=[],k=new THREE.Color;
+ for(const [w,s,t] of l){let o=cur,b=null,d=null;for(const n of w.slice(0,-1)){o=o.c?.find(x=>x.c&&x.n===n);if(!o)break;d??=D.find(d=>d.o===o);b=B.find(b=>b.o===o)||b}
+  d??=D.find(d=>d.loose)||D[Math.random()*D.length|0]||{x:-5,z:-5,w:10,d:10};const x=b?b.x:d.x+d.w*(.15+.7*Math.random()),z=b?b.z:d.z+d.d*(.15+.7*Math.random()),y=b?b.h:0,h=Math.min(22,hoch(s,top)),q=.7,n=Math.ceil(h/q);k.set(t?T[t][1]:'#e6f8ff');
+  for(let i=0;i<n*9;i++){O.push(x+(i%3-1)*q,y+(Math.floor(i/9)+.5)*q,z+(Math.floor(i/3)%3-1)*q,1-Math.floor(i/9)/n);R.push(Math.random(),Math.random(),Math.random());K.push(k.r,k.g,k.b)}}
+ const g=new THREE.InstancedBufferGeometry;g.index=stGeo.index;g.setAttribute('position',stGeo.attributes.position);g.instanceCount=O.length/4;
+ g.setAttribute('o',new THREE.InstancedBufferAttribute(new Float32Array(O),4));g.setAttribute('r',new THREE.InstancedBufferAttribute(new Float32Array(R),3));g.setAttribute('c',new THREE.InstancedBufferAttribute(new Float32Array(K),3));
+ staub=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{fs:U.fs,z:{value:einmal?-2.5:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'attribute vec4 o;attribute vec3 r,c;uniform float z;varying vec3 vC,vW;void main(){float k=clamp((z-1.2-o.w*2.2-r.x*.5)/2.2,0.,1.),a=k*(2.+r.y*6.);vec3 p=position*.62*(1.-k*k);p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;p+=o.xyz+vec3(r.x-.5,r.y*1.4,r.z-.5)*k*9.;vC=c*(.45+.9*k)*(1.-k)*smoothstep(0.,.5,z);vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader:`varying vec3 vC,vW;${FOG}void main(){gl_FragColor=vec4(vC*fogf(vW),1.);}`}));staub.frustumCulled=false;staub.renderOrder=5;staub.userData.o=cur;scene.add(staub)}
+// Time travel: how much of every building was already there. The dates are those of the last change, so this is what is left from back then
+const ZN=120;let zeit=null,zlauf=false,spanne=0;
+const stufe=a=>Math.max(0,Math.min(ZN,Math.ceil(ZN*(1-a/spanne))));
+function reise(an){if(an===(zeit!==null))return;zlauf=false;
+ if(an){if(tour)setTour(false);alle();if(!spanne){const m=new Map;let n=0;(function w(o){for(const x of o.f||o.c||[o])if(x.c||x.f)w(x);else{m.set(x.a,(m.get(x.a)||0)+1);n++}})(root);let r=n*.01;for(const a of[...m.keys()].sort((a,b)=>b-a))if((r-=m.get(a))<=0){spanne=Math.max(30,a);break}} // the oldest hundredth is there from the start
+  zeit=ZN;setzeZeit(0);zlauf=true}else{zeit=null;vorschau();schmuck()}
+ $('#zeitr').hidden=!an;$('#zeitk').setAttribute('aria-pressed',an);if(an)schmuck()}
+function damals(b){if(!b.war){const h=b.war=new Float64Array(ZN+1);(function w(o){if(o.c||o.f)for(const x of o.c||o.f)w(x);else h[stufe(o.a)]+=o.s})(b.o);for(let i=1;i<=ZN;i++)h[i]+=h[i-1];
+   b.ab=ZN;(function w(o){if(o.c||o.f)for(const x of o.c||o.f)w(x);else b.ab=Math.min(b.ab,stufe(o.a))})(b.o)}
+ const i=Math.round(zeit);return i>=ZN?1:i<b.ab?0:Math.min(1,hoch(b.war[i],b.top)/b.h)}
+function setzeZeit(z){const alt=Math.round(zeit);zeit=Math.max(0,Math.min(ZN,z));if(zeit>=ZN)zlauf=false;const i=Math.round(zeit);$('#zregler').value=i;$('#zlos').textContent=zlauf?tr('Stop','Anhalten'):tr('Play','Abspielen');if(i===alt)return;vorschau();
+ const t=new Date((SC?.time||Date.now())-spanne*(1-i/ZN)*864e5);$('#zdatum').textContent=(i===ZN?tr('Today','Heute'):t.toLocaleDateString(LOC,{month:'short',year:'numeric'}))+', '+size(B.reduce((a,b)=>a+b.war[i],0))}
+$('#zeitk').onclick=()=>reise(zeit===null);$('#zzu').onclick=()=>reise(false);
+$('#zlos').onclick=()=>{zlauf=!zlauf;setzeZeit(zlauf&&zeit>=ZN?0:zeit)};
+$('#zregler').oninput=e=>{zlauf=false;setzeZeit(+e.target.value)};$('#zregler').onchange=e=>e.target.blur();
+// Small things made of boxes [x, y, z, width, height, depth], dark with bright edges
+let KLEIN=WUNSCH.KLEIN&&!ANALYSE,ROHR=WUNSCH.ROHR&&!ANALYSE,WOLKE=APP?.cloud!==false,zier=null,kraene=[],baggers=[],rohre=[],tauben=null,maeuse=null,angeleuchtet=null;
+const kasten=(l,c)=>{const f=[],k=[];for(const [x,y,z,w,h,d] of l){const b=new THREE.BoxGeometry(w,h,d).translate(x,y,z);f.push(...b.toNonIndexed().attributes.position.array);k.push(...new THREE.EdgesGeometry(b).attributes.position.array)}
+ const g=new THREE.Group,geo=a=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.add(new THREE.Mesh(geo(f),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(.1),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})),new THREE.LineSegments(geo(k),new THREE.LineBasicMaterial({color:c})));return g};
+const werfWeg=g=>{if(!g)return;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.material)entsorge(o.material);if(o.isInstancedMesh)o.dispose()})};
+const platzda=()=>cur===root&&SC?.stats?.free>0&&SC.stats.used>0;
+function schmuck(){werfWeg(zier);zier=new THREE.Group;kraene=[];rohre=[];tauben=maeuse=null;scene.add(zier);bagger();waechter();
+ if(zeit!==null)return;
+ if(WOLKE){const P=[],K=[],k=new THREE.Color;for(const b of B){if(!(b.o.o>0))continue;const h=Math.min(42,hoch(b.o.s+b.o.o,b.top));if(h<b.h+.2)continue;k.set(col(b.o)).multiplyScalar(.6);const x=b.w/2,z=b.d/2,e=[[-x,-z],[x,-z],[x,z],[-x,z]];
+   for(let i=0;i<4;i++){const [u,v]=e[i],[s,t]=e[(i+1)%4];for(const c of[[u,b.h,v],[u,h,v],[u,h,v],[s,h,t]]){P.push(b.x+c[0],c[1],b.z+c[2]);K.push(k.r,k.g,k.b)}}}
+  if(P.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8}));m.renderOrder=3;zier.add(m)}}
+ if(DIFF)for(const d of [...D].sort((a,b)=>(b.o.g||0)-(a.o.g||0)).slice(0,10)){ // a crane where a district grew most
+  let b=null;for(const x of B)if(x.o.g>=1e6&&x.x>d.x&&x.x<d.x+d.w&&x.z>d.z&&x.z<d.z+d.d&&!(x.o.g<=b?.o.g))b=x;if(!b)continue;
+  const g=new THREE.Group,arm=kasten([[2,5,0,6.4,.28,.28],[-1.6,4.7,0,.9,.6,.5],[4.4,3.9,0,.05,2,.05],[4.4,2.9,0,.5,.3,.5],[0,5.5,0,.3,.9,.3]],'#ffc23d');g.add(kasten([[0,2.5,0,.4,5,.4],[0,.1,0,1.1,.2,1.1]],'#ffc23d'),arm);g.scale.setScalar(Math.max(.6,Math.min(1.3,Math.min(b.w,b.d)*.3)));g.position.set(b.x,0,b.z);arm.rotation.y=Math.random()*6;zier.add(g);kraene.push({g,arm,b,v:.12+Math.random()*.15,p:Math.random()*6})}
+ if(ROHR&&D.length>2){ // glass tubes link the biggest districts, capsules shoot through them. For the looks only
+  const l=[...D].sort((a,b)=>b.s-a.s).slice(0,7).map(d=>B.reduce((m,b)=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d&&!(m?.h>=b.h)?b:m,null)).filter(Boolean);let a=l.shift();
+  while(l.length){l.sort((x,y)=>weit(a,x)-weit(a,y));const b=l.shift(),y=Math.max(a.h,b.h),c=new THREE.CubicBezierCurve3(new THREE.Vector3(a.x,a.h,a.z),new THREE.Vector3(a.x+(b.x-a.x)*.1,y+9,a.z+(b.z-a.z)*.1),new THREE.Vector3(b.x+(a.x-b.x)*.1,y+9,b.z+(a.z-b.z)*.1),new THREE.Vector3(b.x,b.h,b.z)),n=c.getLength();
+   const m=new THREE.Mesh(new THREE.TubeGeometry(c,48,.42,10),new THREE.ShaderMaterial({uniforms:{fs:U.fs,n:{value:n}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec3 vN,vW;varying float u;void main(){u=uv.x;vN=normal;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+     fragmentShader:`uniform float n;varying vec3 vN,vW;varying float u;${FOG}void main(){float k=1.-abs(dot(normalize(vN),normalize(cameraPosition-vW))),q=abs(fract(u*n/4.)-.5)*4.,r=1.-smoothstep(.06,.12+fwidth(u*n),q);gl_FragColor=vec4(vec3(.3,.8,1.)*(.05+.4*k*k+.3*r)*fogf(vW)*smoothstep(.4,5.,distance(vW,cameraPosition)),1.);}`}));m.renderOrder=4;
+   const kap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.5,10).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffb35c'}));kap.visible=false;zier.add(m,kap);rohre.push({c,n,kap,k:-Math.random()*8,r:1});a=b}}
+ if(!KLEIN)return;
+ // Pigeons: a small flock of light that lands on whatever changed last
+ const neu=B.filter(b=>b.o.a<7).sort((a,b)=>a.o.a-b.o.a||(b.o.j||0)-(a.o.j||0)||b.o.s-a.o.s).slice(0,8);
+ if(neu.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.32,0,0,-.3,.55,0,-.12, 0,0,.32,-.55,0,-.12,0,0,-.3],3));
+  const m=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({uniforms:{fs:U.fs,t:U.t,flug:{value:0}},side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:'uniform float t,flug;varying vec3 vW;void main(){float f=abs(position.x)/.55;vec3 p=position;p.x*=mix(.35,1.,flug);p.y+=f*sin(t*15.+float(gl_InstanceID)*1.7)*.4*flug;vec4 w=instanceMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:`varying vec3 vW;${FOG}void main(){gl_FragColor=vec4(vec3(.5,.75,.85)*fogf(vW),1.);}`}),12);m.frustumCulled=false;m.renderOrder=5;zier.add(m);
+  tauben={m,neu,i:0,k:1,t:5,v:[...Array(12)].map(()=>[Math.random()-.5,Math.random(),Math.random()-.5,Math.random()*6])};sitze(0)}
+ // Dust mice: glowing fluff that gathers at forgotten buildings and scurries round the corner when somebody comes close
+ const alt=B.filter(b=>b.o.a>=OLD).sort((a,b)=>b.o.a-a.o.a).slice(0,12);
+ if(alt.length){maeuse={l:alt.flatMap(b=>[0,1,2].map(()=>{const x=b.w/2+.3,z=b.d/2+.3,p=[[b.x-x,b.z-z],[b.x+x,b.z-z],[b.x+x,b.z+z],[b.x-x,b.z+z]],l=[2*x,2*z,2*x,2*z],s=4*(x+z),h=Math.random()*s;return{p,l,s,h,k:h,r:Math.random()*6,b}}))};
+  const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(maeuse.l.length*3),3));g.setAttribute('r',new THREE.Float32BufferAttribute(maeuse.l.map(m=>m.r),1));
+  maeuse.m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{fs:U.fs,t:U.t,px:EU.px},transparent:true,depthWrite:false,vertexShader:'attribute float r;uniform float px;varying float vR;varying vec3 vW;void main(){vR=r;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=clamp(.62*px/gl_Position.w,2.,90.);}',
+   fragmentShader:`uniform float t;varying float vR;varying vec3 vW;${FOG}void main(){vec2 p=(gl_PointCoord-.5)*2.;float d=length(p),a=atan(p.y,p.x),haar=.62+.2*sin(a*17.+vR*5.+sin(t*3.+vR)*.6)+.14*sin(a*29.-vR*3.);if(d>haar)discard;float e=min(length(p-vec2(-.2,-.08)),length(p-vec2(.2,-.08)));vec3 c=mix(vec3(.75,.62,1.),vec3(.3,.22,.5),d/.8);c=mix(vec3(.01,.02,.05),c,smoothstep(.09,.13,e));gl_FragColor=vec4(mix(BG,c,fogf(vW)),smoothstep(haar,haar-.25,d));}`}));maeuse.m.frustumCulled=false;maeuse.m.renderOrder=4;zier.add(maeuse.m);huschen(0)}}
+// A digger stands in front of everything on the cleanup list, one for a whole district
+let bagGr=null;function bagger(){werfWeg(bagGr);bagGr=null;baggers=[];if(!gl||!M0.size||zeit!==null)return;bagGr=new THREE.Group;scene.add(bagGr);
+ const ganz=D.filter(d=>!d.loose&&d.o!==cur&&gemerkt(d.o)),in_=(b,d)=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d,l=[...ganz.map(d=>[d.x+d.w-.4,d.z+d.d+.2,1.6]),...B.filter(b=>gemerkt(b.o)&&!ganz.some(d=>in_(b,d))).sort((a,b)=>b.o.s-a.o.s).map(b=>[b.x+b.w*.2,b.z+b.d/2+.75,.8])].slice(0,24);
+ for(const [x,z,s] of l){const g=new THREE.Group,c='#ff8a1f',arm=kasten([[0,.35,-.55,.16,.9,.16],[0,.62,-1.05,.14,.14,1],[0,.35,-1.5,.5,.4,.3]],c);arm.position.set(0,.55,-.3);g.add(kasten([[-.42,.16,0,.26,.32,1.5],[.42,.16,0,.26,.32,1.5],[0,.55,.15,.9,.42,1.1],[-.2,1,.1,.45,.5,.5]],c),arm);g.scale.setScalar(s);g.position.set(x,.05,z);bagGr.add(g);baggers.push({arm,p:Math.random()*6})}}
+// The night watchman walks to the biggest space hogs, one after the other, and shines his lantern at them
+const NACHT='\0';let kegel=null;
+function waechter(){const p=leute.get(NACHT);if(KLEIN&&!LIVE&&zeit===null){if(!p)leute.set(NACHT,mensch(tr('Night watchman','Nachtwächter'),true));else p.fort=false}else if(p){p.fort=true;leuchteAn(p,false)}}
+function runde(p){const l=B.filter(b=>!b.o.rest).sort((a,b)=>b.o.s-a.o.s).slice(0,8);p.runde=((p.runde??-1)+1)%(l.length||1);p.steht=0;leuchteAn(p,false);const b=p.hog=l[p.runde]||null,d=b&&D.find(d=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d);if(!d)p.hog=null;p.nach=d?d.gw:p.weg;p.route=route(p.weg,p.nach)||[];p.echt=false;weiter(p)}
+function leuchteAn(p,an){if(kegel){scene.remove(kegel);kegel.geometry.dispose();entsorge(kegel.material);kegel=null}const war=angeleuchtet;angeleuchtet=an?p.hog:null;if(war!==angeleuchtet)light();if(!an)return;
+ const o=p.g.position,a=new THREE.Vector3(o.x,.55,o.z),b=new THREE.Vector3(p.hog.x,Math.min(p.hog.h*.5,6),p.hog.z),r=b.clone().sub(a),n=r.length();
+ kegel=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(p.hog.w,p.hog.d)*.55,.05,n,20,1,true).translate(0,n/2,0),new THREE.ShaderMaterial({uniforms:{n:{value:n}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float n;varying float y;void main(){gl_FragColor=vec4(vec3(1.,.72,.3)*.1*(1.-.7*y/n),1.);}'}));
+ kegel.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),r.normalize());kegel.position.copy(a);kegel.renderOrder=5;scene.add(kegel)}
+const tQ=new THREE.Quaternion,tS=new THREE.Vector3,tE=new THREE.Euler;
+const dach=(b,v)=>[b.x+v[0]*b.w*.4,b.h*(b.f??1)*1.005+.12,b.z+v[2]*b.d*.4];
+function sitze(){const {m,neu,i,k,v}=tauben,a=neu[(i+neu.length-1)%neu.length],b=neu[i],e=k*k*(3-2*k),r=Math.atan2(b.x-a.x,b.z-a.z);
+ v.forEach((w,j)=>{const p=dach(a,w),q=dach(b,w),s=Math.sin(Math.PI*k);V.set(p[0]+(q[0]-p[0])*e+Math.sin(U.t.value*1.3+w[3])*s*1.6,p[1]+(q[1]-p[1])*e+s*(7+w[1]*3),p[2]+(q[2]-p[2])*e+Math.cos(U.t.value*1.1+w[3])*s*1.6);m.setMatrixAt(j,M.compose(V,tQ.setFromEuler(tE.set(0,k<1?r:w[3],0)),tS.setScalar(1)))});m.instanceMatrix.needsUpdate=true}
+function huschen(dt){const P=maeuse.m.geometry.attributes.position;maeuse.l.forEach((m,i)=>{const ort=k=>{k=(k%m.s+m.s)%m.s;let j=0;while(j<3&&k>m.l[j])k-=m.l[j++];const a=m.p[j],b=m.p[(j+1)%4],q=k/m.l[j];return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]};
+  const nah=Math.hypot(cam.position.x-m.b.x,cam.position.z-m.b.z)<Math.max(m.b.w,m.b.d)/2+7&&cam.position.y<12,fern=k=>{const p=ort(k);return Math.hypot(p[0]-cam.position.x,p[1]-cam.position.z)};
+  if(nah&&dt)m.k+=Math.sign(fern(m.k+.4)-fern(m.k-.4))*dt*5;else{const d=m.h+Math.sin(U.t.value*.4+m.r)*.5-m.k;m.k+=Math.max(-dt*1.2,Math.min(dt*1.2,d))} // round the corner, and slowly back when it is quiet again
+  const p=ort(m.k);P.setXYZ(i,p[0],.27+Math.abs(Math.sin(U.t.value*(nah?11:2)+m.r))*.06,p[1])});P.needsUpdate=true}
+function leben(dt){
+ if(zlauf)setzeZeit(zeit+dt*ZN/18);
+ if(staub){const z=staub.material.uniforms.z;z.value+=dt;if(z.value>6.4||staub.userData.o!==cur){scene.remove(staub);staub.geometry.dispose();entsorge(staub.material);staub=null}}
+ for(const k of kraene){const f=k.b.f??1;k.g.position.y=k.b.h*f;k.g.visible=f>.05;if(!calm)k.arm.rotation.y+=Math.sin(U.t.value*.15+k.p)*k.v*dt}
+ for(const b of baggers)if(!calm)b.arm.rotation.x=Math.sin(U.t.value*1.1+b.p)*.28;
+ if(calm)return;
+ for(const r of rohre){r.k+=dt;const k=r.k*38/r.n;r.kap.visible=k>0&&k<1&&!ohne;if(k>=1){r.k=-2-Math.random()*9;r.r=-r.r}else if(k>0){const u=r.r>0?k:1-k;r.c.getPointAt(u,r.kap.position);r.c.getTangentAt(u,V);r.kap.quaternion.setFromUnitVectors(tS.set(0,0,1),V)}}
+ if(tauben){const t=tauben;t.t-=dt;if(t.k<1){t.k=Math.min(1,t.k+dt*13/Math.max(13,weit(t.neu[(t.i+t.neu.length-1)%t.neu.length],t.neu[t.i])));if(t.k===1)t.t=6+Math.random()*5}else if(t.t<0&&t.neu.length>1){t.i=(t.i+1)%t.neu.length;t.k=0}
+  const f=t.m.material.uniforms.flug;f.value+=((t.k<1?1:0)-f.value)*(1-Math.exp(-dt*6));if(t.k<1||f.value>.01)sitze()}
+ if(maeuse)huschen(dt)}
+const DAY={neu:o=>o.a<30,alt:o=>o.a>=OLD,mehr:o=>o.g>0};
 let bigCut=0;
 // Search: "*.pdf" and "scan_??.jpg" match the whole name, otherwise every word has to be in it
 let suchT='',suchF=null;
 function passt(n){if(q!==suchT){suchT=q;if(/[*?]/.test(q)){const e=new RegExp('^'+q.replace(/\*+/g,'*').replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','s');suchF=n=>e.test(n)}else{const w=q.split(/\s+/);suchF=n=>w.every(x=>n.includes(x))}}return suchF(n.toLowerCase())}
-const hit=o=>(!filt||(filt==='gross'?o.s>=bigCut:DAY[filt](o)))&&(!typ||(o.c?!!o.by[typ]&&o.t===typ:o.t===typ))&&(q.length<2||some(o,x=>!x.rest&&passt(x.n)));
+const hit=(o,ohneSuche)=>(!filt||(filt==='gross'?o.s>=bigCut:DAY[filt](o)))&&(!typ||(o.c?!!o.by[typ]&&o.t===typ:o.t===typ))&&(ohneSuche||q.length<2||some(o,x=>!x.rest&&passt(x.n)));
+const inD=(b,d)=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d;
 function light(){ // brightness of each building: age, filter, selection
+ if(q.length>1)alle();
  const s=B.map(b=>b.o.s).sort((a,b)=>b-a);bigCut=s[Math.min(9,s.length-1)]||0;
  if(!mesh)return;const A=mesh.geometry.attributes.aSt;
- for(const b of B){const on=hit(b.o),act=filt||typ||q.length>1;b.on=on;
-  for(const i of b.i){A.array[i*4]=act&&on?Math.max(glow(b.o.a),.75):glow(b.o.a);A.array[i*4+1]=on?1:0;A.array[i*4+2]=(b===hov||b===sel?1:0)+(gemerkt(b.o)?2:0)}}
- A.needsUpdate=true}
+ for(const d of D)d.on=q.length>1&&!d.loose&&passt(d.o.n); // the folder itself is a match, so all of it shines
+ const ganz=D.filter(d=>d.on);
+ for(const b of B){b.tr=hit(b.o);const on=b.tr||ganz.some(d=>inD(b,d))&&hit(b.o,true),act=filt||typ||q.length>1;b.on=on;
+  for(const i of b.i){A.array[i*4]=b.gl?1.7:b===angeleuchtet?1.5:act&&on?Math.max(glow(b.o.a),.75):glow(b.o.a);A.array[i*4+1]=on||b.gl||b===angeleuchtet&&!act?1:0;A.array[i*4+2]=(b===hov||b===sel?1:0)+(gemerkt(b.o)?2:0)}}
+ A.needsUpdate=true;strahlen()}
 
 // ---------- Labels ----------
-let labs=[];
+// Few signs: the biggest ones always, the others when the camera is near, under the mouse or if the search found them
+let SCHILDER=APP?.signs||'few',hovD=null;const VIEL=6,NAH=85,NAH1=50; // how many always, how near for a district and for a building
+let labs=[],schild=null; // schild: what the right button marks if it was pressed on a sign
 function makeLabels(){const L=$('#labels');L.innerHTML='';labs=[];
- const mk=(html,cls,c,x,y,z,go,b)=>{const e=document.createElement('button');e.innerHTML=html;e.className=cls;e.style.setProperty('--c',c);e.tabIndex=-1;e.onclick=go;L.append(e);labs.push({b,e,v:new THREE.Vector3(x,y,z),w:e.offsetWidth,h:e.offsetHeight})};
- if(D.length>1)for(const d of [...D].sort((a,b)=>b.s-a.s)){const t=Math.max(...B.filter(b=>b.x>d.x&&b.x<d.x+d.w&&b.z>d.z&&b.z<d.z+d.d).map(b=>b.h));
-  mk(esc(d.name)+`<small>${size(d.s)}</small>`,'d',d.c,d.x+d.w/2,t+3,d.z+d.d/2,()=>d.loose||enter(d.o))}
- for(const b of [...B].sort((a,b)=>b.o.s-a.o.s).slice(0,D.length>1?14:24))mk(esc(b.o.n),'',col(b.o),b.x,b.h*1.02+.6,b.z,()=>pick(b),b)}
+ if(SCHILDER==='none')return;const mk=(html,cls,c,x,y,z,go,b,mark,da)=>{const e=document.createElement('button');e.innerHTML=html;e.className=cls;e.style.setProperty('--c',c);e.tabIndex=-1;e.onclick=go;e.oncontextmenu=v=>v.preventDefault();e.onpointerdown=v=>{if(v.button===2){st.onpointerdown(v);schild=mark}};L.append(e);labs.push({b,e,da,v:new THREE.Vector3(x,y,z),w:e.offsetWidth,h:e.offsetHeight})};
+ for(const b of B)if(b.gl)mk(esc((b.gl.by||tr('New','Neu'))+': '+knapp(b.gl.o.n))+(b.gl.mehr?`<small>+ ${num(b.gl.mehr)}</small>`:''),'d',b.gl.c,b.x,b.h*1.02+2,b.z,()=>go(b.gl?.o||b.o),null,()=>merke(b.o));
+ if(platzda())mk(tr('Free','Frei')+`<small>${size(SC.stats.free)}</small>`,'d','#3fa98a',0,.5,68,()=>{});
+ if(EL.an)mk(esc(HERR.name)+(EL.rat?`<small>${EL.rat===1?tr('1 hint','1 Hinweis'):num(EL.rat)+tr(' hints',' Hinweise')}</small>`:''),'d',EL.c,EL.x,78,EL.z,audienz);
+ if(D.length>1)for(const [i,d] of [...D].sort((a,b)=>b.s-a.s).entries()){const t=Math.max(...B.filter(b=>inD(b,d)).map(b=>b.h));
+  mk(esc(d.name)+`<small>${size(d.s)}</small>`,'d',d.c,d.x+d.w/2,t+3,d.z+d.d/2,()=>d.loose||enter(d.o),null,()=>merkeBlock(d),n=>d.on||d===hovD?2:i<VIEL||n<NAH?1:0)}
+ for(const [i,b] of [...B].sort((a,b)=>b.o.s-a.o.s).slice(0,D.length>1?14:24).entries())mk(esc(b.o.n),'',col(b.o),b.x,b.h*1.02+.6,b.z,()=>pick(b),b,()=>merke(b.o),n=>q.length>1&&b.tr||b===hov||b===sel?2:D.length<2&&i<VIEL||n<NAH1?1:0)}
 const V=new THREE.Vector3;
-function placeLabels(){const used=[];for(const l of labs){V.copy(l.v);if(l.b)V.y=l.b.h*(l.b.f??1)*1.02+.6;V.project(cam);
+// Part of the picture the airship covers as [x, y, width, height]. No sign lies on it
+function zeppBild(){V.copy(zepp.position).project(cam);if(!ZEPP||V.z>1)return null;const x=V.x,y=V.y;let w=0,h=0;
+ for(const a of[[15,0,0],[0,5,0],[0,0,4.6]]){V.set(...a).applyQuaternion(zepp.quaternion).add(zepp.position).project(cam);w+=(V.x-x)**2;h+=(V.y-y)**2}
+ w=Math.sqrt(w)*W/2;h=Math.sqrt(h)*H/2;return[(x*.5+.5)*W-w,(-y*.5+.5)*H-h,2*w,2*h]}
+function placeLabels(){const z=zeppBild(),used=z?[z]:[];for(const l of labs)l.r=l.da?l.da(cam.position.distanceTo(l.v)):1;
+ for(const l of [...labs].sort((a,b)=>(b.r===2)-(a.r===2))){V.copy(l.v);if(l.b)V.y=l.b.h*(l.b.f??1)*1.02+.6;V.project(cam);
  const x=(V.x*.5+.5)*W-l.w/2,y=(-V.y*.5+.5)*H-l.h;
- let ok=V.z<1&&!(l.b&&(l.b.f??1)<.05)&&x>free.x-l.w*.3&&x+l.w<W+20&&y>free.t&&y+l.h<Math.min(free.b,H-44)&&U.grow.value>.6;
+ let ok=V.z<1&&(l.r>0||SCHILDER==='all')&&!(l.b&&(l.b.f??1)<.05)&&x>free.x-l.w*.3&&x+l.w<W+20&&y>free.t&&y+l.h<Math.min(free.b,H-44)&&U.grow.value>.6;
  if(ok)for(const r of used)if(x<r[0]+r[2]+4&&x+l.w+4>r[0]&&y<r[1]+r[3]+2&&y+l.h+2>r[1]){ok=false;break}
  if(ok)used.push([x,y,l.w,l.h]);l.e.style.visibility=ok?'visible':'hidden';l.e.style.transform=`translate(${x|0}px,${y|0}px)`}}
 
 // ---------- Camera ----------
 let W=1,H=1,free={x:0,b:1,t:66};
-const HOME={x:0,z:0,y:4,r:150,a:.62,p:.62},C={...HOME},G2={...HOME};
+const HOME={x:0,z:0,y:20,r:178,a:.62,p:.31},C={...HOME},G2={...HOME};
 function resize(){W=innerWidth;H=innerHeight;const p=kino?{right:0,top:H}:$('#panel').getBoundingClientRect(),small=W<=640;free=small?{x:0,b:p.top}:{x:p.right,b:H};free.t=kino?0:$('#tools').getBoundingClientRect().bottom+6;
  if(!gl)return;gl.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,small?0:-p.right/2,small?(H-p.top)/2:0,W,H);
- HOME.r=Math.max(135,158*H/(W-free.x),140*H/free.b);U.fs.value=Math.max(250,HOME.r*1.6);cam.updateProjectionMatrix();rtSize()}
+ HOME.r=Math.max(178,172*H/(W-free.x),178*H/free.b);U.fs.value=Math.max(250,HOME.r*1.6);cam.updateProjectionMatrix();EU.px.value=gl.getDrawingBufferSize(new THREE.Vector2).y*1.12;rtSize()}
 let kino=false;
 const home=()=>Object.assign(G2,HOME);
 let tour=null;const tp=new THREE.Vector3,tl=new THREE.Vector3;
@@ -404,14 +827,15 @@ function flieg(dt){
  const R=CITY/2+16;FL.x=Math.max(-R,Math.min(R,FL.x));FL.z=Math.max(-R,Math.min(R,FL.z));FL.stoss*=Math.exp(-dt*6);FL.y+=dt;
  const s=Math.sin(FL.r),c=Math.cos(FL.r),y=.78+(calm?0:Math.sin(FL.y*2.4)*.05);
  flieger.position.set(FL.x,y,FL.z);flieger.rotation.set(-FL.stoss*.25,FL.r,-FL.v*.32,'YXZ');flieger.updateMatrixWorld();
- spur.unshift([-1,1].map(q=>{const p=new THREE.Vector3(.62*q,.2,-.55).applyMatrix4(flieger.matrixWorld);return[p.x,p.y,p.z]}));spur.length=Math.min(spur.length,SPUR);
+ kapsel.rotation.z=calm?0:FL.y*.9;
+ spur.unshift([-1,1].map(q=>{const p=new THREE.Vector3((KAPSEL?.3:.62)*q,KAPSEL?0:.2,-.55).applyMatrix4(flieger.matrixWorld);return[p.x,p.y,p.z]}));spur.length=Math.min(spur.length,SPUR);
  faden.forEach((f,i)=>{const p=f.geometry.attributes.position;for(let j=0;j<SPUR;j++){const q=(spur[j]||spur[spur.length-1])[i];p.setXYZ(j*2,q[0],q[1]-.01,q[2]);p.setXYZ(j*2+1,q[0],q[1]+.015,q[2])}p.needsUpdate=true});
  let d=.9;while(d<1.9&&!drinnen(FL.x-s*(d+.3),FL.z-c*(d+.3),.1,1.45))d+=.2; // camera behind the plane, closer if a house is in the way
  V.set(FL.x-s*d,1.02+d*.2,FL.z-c*d);tp.lerp(V,1-Math.exp(-dt*20));V.set(FL.x+s*4,.95,FL.z+c*4);tl.lerp(V,1-Math.exp(-dt*9));cam.position.copy(tp);cam.lookAt(tl);roll+=(FL.v*.05*(calm?0:1)-roll)*Math.min(1,dt*6);cam.rotateZ(roll);blick(66,1-Math.exp(-dt*4));
  let b=null;for(let q=1;q<9&&!b;q+=.6)b=drinnen(FL.x+s*q,FL.z+c*q,.2)||null;
  if(b!==vorn){vorn=hov=b;light();if(!sel)card(b&&!b.o.rest?b.o:null)}}
 let tief=false,roll=0; // tief: ride at the height of the light trails instead of the flyover
-function setTour(on,t=false){$('#tour').setAttribute('aria-pressed',on&&!t);$('#renn').setAttribute('aria-pressed',on&&t);tief=t;
+function setTour(on,t=false){if(on&&zeit!==null)reise(false);$('#tour').setAttribute('aria-pressed',on&&!t);$('#renn').setAttribute('aria-pressed',on&&t);tief=t;
  if(!on||selbst){if(selbst){selbst=false;flieger.visible=false;for(const f of faden)f.visible=false;vorn=hov=null;light();if(!sel)card()}}
  if(!on){if(tour){home()}tour=null;halt=false;zeigFahrt();return}
  if(tour){zeigFahrt();return} // only the height changes
@@ -426,10 +850,10 @@ function fly(dt){if(selbst)return flieg(dt);const l=Math.hypot(tour.b.x-tour.a.x
  const bx=tl.x-tp.x,bz=tl.z-tp.z,q=(bx*uz-bz*ux)/(Math.hypot(bx,bz)||1);roll+=((tief&&!calm?-q*.45:0)-roll)*s;cam.rotateZ(roll);blick(tief?66:48,s)}
 const blick=(f,s)=>{if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*s;cam.updateProjectionMatrix()}};
 const keys=new Set;
-function drive(dt){if(keys.size){const v=dt*C.r*.7,s=Math.sin(C.a),c=Math.cos(C.a),f=(keys.has('w')-keys.has('s'))*v,r=(keys.has('d')-keys.has('a'))*v;
-  G2.x+=-s*f+c*r;G2.z+=-c*f-s*r;G2.x=Math.max(-90,Math.min(90,G2.x));G2.z=Math.max(-90,Math.min(90,G2.z))}
- const k=calm?1:1-Math.exp(-dt*5);for(const i in C)C[i]+=(G2[i]-C[i])*k;
- cam.position.set(C.x+Math.sin(C.a)*Math.cos(C.p)*C.r,C.y+Math.sin(C.p)*C.r,C.z+Math.cos(C.a)*Math.cos(C.p)*C.r);cam.lookAt(C.x,C.y,C.z);blick(48,k)}
+function drive(dt){if(keys.size){folgt=null;const v=dt*(C.r+25)*.7,s=Math.sin(C.a),c=Math.cos(C.a),f=(keys.has('w')-keys.has('s'))*v,r=(keys.has('d')-keys.has('a'))*v;
+  G2.x+=-s*f+c*r;G2.z+=-c*f-s*r;G2.x=Math.max(-110,Math.min(90,G2.x));G2.z=Math.max(-110,Math.min(90,G2.z))}
+ mitgehen(dt);const k=calm?1:1-Math.exp(-dt*5);for(const i in C)C[i]+=(G2[i]-C[i])*k;const e=C.r*nah;
+ cam.position.set(C.x+Math.sin(C.a)*Math.cos(C.p)*e,C.y+Math.sin(C.p)*e,C.z+Math.cos(C.a)*Math.cos(C.p)*e);cam.lookAt(C.x,C.y,C.z);blick(48,k)}
 
 // ---------- Controls ----------
 const ABC=new Intl.Collator(LOC,{numeric:true,sensitivity:'base'});let folge=APP?.sort==='name'?'name':'size';
@@ -438,20 +862,24 @@ function draw(){
  $('#crumb').innerHTML='';for(let o=cur,a=[];;o=o.p){a.unshift(o);if(!o.p){a.forEach(x=>{const b=document.createElement('button');b.textContent=x.n;b.onclick=()=>enter(x);$('#crumb').append(b)});break}}
  $('#merk').setAttribute('aria-pressed',zeigM);$('#kopf').hidden=!zeigM;
  const S=SC?.stats,zahl=size(cur.s)+tr(' in ',' in ')+num(cur.k)+tr(' files',' Dateien');
- $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`):'');
+ $('#sum').textContent=zahl+(LIVE?tr(' so far',' bisher'):SC?tr(', scanned ',', Stand ')+new Date(SC.time).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):tr(', invented sample folders',', frei erfunden'))+(S?.denied?tr(`. ${num(S.denied)} entries not readable`,`. ${num(S.denied)} Einträge nicht lesbar`):'')+(S?.cloud?tr(`. ${num(S.cloud)} in the cloud only, counted as 0 bytes`,`. ${num(S.cloud)} nur in der Cloud, mit 0 Byte gezählt`)+(S.cloudBytes?` (${size(S.cloudBytes)})`:''):'');
  if(zeigM&&q.length<2)zeileM();else{$('#kopf').hidden=true;$('#kopf').innerHTML='';
- const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
- const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,q.length>1?150:500),m=items[0]?.s||1,L=$('#list');if(folge==='name')items.sort((a,b)=>!!a.rest-!!b.rest||!!b.c-!!a.c||ABC.compare(a.n,b.n));
- L.innerHTML=(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest:`,`${num(found.length)} Treffer, die 150 größten:`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?tr(' In very full folders only the 300 biggest files are searched.',' In sehr vollen Ordnern werden nur die 300 größten Dateien durchsucht.'):''}</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,o.s/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`);
- L.onclick=e=>{const b=e.target.closest('button');if(b)b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
+ const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.f)found.push(...x.f.filter(y=>passt(y.n)));else if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
+ const folk=q.length>1&&gl&&volk?volk.filter(x=>passt(x.n)||q.endsWith('.exe')&&passt(x.n+'.exe')):[];
+ const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,q.length>1?150:500),plus=filt==='mehr'&&q.length<2,m=(plus?Math.max(...items.map(o=>o.g)):items[0]?.s)||1,L=$('#list'),fort=plus?weg():[];if(plus)items.sort((a,b)=>b.g-a.g);if(folge==='name')items.sort((a,b)=>!!a.rest-!!b.rest||!!b.c-!!a.c||ABC.compare(a.n,b.n));
+ L.innerHTML=(folk.length?`<p class="zahl">${folk.length>8?tr(`${num(folk.length)} running programs, the 8 biggest`,`${num(folk.length)} laufende Programme, die 8 größten`):tr('Running programs','Laufende Programme')}</p>`+folk.slice(0,8).map(x=>`<div class="z${sel?.o.leut&&sel.o.n===x.n?' on':''}"><button class="h" data-n="${esc(x.n)}" style="--c:${leutfarbe(farbton(wuerfel(x.n.toLowerCase())(5)))};--w:${Math.max(1,x.ram/folk[0].ram*100)}%;--o:1"><b>${esc(x.n)}</b><span>${ramtext(x.ram)}</span><i></i></button></div>`).join(''):'')+(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest`,`${num(found.length)} Treffer, die 150 größten`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?(found.length?'.':'')+tr(' Of very full folders only the 300 biggest files are known until the next scan.',' Aus sehr vollen Ordnern sind bis zum nächsten Einlesen nur die 300 größten Dateien bekannt.'):''}</p>`:'')+(plus?`<p class="zahl">${tr('Since ','Seit ')+wann(DIFF.since)+tr(' this folder has ',' ist dieser Ordner ')+(cur.g?tr(cur.g>0?'grown by ':'shrunk by ','um ')+size(Math.abs(cur.g))+tr('',cur.g>0?' gewachsen':' geschrumpft'):tr('kept its size','gleich groß geblieben'))}.</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,(plus?o.g:o.s)/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${plus?(o.w?tr('new, ','neu, '):'+ ')+size(o.g):size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||(folk.length?'':`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`))+(fort.length?`<p class="zahl">${tr('No longer there','Nicht mehr da')}</p>`+fort.slice(0,50).map(([w,s])=>`<div class="z weg"><div class="h"><b>${esc(w.at(-1))}</b><span>${size(s)}</span>${w.length>1?`<em>${esc(w.slice(0,-1).join(SEP))}</em>`:''}</div></div>`).join(''):'');
+ L.onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.n?besuche(b.dataset.n):b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
  const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
  $('#bar').innerHTML=ts.map(t=>`<i style="--c:${T[t][1]};--f:${cur.by[t]/(cur.s||1)}"></i>`).join('');
  $('#leg').innerHTML=ts.map(t=>`<button data-t="${t}" aria-pressed="${typ===t}" style="--c:${T[t][1]}">${T[t][0]}</button>`).join('');
- document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',filt===b.dataset.f))}
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',filt===b.dataset.f));if(gl)bande()}
 function card(o,fest){const c=$('#card');if(!o){c.hidden=true;return}
- c.hidden=false;c.style.setProperty('--c',col(o));
- c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><strong>${size(o.s)}</strong><p>${T[o.t][0]}${tr(', last changed ',', zuletzt geändert ')}${ago(o.a)}</p><p>${num(o.s/(root.s||1)*100,{maximumFractionDigits:o.s/root.s<.01?3:1})}${tr('% of everything',' % von allem')}</p><p>${esc(path(o.p))}</p>`+(fest&&!o.rest?`<div class="akt">${HELF&&SC?'<button data-w="auf">'+tr('Open','Öffnen')+'</button><button data-w="zeig">'+tr('Show in Explorer','Im Explorer zeigen')+'</button>':''}${SC?'<button data-w="pfad">'+tr('Copy path','Pfad kopieren')+'</button>':''}<button data-w="merk">${gemerkt(o)?tr('Take off the list','Von der Merkliste nehmen'):tr('Mark for cleanup','Vormerken')}</button></div><p id="melde"></p>`:'');
- const akt=c.querySelector('.akt');if(akt)akt.onclick=e=>{const w=e.target.dataset.w;if(w==='pfad')navigator.clipboard.writeText(path(o)).then(()=>melde(tr('Path copied','Pfad kopiert')),()=>melde(tr('Copying did not work','Kopieren hat nicht geklappt')));else if(w==='merk')merke(o);else if(w)oeffne(o,w==='zeig')}
+ c.hidden=false;c.style.setProperty('--c',o===EL.o?EL.c:o.leut?o.leut.c:col(o));
+ if(o.leut){const w=leutWerte(o.leut),i=sel===o.leut&&o.leut.info;c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><div aria-live="off"><p class="wert">${w[0]}</p><p class="wert">${esc(w[1])}</p><p class="wert">${w[2]}</p><p class="wert"${o.leut.wert?.file?` title="${esc(o.leut.wert.file)}"`:''}>${esc(w[3])}</p></div>`+(i?(i.size===null?'':`<p>${tr('Program file ','Programmdatei ')+size(i.size)}</p>`)+(i.path?`<p>${esc(i.path)}${i.more?tr(` and ${num(i.more)} more`,` und ${num(i.more)} weitere`):''}</p>`:'')+(i.show?`<div class="akt"><button data-w="prog">${tr('Show in Explorer','Im Explorer zeigen')}</button></div>`:'')+'<p id="melde"></p>':'')}else
+ if(o===EL.o){const w=werte();c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(tr(`I am ${HERR.name}. Welcome to Datropolis.`,`Ich bin ${HERR.name}. Willkommen in Datropolis.`))}</h2><p>${esc(HERR.lang)}</p><div aria-live="off"><p class="wert">${w[0]}</p><p class="wert">${w[1]}</p><p class="wert">${w[2]}</p></div>${SC&&!LIVE?`<div class="rat">${raete.map(([t],i)=>`<button data-r="${i}">${esc(t)}</button>`).join('')||`<p>${tr('All is quiet, nothing stands out.','Alles ruhig, mir ist nichts aufgefallen.')}</p>`}</div>`:''}<p>${HELF?tr('I stand for Windows on this computer. The light in my tower rises with the memory in use, my heartbeat follows the processor. The chalice beside me catches what the network brings in, the spire sends out what leaves.','Ich stehe für Windows auf diesem Rechner. Das Licht in meinem Turm steigt mit dem belegten Arbeitsspeicher, mein Herzschlag folgt dem Prozessor. Der Kelch neben mir fängt auf, was aus dem Netz hereinkommt, die Nadel schickt hinaus, was hinausgeht.'):tr('I stand for Windows. My tower shows real values once Datropolis runs on your computer.','Ich stehe für Windows. Echte Werte zeigt mein Turm, wenn Datropolis auf deinem Rechner läuft.')}</p>`}
+ else c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><strong>${size(o.s)}</strong><p>${T[o.t][0]}${tr(', last changed ',', zuletzt geändert ')}${ago(o.a)}</p>${o.g?`<p>${o.w?tr('New since the last scan','Neu seit dem letzten Einlesen'):tr('Since the last scan ','Seit dem letzten Einlesen ')+(o.g>0?'+ ':'− ')+size(Math.abs(o.g))}</p>`:''}${o.o?`<p>${size(o.o)+tr(' more in the cloud only',' mehr nur in der Cloud')}</p>`:''}<p>${num(o.s/(root.s||1)*100,{maximumFractionDigits:o.s/root.s<.01?3:1})}${tr('% of everything',' % von allem')}</p><p>${esc(path(o.p))}</p>`+(fest&&!o.rest?`<div class="akt">${HELF&&SC?'<button data-w="auf">'+tr('Open','Öffnen')+'</button><button data-w="zeig">'+tr('Show in Explorer','Im Explorer zeigen')+'</button>':''}${SC?'<button data-w="pfad">'+tr('Copy path','Pfad kopieren')+'</button>':''}<button data-w="merk">${gemerkt(o)?tr('Take off the list','Von der Merkliste nehmen'):tr('Mark for cleanup','Vormerken')}</button></div><p id="melde"></p>`:'');
+ const akt=c.querySelector('.akt');if(akt)akt.onclick=e=>{const w=e.target.dataset.w;if(w==='prog')ruf('/program',{name:o.n,reveal:true}).then(c=>melde(text(c)),c=>melde(text(c)));else if(w==='pfad')navigator.clipboard.writeText(path(o)).then(()=>melde(tr('Path copied','Pfad kopiert')),()=>melde(tr('Copying did not work','Kopieren hat nicht geklappt')));else if(w==='merk')merke(o);else if(w)oeffne(o,w==='zeig')}
+ const rl=raete;c.querySelector('.rat')?.addEventListener('click',e=>{const f=rl[e.target.dataset.r];if(f){sel=null;card();f[1]()}});
  c.firstChild.onclick=()=>{sel=null;card();light();draw()}}
 // ---------- Cleanup list ----------
 // Entry: {p:path, s:bytes, k:files if it is a folder, a:age, t:type}. A marked folder covers everything inside.
@@ -460,41 +888,82 @@ const markbar=o=>!!o&&!!o.p&&!o.rest&&!o.virt;
 function durch(o){for(let x=o.p;x;x=x.p)if(!x.virt&&M0.has(path(x)))return x;return null}
 const gemerkt=o=>M0.size>0&&!o.rest&&(M0.has(path(o))||!!durch(o));
 function finde(p){let o=root,w=path(root);if(p===w)return o;w=w.replace(/\\$/,'')+SEP;if(!p.startsWith(w))return undefined; // undefined: other folder, null: no longer there
- for(const n of p.slice(w.length).split(SEP)){o=o.c?.find(x=>x.n===n&&!x.rest);if(!o)return LIVE?undefined:null}return o}
+ for(const n of p.slice(w.length).split(SEP)){let k=o.c?.find(x=>x.n===n&&!x.rest);if(!k&&o.c?.some(x=>x.f)){alle();for(const x of o.c)k??=x.f?.find(y=>y.n===n)}o=k;if(!o)return LIVE?undefined:null}return o}
 // Things Windows needs. They can be marked, but the list warns and leaves them out when copying paths.
 function schutz(p){const x=p.toLowerCase();
  if(/^[a-z]:\\(pagefile|hiberfil|swapfile)\.sys$/.test(x)||/^[a-z]:\\(windows|program files( \(x86\))?|programdata|recovery|boot|efi|system volume information|bootmgr|\$winreagent)(\\|$)/.test(x))return tr('Do not delete, Windows or programs need this','Nicht löschen, das brauchen Windows oder Programme');
  if(/^[a-z]:\\(users(\\[^\\]+)?|users\\[^\\]+\\(appdata|ntuser).*)$/.test(x))return tr('Do not delete, this is a user profile','Nicht löschen, das ist ein Benutzerprofil');
  if(/^[a-z]:\\\$recycle\.bin(\\|$)/.test(x))return tr('Better empty the Recycle Bin','Besser den Papierkorb leeren');return''}
-let sz;function sichern(neu=true){const v=[...M0.values()].filter(e=>finde(e.p)!==null),n=v.length;
+let sz;function sichern(neu=true){bagger();const v=[...M0.values()].filter(e=>finde(e.p)!==null),n=v.length;
  $('#merk').textContent=n?tr('Cleanup list ','Merkliste ')+`${num(n)}, ${size(v.reduce((a,e)=>a+e.s,0))}`:tr('Cleanup list','Merkliste');
  if(HELF&&SC&&neu){clearTimeout(sz);sz=setTimeout(()=>ruf('/marks/save',{marks:[...M0.values()]}).catch(()=>melde(tr('List not saved, please restart Datropolis','Merkliste nicht gespeichert, bitte Datropolis neu starten'))),300)}}
 function merke(o){if(!markbar(o))return;const p=path(o),d=durch(o);
  if(d){melde(tr(`Already covered by the marked folder “${d.n}”`,`Steckt schon im vorgemerkten Ordner „${d.n}“`));return}
  if(M0.has(p))M0.delete(p);else{for(const k of M0.keys())if(k.startsWith(p+SEP))M0.delete(k);M0.set(p,{p,s:o.s,k:o.c?o.k:0,a:o.a,t:o.t});const w=schutz(p);if(w)setTimeout(()=>melde(w+': '+o.n))}
  sichern();light();if(ohne)vorschau();draw();if(sel&&!$('#card').hidden)card(sel.o,true)}
+// Right click on the street, the ground or the sign of a district: the whole folder. Streets belong to the district whose half they are.
+function merkeBlock(d){if(!d)return;if(d.loose)return melde(tr('These are single files and folders, please mark them one by one','Das sind einzelne Dateien und Ordner, bitte einzeln vormerken'));
+ const o=d.o,zu=durch(o);merke(o);if(!zu)melde(M0.has(path(o))?tr(`Marked the whole folder “${o.n}”, ${size(o.s)}`,`Ganzer Ordner „${o.n}“ vorgemerkt, ${size(o.s)}`):tr(`Took “${o.n}” off the list`,`„${o.n}“ von der Merkliste genommen`))}
+const boden=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function blockAn(){const p=ray.ray.intersectPlane(boden,V);return p&&D.find(({cell:c})=>p.x>=c.x&&p.x<=c.x+c.w&&p.z>=c.z&&p.z<=c.z+c.d)}
 let knopf='';
 function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),frei=da.filter(e=>!schutz(e.p)),K=$('#kopf');
  const oben=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p>`:''),
-  unten=v.length?`<div><button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button></div>`:'',
+  unten=`<div>`+(v.length?`<button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button>`:'')+`<button data-w="tipps" aria-pressed="${tipps}">${tr('Suggestions','Vorschläge')}</button>${HELF&&SC&&!LIVE?`<button data-w="zwill" aria-pressed="${zwill}">${tr('Duplicates','Doppelte')}</button>`:''}</div>`,
   alt=K.querySelector('div'),neu=unten+[...M0.keys()].join('\n');
  // While a scan runs this is drawn again and again. The buttons stay, otherwise the question on "Clear" would be gone at once.
  if(alt&&neu===knopf){while(K.firstChild!==alt)K.firstChild.remove();K.insertAdjacentHTML('afterbegin',oben)}else K.innerHTML=oben+unten;
  knopf=neu;
- K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
+ K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='tipps'||w==='zwill'){tipps=w==='tipps'&&!tipps;zwill=w==='zwill'&&!zwill;draw();if(zwill&&!dopp)zwStand();$('#list').scrollTop=0;return}if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
   if(w==='kop')navigator.clipboard.writeText(frei.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
   if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change','Note'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung','Hinweis']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a,schutz(e.p)])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l],{type:'text/csv'}));a.download=tr('Datropolis cleanup list.csv','Datropolis Merkliste.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   if(w==='leer'){if(b.dataset.ja){M0.clear();ohne=false;vorschau();sichern();light();draw()}else{b.dataset.ja=1;b.textContent=tr('Really clear?','Wirklich leeren?')}}};
+ if(tipps)return zeigTipps();if(zwill)return zeigDoppelte();
  $('#list').innerHTML=v.map((e,i)=>{const o=finde(e.p),n=e.p.lastIndexOf(SEP);return`<div class="z${o===null?' weg':''}"><button class="h${e.k?' dir':''}" data-i="${i}"><b>${esc(e.p.slice(n+SEP.length))}</b><span>${size(e.s)}</span><em>${o===null?tr('Already gone. ','Schon weg. '):o===undefined?tr('Other scan. ','Anderer Scan. '):''}${esc(e.p.slice(0,n))}</em>${schutz(e.p)?`<em class="wn">${schutz(e.p)}</em>`:''}</button><button class="mk" data-i="${i}" aria-pressed="true" aria-label="${tr('Take off the list','Von der Merkliste nehmen')}"></button></div>`}).join('')||`<p style="padding:16px">${tr('Nothing marked yet. Use the box next to an entry, the M key or a right click on a building.','Noch nichts vorgemerkt. Das Kästchen neben einem Eintrag, die Taste M oder ein Rechtsklick auf ein Gebäude setzt etwas auf die Liste.')}</p>`;
  $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=v[b.dataset.i];
   if(b.className==='mk'){M0.delete(x.p);if(!M0.size)ohne=false;vorschau();sichern();light();draw();return}
   const o=finde(x.p);if(o)go(o);else melde(o===null?tr('No longer there','Gibt es nicht mehr'):tr('Belongs to another scan','Gehört zu einem anderen Scan'))}}
-$('#merk').onclick=()=>{zeigM=!zeigM;if(!zeigM&&ohne){ohne=false;vorschau()}draw()};
+// Typical candidates, only as suggestions: installers nobody needs twice, caches, and archives next to the folder they were unpacked to
+const MIN=1e6;let tippListe=null;
+function kandidaten(){const l=[],w=x=>x.toLowerCase();(function geh(o,p){const dirs=new Set(o.c.filter(x=>x.c&&!x.virt).map(x=>w(x.n)));
+ for(const x of o.c){if(x.rest||x.s<MIN&&!x.c)continue;const n=w(x.n),q=p+'\\'+n;if(schutz(q)||n==='.git')continue;
+  if(x.c){if(x.s<MIN)continue;if(/^(\.?cache|caches|code cache|gpucache|temp|tmp|\.tmp|__pycache__)$/.test(n))l.push([x,tr('Cache or temporary files','Zwischenspeicher oder Temporäres')]);else geh(x,q);continue}
+  const [,st,e]=/^(.*?)\.((?:tar\.)?[^.]+)$/.exec(n)||[,n,''];
+  if(/^(zip|7z|rar|tar|tgz|tar\.\w+)$/.test(e)&&dirs.has(st))l.push([x,tr('Archive, already unpacked','Archiv, schon entpackt')]);
+  else if(x.a>=180&&(/^(msi|msix|msixbundle|appx)$/.test(e)||/^(exe|iso)$/.test(e)&&/setup|install|\\downloads?\\/.test(q)))l.push([x,tr('Old installer','Alte Installationsdatei')])}})(root,w(path(root)).replace(/\\$/,''));
+ return l.sort((a,b)=>b[0].s-a[0].s)}
+function zeigTipps(){tippListe??=kandidaten();const l=tippListe.slice(0,200);
+ $('#list').innerHTML=`<p class="zahl">${l.length?tr(`${num(tippListe.length)} suggestions, ${size(tippListe.reduce((a,x)=>a+x[0].s,0))}. Please check each one, Datropolis only knows names and dates.`,`${num(tippListe.length)} Vorschläge, ${size(tippListe.reduce((a,x)=>a+x[0].s,0))}. Bitte jeden prüfen, Datropolis kennt nur Namen und Daten.`):tr('Nothing typical found here.','Hier ist nichts Typisches dabei.')}</p>`+l.map(([o,g],i)=>`<div class="z"><button class="h${o.c?' dir':''}" data-i="${i}"><b>${esc(o.n)}</b><span>${size(o.s)}</span><em>${g}, ${ago(o.a)}</em><em>${esc(path(o.p))}</em></button><button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button></div>`).join('');
+ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=l[b.dataset.i][0];if(b.className==='mk'){const y=$('#list').scrollTop;merke(o);$('#list').scrollTop=y}else go(o)}}
+// Files with the same content. Equal sizes come from the scan, the contents are only compared after a click, by datropolis.py. Cloud files, system files and .git stay out
+let dopp=null,gleich=null,gekuerzt=false;const zwMax=20000; // dopp: what datropolis.py knows, gleich: files of equal size as [bytes, files], most space first
+let wolken=0; // files left out because they are in the cloud only
+function gleiche(){alle();wolken=0;const m=new Map;(function geh(o,p){for(const x of o.c||o.f){if(x.f){geh(x,p);continue}if(x.rest)continue;const q=p+'\\'+x.n.toLowerCase();if(x.c){if(x.n!=='.git'&&!schutz(q))geh(x,q)}else if(x.o){if(x.o>=MIN)wolken++}else if(x.s>=MIN){const l=m.get(x.s);if(l)l.push(x);else m.set(x.s,[x])}}})(root,path(root).toLowerCase().replace(/\\$/,''));
+ let n=0;gekuerzt=false;return[...m].filter(([,l])=>l.length>1).sort((a,b)=>b[0]*(b[1].length-1)-a[0]*(a[1].length-1)).filter(([,l])=>(n+=l.length)<=zwMax||!(gekuerzt=true)).map(([s,l])=>[s,l.filter(x=>!schutz(path(x)))]).filter(([,l])=>l.length>1)}
+async function zwStand(){for(;;){let s;try{s=await ruf('/twins/status')}catch(c){return melde(text(c))}
+  s.da=s.groups.map(([b,l])=>[b,l.map(finde).filter(Boolean)]).filter(([,l])=>l.length>1).sort((a,b)=>b[0]*(b[1].length-1)-a[0]*(a[1].length-1));const war=dopp;dopp=s;s.fertig=!s.running&&(war?.running||war?.fertig||s.total>0||s.groups.length>0);
+  if(zeigM&&zwill&&q.length<2&&!druck){const y=$('#list').scrollTop;zeigDoppelte();$('#list').scrollTop=y}if(!s.running)return;await new Promise(r=>setTimeout(r,700))}}
+function zeigDoppelte(){gleich??=gleiche();const n=gleich.reduce((a,g)=>a+g[1].length,0),l=(dopp?.da||[]).slice(0,100),zuviel=(dopp?.da||[]).reduce((a,[s,x])=>a+s*(x.length-1),0),reihen=[];
+ $('#list').innerHTML=`<p class="zahl">${dopp?.running?(dopp.total?tr(`Comparing, ${size(dopp.read)} of ${size(dopp.total)}`,`Vergleiche, ${size(dopp.read)} von ${size(dopp.total)}`):tr('Comparing samples ...','Vergleiche Stichproben ...')):!n?tr('No two files from 1 MB on have the same size.','Keine zwei Dateien ab 1 MB sind gleich groß.'):tr(`${num(n)} files from 1 MB on share their size with another one. Whether they are the same only shows in their contents. Datropolis reads them on this computer and sends nothing.`,`${num(n)} Dateien ab 1 MB sind so groß wie eine andere. Ob sie gleich sind, zeigt erst ihr Inhalt. Datropolis liest ihn auf diesem Rechner und sendet nichts.`)+(gekuerzt?tr(' There are more, these take the most space.',' Es gibt noch mehr, diese hier brauchen am meisten Platz.'):'')}</p>`
+  +(wolken+(dopp?.cloud||0)?`<p class="zahl">${(w=>w===1?tr('1 file from 1 MB on is in the cloud only and is skipped, so that it does not get downloaded.','1 Datei ab 1 MB liegt nur in der Cloud und wird übersprungen, damit sie nicht heruntergeladen wird.'):tr(`${num(w)} files from 1 MB on are in the cloud only and are skipped, so that nothing gets downloaded.`,`${num(w)} Dateien ab 1 MB liegen nur in der Cloud und werden übersprungen, damit nichts heruntergeladen wird.`))(wolken+(dopp?.cloud||0))}</p>`:'')
+  +(n||dopp?.running?`<div class="akt2"><button data-w="${dopp?.running?'halt':'los'}">${dopp?.running?tr('Cancel','Abbrechen'):dopp?.fertig?tr('Compare again','Noch einmal vergleichen'):tr('Compare contents','Inhalte vergleichen')}</button></div>`:'')
+  +(dopp?.running||dopp?.fertig?`<p class="zahl">${l.length?tr(`${num(dopp.da.length)} × the same content, ${size(zuviel)} more than needed`,`${num(dopp.da.length)} × gleicher Inhalt, ${size(zuviel)} mehr als nötig`)+(dopp.da.length>100?tr('. Here are the 100 biggest.','. Hier die 100 größten.'):'.'):dopp.running?'':tr('No two files have the same content.','Keine zwei Dateien haben denselben Inhalt.')}${dopp.skipped>(dopp.cloud||0)?tr(` ${num(dopp.skipped-(dopp.cloud||0))} could not be compared.`,` ${num(dopp.skipped-(dopp.cloud||0))} ließen sich nicht vergleichen.`):''}</p>`:'')
+  +l.map(([s,x])=>`<p class="zahl paar">${num(x.length)} × ${size(s)}${x.every(gemerkt)?`<em class="wn">${tr('All copies are marked, please keep one','Alle Kopien sind vorgemerkt, bitte eine behalten')}</em>`:''}</p>`+x.map(o=>{const i=reihen.push(o)-1;return`<div class="z"><button class="h" data-i="${i}"><b>${esc(o.n)}</b><span>${ago(o.a)}</span><em>${esc(path(o.p))}</em></button><button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button></div>`}).join('')).join('');
+ $('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(w==='halt')return ruf('/twins/stop').catch(c=>melde(text(c)));
+  if(w==='los'){b.disabled=true;try{await ruf('/twins',{groups:gleich.map(([s,x])=>[s,x.map(path)])});dopp={running:true,da:[],read:0,total:0};zwStand()}catch(c){melde(text(c));b.disabled=false}return}
+  const o=reihen[b.dataset.i];if(b.className==='mk'){const y=$('#list').scrollTop;merke(o);$('#list').scrollTop=y}else go(o)};
+ bande()}
+// Arcs of light link the buildings that hold the same content, for the 40 biggest groups, at most 60 arcs, while the list shows them
+let band=null,bandT='',gebaut=0;
+function bande(){const an=gl&&zeigM&&zwill&&dopp?.da.length&&zeit===null,t=an?[gebaut,dopp.da.length,dopp.da[0][1][0].n].join():'';if(t===bandT)return;bandT=t;werfWeg(band);band=null;if(!an)return;band=new THREE.Group;scene.add(band);
+ for(const [,l] of dopp.da.slice(0,40)){const h=[...new Set(l.map(turm).filter(Boolean))];for(let i=1;i<Math.min(h.length,7)&&band.children.length<60;i++){const a=h[i-1],b=h[i],y=Math.max(a.h,b.h)+4+weit(a,b)*.22,p=(q,h)=>new THREE.Vector3(q.x,h,q.z);
+   const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(p(a,a.h),p(a,y),p(b,y),p(b,b.h)),32,.17,6),new THREE.MeshBasicMaterial({color:col(l[0]),transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=5;band.add(m)}}}
+$('#merk').onclick=()=>{zeigM=!!seite()||!zeigM;tipps=zwill=false;if(!zeigM&&ohne){ohne=false;vorschau()}draw()};
 
 // ---------- Talking to datropolis.py ----------
 const HELF=APP?.key,MSG={opened:['Opened','Geöffnet'],revealed:['Shown in Explorer','Im Explorer gezeigt'],program:['Datropolis does not start programs, shown in Explorer instead','Programme startet Datropolis nicht, im Explorer gezeigt'],
- outside:['Not inside the scanned folder','Liegt nicht im eingelesenen Ordner'],gone:['No longer there, please scan again','Gibt es nicht mehr, bitte neu einlesen'],nofolder:['Folder not found','Ordner nicht gefunden'],busy:['A scan is already running','Es wird schon eingelesen'],
+ outside:['Not inside the scanned folder','Liegt nicht im eingelesenen Ordner'],gone:['No longer there, please scan again','Gibt es nicht mehr, bitte neu einlesen'],ended:['This program has ended','Dieses Programm ist beendet'],nofolder:['Folder not found','Ordner nicht gefunden'],busy:['A scan is already running','Es wird schon eingelesen'],
  denied:['This folder cannot be read','Dieser Ordner lässt sich nicht lesen'],cancelled:['Scan cancelled','Einlesen abgebrochen'],dialog:['The folder dialog did not open','Der Ordnerdialog ging nicht auf'],reload:['Datropolis was restarted, please reload','Datropolis wurde neu gestartet, bitte neu laden'],
  off:['Datropolis is no longer running, please start it again','Datropolis läuft nicht mehr, bitte neu starten']};
 const text=c=>MSG[c]?tr(...MSG[c]):tr('That did not work','Das hat nicht geklappt')+(String(c).startsWith('failed:')?': '+c.slice(7):'');
@@ -504,6 +973,15 @@ async function ruf(weg,d){let r;try{r=await fetch(weg,{method:'POST',headers:{'X
 const oeffne=(o,zeigen)=>ruf('/open',{path:path(o),reveal:!!zeigen}).then(c=>melde(text(c)),c=>melde(text(c)));
 const merk=(k,v)=>{try{if(v===undefined){const x=sessionStorage[k];delete sessionStorage[k];return x&&JSON.parse(x)}sessionStorage[k]=JSON.stringify(v)}catch(e){}};
 async function lies(d){try{if(await ruf('/scan',d)!=='none')location.reload()}catch(c){melde(text(c))}}
+// Folder tree: reads only what gets opened, one level at a time. The scan starts with "Build city".
+let offen=''; // what covers the list in the side panel: 'baum' the folder tree, 'wahl' the settings
+function seite(n=''){const war=offen;offen=n;for(const [k,b] of[['baum','#pick'],['wahl','#einst']]){$('#panel').classList.toggle(k,n===k);$(b).setAttribute('aria-pressed',n===k)}if(n==='baum'&&!$('#aeste .ast'))aeste($('#aeste'));return war}
+async function aeste(ziel,p){let t;ziel.innerHTML=`<p>${tr('Reading ...','Lese ...')}</p>`;
+ try{t=(await ruf('/folders',{path:p})).sort((a,b)=>ABC.compare(a[0],b[0])).map(([n,p])=>`<div class="ast"><button class="auf" aria-expanded="false" title="${esc(p)}" data-p="${esc(p)}">${esc(n)}</button><button class="bau">${tr('Build city','Stadt bauen')}</button><div class="kind" hidden></div></div>`).join('')||`<p>${tr('No subfolders','Keine Unterordner')}</p>`}catch(c){t=`<p>${esc(text(c))}</p>`}
+ ziel.innerHTML=t}
+$('#aeste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [auf,,kind]=b.parentNode.children;if(b!==auf)return lies({path:auf.dataset.p});
+ $('#aeste .on')?.classList.remove('on');b.parentNode.classList.add('on');kind.hidden=!kind.hidden;b.setAttribute('aria-expanded',!kind.hidden);if(!kind.hidden)aeste(kind,b.dataset.p)};
+$('#dialog').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});
 // The growing city: fetch the current folder every few seconds and rebuild around the camera. Not during a ride or a drag.
 let neuBau=0,druck=false; // druck: a button is held down, replacing it now would swallow the click
 addEventListener('pointerdown',e=>{druck=e.button===0&&!!e.target.closest?.('button')},true);
@@ -513,13 +991,13 @@ async function grow(){
  const d=await ruf('/scan/look',{names});if(!d||busy||druck)return;
  const jetzt=[];for(let o=cur;o.p;o=o.p)if(!o.virt)jetzt.unshift(o.n);if(jetzt.join('\n')!==names.join('\n'))return; // moved on meanwhile
  const kette=[...d.up,d.node];for(let i=1;i<kette.length;i++)kette[i-1].c=[kette[i]];
- const alt=sel&&path(sel.o),stand=new Map(B.map(b=>[path(b.o),b.f??1]));root=kette[0];SC.stats=d.stats;sumUp(root,null);cur=d.node;
+ const alt=sel&&sel!==EL&&!sel.o.leut&&path(sel.o),stand=new Map(B.map(b=>[path(b.o),b.f??1]));root=kette[0];tippListe=null;SC.stats=d.stats;sumUp(root,null);cur=d.node;
  $('#lesen span').textContent=num(d.stats.files)+tr(' files',' Dateien');
  const bauen=!tour&&!P.size&&performance.now()>neuBau;
  if(bauen){const t=performance.now(),erst=!B.length;plan();
   vorschau();for(const b of B)b.f=stand.get(path(b.o))??b.ziel; // the preview carries on where it was, new buildings start at their final height
   if(gl){buildScene();makeLabels()}U.grow.value=1;neuBau=performance.now()+Math.max(erst?600:2500,(performance.now()-t)*12);
-  sel=alt?B.find(b=>path(b.o)===alt)||null:null;hov=null;if(alt&&!sel)card()}
+  if(sel!==EL&&!sel?.o.leut)sel=alt?B.find(b=>path(b.o)===alt)||null:null;hov=null;if(alt&&!sel)card()}
  light();const y=$('#list').scrollTop;draw();$('#list').scrollTop=y}
 async function lebe(){$('#lesen').hidden=false;$('#ordner').hidden=true;$('#lesen span').textContent=tr('Reading ...','Lese ein ...');
  for(;;){try{const j=await ruf('/scan/status');
@@ -533,54 +1011,108 @@ function speichere(blob,name){const a=document.createElement('a');a.href=URL.cre
 let rec=null,recT=0,chip;
 function zeigKino(an,t){kino=an;document.body.classList.toggle('kino',an);const war=G2.r===HOME.r;resize();if(war)home();clearTimeout(chip);if(rec)return;$('#rec').hidden=!an;$('#rec').className='';if(an){$('#rec span').textContent=t||tr('H shows the controls again','H zeigt die Bedienung wieder');chip=setTimeout(()=>{if(!rec)$('#rec').hidden=true},3500)}}
 $('#foto').onclick=()=>{const k=kino;kino=true;resize();male();gl.domElement.toBlob(b=>{speichere(b,stempel()+'.png');melde(tr('Photo saved, without folder names','Foto gespeichert, ohne Ordnernamen'))},'image/png');kino=k;resize()};
-$('#video').onclick=()=>{const art=['video/mp4;codecs=avc1.640033','video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm'].find(x=>window.MediaRecorder?.isTypeSupported(x));if(!art)return melde(tr('Video is not possible here','Video geht hier nicht'));
- const teile=[];try{rec=new MediaRecorder(gl.domElement.captureStream(60),{mimeType:art,videoBitsPerSecond:18e6})}catch(e){rec=null;return melde(tr('Video is not possible here','Video geht hier nicht'))}
- rec.ondataavailable=e=>e.data.size&&teile.push(e.data);rec.onstop=()=>{clearInterval(chip);rec=null;zeigKino(false);speichere(new Blob(teile,{type:art.split(';')[0]}),stempel()+(art.includes('mp4')?'.mp4':'.webm'));melde(tr('Video saved, without folder names','Video gespeichert, ohne Ordnernamen'))};
+$('#video').onclick=()=>{const hoerbar=musik||summen,art=[...hoerbar?['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.640033,opus','video/webm;codecs=vp9,opus']:[],'video/mp4;codecs=avc1.640033','video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm'].find(x=>window.MediaRecorder?.isTypeSupported(x));if(!art)return melde(tr('Video is not possible here','Video geht hier nicht'));
+ const teile=[],bild=gl.domElement.captureStream(60);let mit=null;try{if(art.includes(',')){mit=ton().createMediaStreamDestination();pult.connect(mit);klang.resume();bild.addTrack(mit.stream.getAudioTracks()[0])}rec=new MediaRecorder(bild,{mimeType:art,videoBitsPerSecond:18e6})}catch(e){rec=null;return melde(tr('Video is not possible here','Video geht hier nicht'))}
+ rec.ondataavailable=e=>e.data.size&&teile.push(e.data);rec.onstop=()=>{clearInterval(chip);if(mit)pult.disconnect(mit);rec=null;zeigKino(false);speichere(new Blob(teile,{type:art.split(';')[0]}),stempel()+(art.includes('mp4')?'.mp4':'.webm'));melde(tr('Video saved, without folder names','Video gespeichert, ohne Ordnernamen'))};
  zeigKino(true);$('#rec').hidden=false;$('#rec').className='an';recT=performance.now();const uhr=()=>{const t=(performance.now()-recT)/1000|0;$('#rec span').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;if(t>=300)stopp()};uhr();chip=setInterval(uhr,250);rec.start(1000)};
 const stopp=()=>rec?.state==='recording'&&rec.stop();$('#recx').onclick=stopp;
-$('#glow').setAttribute('aria-pressed',glow1);$('#glow').onclick=()=>{glow1=!glow1;$('#glow').setAttribute('aria-pressed',glow1);if(HELF)ruf('/settings',{glow:glow1}).catch(()=>{})};
+$('#glow').setAttribute('aria-pressed',glow1);$('#glow').onclick=()=>{WUNSCH.glow=glow1=!glow1;$('#glow').setAttribute('aria-pressed',glow1);if(HELF)ruf('/settings',{glow:glow1}).catch(()=>{})};
 // Music: our own piece as a loop. A browser only plays after a click or key.
-let klang=null,laut=null,musik=APP?.music===true;
-async function spiele(){if(!musik)return;try{if(!klang){klang=new AudioContext();laut=klang.createGain();laut.gain.value=0;laut.connect(klang.destination);const b=await klang.decodeAudioData(await (await fetch('/music.ogg')).arrayBuffer()),n=klang.createBufferSource();n.buffer=b;n.loop=true;n.connect(laut);n.start()}
- await klang.resume();if(musik)laut.gain.setTargetAtTime(.55,klang.currentTime,.5)}catch(e){klang=null;musik=false;$('#musik').setAttribute('aria-pressed',false);melde(tr('The music could not be played','Die Musik ließ sich nicht abspielen'))}}
-function still(){if(klang){laut.gain.setTargetAtTime(0,klang.currentTime,.12);setTimeout(()=>{if(!musik||document.hidden)klang?.suspend()},600)}}
+// The loop lasts about a minute. A slow control track three times as long turns it into a piece of more than three minutes: plain, then muffled with an echo and opening up again, then thin without the bass until it returns.
+let klang=null,pult=null,laut=null,motor=null,musik=APP?.music===true,summen=APP?.hum===true;
+const ton=()=>{if(!klang){klang=new AudioContext();pult=klang.createGain();pult.connect(klang.destination)}return klang};
+const REGLER=[[[0,0],[1,0],[1.02,-5200],[1.25,-4200],[1.6,0],[3,0]],[[0,0],[.98,0],[1.02,.4],[1.5,.25],[1.62,0],[2.2,0],[2.24,.35],[2.27,0],[2.95,0],[2.98,.3],[3,0]],[[0,0],[1.99,0],[2.01,5400],[2.2,4300],[2.25,0],[3,0]]]; // lowpass in cents, echo, highpass in cents, over the three passes
+function stueck(k,b,aus){const r=8000,n=Math.round(b.duration*3*r),c=k.createBuffer(3,n,r),s=k.createBufferSource(),teiler=k.createChannelSplitter(3),tief=k.createBiquadFilter(),hoch=k.createBiquadFilter(),echo=k.createGain(),nach=k.createDelay(1),wieder=k.createGain(),m=k.createBufferSource();
+ REGLER.forEach((p,i)=>{const a=c.getChannelData(i);let j=1;for(let x=0;x<n;x++){const t=x/n*3;while(j<p.length-1&&t>p[j][0])j++;const [t0,v0]=p[j-1],[t1,v1]=p[j];a[x]=v0+(v1-v0)*Math.max(0,Math.min(1,(t-t0)/(t1-t0)))}});
+ tief.type='lowpass';tief.frequency.value=16000;tief.Q.value=.5;hoch.type='highpass';hoch.frequency.value=20;hoch.Q.value=.5;echo.gain.value=0;nach.delayTime.value=.375;wieder.gain.value=.45;
+ s.channelCountMode='max';s.buffer=c;s.loop=true;s.connect(teiler);teiler.connect(tief.detune,0);teiler.connect(echo.gain,1);teiler.connect(hoch.detune,2);
+ m.buffer=b;m.loop=true;m.connect(tief);tief.connect(hoch);hoch.connect(aus);hoch.connect(echo);echo.connect(nach);nach.connect(wieder);wieder.connect(nach);nach.connect(aus);const t=k.currentTime+.05;s.start(t);m.start(t)}
+async function spiele(){if(!musik)return;try{ton();if(!laut){laut=klang.createGain();laut.gain.value=0;laut.connect(pult);stueck(klang,await klang.decodeAudioData(await (await fetch('/music.ogg')).arrayBuffer()),laut)}
+ await klang.resume();if(musik)laut.gain.setTargetAtTime(.55,klang.currentTime,.5)}catch(e){laut=null;musik=false;$('#musik').setAttribute('aria-pressed',false);melde(tr('The music could not be played','Die Musik ließ sich nicht abspielen'))}}
+function still(){if(!klang)return;if(motor)motor.an=false;laut?.gain.setTargetAtTime(0,klang.currentTime,.12);motor?.g.gain.setTargetAtTime(0,klang.currentTime,.12);setTimeout(()=>{if(document.hidden||!musik&&!motor?.an)klang.suspend()},600)}
+// Driving sound: a hum that rises with the speed, only during a ride
+function brumme(){const an=summen&&!!tour&&!document.hidden;if(!motor){if(!an)return;const k=ton(),g=k.createGain(),f=k.createBiquadFilter();g.gain.value=0;f.type='lowpass';f.Q.value=2;motor={g,f,an:false,v:-1,o:[1,1.007,.5].map((x,i)=>{const o=k.createOscillator();o.type=i<2?'sawtooth':'triangle';o.connect(f);o.start();return[o,x]})};f.connect(g);g.connect(pult)}
+ const v=an?gang:0,t=klang.currentTime;if(an!==motor.an){motor.an=an;motor.v=-1;if(an)klang.resume();else if(!musik)setTimeout(()=>{if(!motor.an&&!musik)klang.suspend()},900)}
+ if(Math.abs(v-motor.v)<.01)return;motor.v=v;motor.g.gain.setTargetAtTime(an?.05+.05*Math.min(1,v)*Math.min(1,v*2):0,t,.12);for(const [o,x] of motor.o)o.frequency.setTargetAtTime((42+34*v)*x,t,.1);motor.f.frequency.setTargetAtTime(160+260*v,t,.1)}
 $('#sort').onclick=e=>{const f=e.target.dataset.s;if(f&&f!==folge){folge=f;draw();$('#list').scrollTop=0;if(HELF)ruf('/settings',{sort:folge}).catch(()=>{})}};
 $('#musik').hidden=!HELF;$('#musik').setAttribute('aria-pressed',musik);
 $('#musik').onclick=()=>{musik=!musik;$('#musik').setAttribute('aria-pressed',musik);musik?spiele():still();ruf('/settings',{music:musik}).catch(()=>{})};
-if(musik)for(const w of['pointerdown','keydown'])addEventListener(w,e=>{if(!klang&&!e.target.closest?.('#musik'))spiele()},{once:true});
-document.addEventListener('visibilitychange',()=>document.hidden?still():musik&&klang&&spiele());
+if(musik)for(const w of['pointerdown','keydown'])addEventListener(w,e=>{if(!laut&&!e.target.closest?.('#musik'))spiele()},{once:true});
+document.addEventListener('visibilitychange',()=>document.hidden?still():musik&&laut&&spiele());
+// Settings: every change shows at once and is saved when the control is let go
+const merkEin=d=>ruf('/settings',d).catch(c=>melde(text(c)));
+$('#einst').hidden=$('#buch').hidden=!HELF;$('#buch').onclick=()=>open('manual.html#'+tr('en','de'),'handbuch');$('#einst').onclick=()=>seite(offen==='wahl'?'':'wahl');
+$('#farben').innerHTML=Object.keys(T).map(t=>`<label><span>${T[t][0]}</span><input type="color" data-t="${t}" value="${T[t][1]}"></label>`).join('');
+function faerbe(){const k=new THREE.Color;if(mesh){const A=mesh.geometry.attributes.aCol;inst.forEach(([b],i)=>k.set(b.gl?.c||col(b.o)).toArray(A.array,i*3));A.needsUpdate=true;
+  for(const d of D){d.c=col(d.o);d.pl.material.color.set(d.c);d.ln.material.color.set(d.c)}makeLabels()}
+ if(sel&&sel!==EL&&!sel.o.leut)$('#card').style.setProperty('--c',col(sel.o));draw()}
+$('#farben').oninput=e=>{T[e.target.dataset.t][1]=e.target.value;faerbe()};
+const merkFarben=()=>merkEin({colors:Object.fromEntries(Object.keys(T).filter(t=>T[t][1]!==FARBEN[t]).map(t=>[t,T[t][1]]))});
+// Colour worlds: video, image, doc, music, app, archive, other. The second one is the palette of Okabe and Ito, made for colour blind people
+const WELTEN=[[tr('Neon','Neon'),FARBEN],...[[tr('For colour blind people','Für Farbfehlsichtige'),'#d55e00 #56b4e9 #ffffff #cc79a7 #f0e442 #0072b2 #009e73'],[tr('Ice','Eis'),'#4f7dff #7fe9ff #ffffff #b7a6ff #38b6d9 #6a8fc4 #8fd6c4'],[tr('Sunset','Abendrot'),'#ff5a36 #ffb347 #fff1d6 #ff4f8b #ffd23f #a65bd6 #c98a6b']].map(([n,f])=>[n,Object.fromEntries('video image doc music app archive other'.split(' ').map((t,i)=>[t,f.split(' ')[i]]))])];
+$('#welt').innerHTML=WELTEN.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')+`<option value="-1" disabled>${tr('My own','Eigene')}</option>`;
+const zeigWelt=()=>$('#welt').value=WELTEN.findIndex(([,f])=>Object.keys(T).every(t=>f[t]===T[t][1]));zeigWelt();
+const farbwelt=i=>{for(const e of document.querySelectorAll('#farben input'))e.value=T[e.dataset.t][1]=WELTEN[i][1][e.dataset.t];faerbe();zeigWelt();merkFarben()};
+$('#farben').onchange=()=>{zeigWelt();merkFarben()};
+$('#welt').onchange=e=>farbwelt(e.target.value);
+$('#farbweg').onclick=()=>farbwelt(0);
+$('#hauszahl').value=$('#hausaus').textContent=CAP;
+$('#hauszahl').oninput=e=>$('#hausaus').textContent=e.target.value;
+$('#hauszahl').onchange=e=>{CAP=+e.target.value;merkEin({buildings:CAP});if(tour)setTour(false);if(cur.virt)enter(echt(cur));else if(gl&&!busy)baue()};
+const schalter=(id,an,key,f)=>{$(id).checked=an;$(id).onchange=e=>{f(e.target.checked);merkEin({[key]:e.target.checked})}};
+schalter('#zeppan',WUNSCH.ZEPP,'blimp',x=>{WUNSCH.ZEPP=x;ZEPP=x&&!ANALYSE});
+const neblig=()=>{NEBEL=WUNSCH.NEBEL&&!ANALYSE;for(const d of D)for(const f of d.nebel||[])f.visible=NEBEL};schalter('#nebelan',WUNSCH.NEBEL,'fog',x=>{WUNSCH.NEBEL=x;neblig()});
+schalter('#kleinan',WUNSCH.KLEIN,'critters',x=>{WUNSCH.KLEIN=x;KLEIN=x&&!ANALYSE;if(gl)schmuck()});
+schalter('#rohran',WUNSCH.ROHR,'tubes',x=>{WUNSCH.ROHR=x;ROHR=x&&!ANALYSE;if(gl)schmuck()});
+schalter('#wolkean',WOLKE,'cloud',x=>{WOLKE=x;if(gl)schmuck()});
+schalter('#summan',summen,'hum',x=>summen=x);
+$('#fahrzeug').value=KAPSEL?'capsule':'plane';$('#fahrzeug').onchange=e=>{KAPSEL=e.target.value==='capsule';steigEin();merkEin({vehicle:e.target.value})};
+// Once a day, as soon as nobody has touched anything for a minute. Only one attempt per day, so a folder that cannot be read does not start it over and over
+let taeglich=APP?.daily===true,ruhig=-6e4;for(const w of['pointerdown','keydown','wheel'])addEventListener(w,()=>ruhig=performance.now(),true);
+function neuerTag(){const h=new Date().toDateString();if(!taeglich||!SC||LIVE||tour||busy||rec||offen||performance.now()-ruhig<6e4||new Date(SC.time).toDateString()===h)return;try{if(sessionStorage.tag===h)return;sessionStorage.tag=h}catch(e){return}lies({again:true})}
+schalter('#tagan',taeglich,'daily',x=>taeglich=x);
+$('#leutzahl').value=$('#leutaus').textContent=WUNSCH.LEUTE;
+const sperre2=()=>{for(const i of['#leutzahl','#zeppan','#nebelan','#kleinan','#rohran'])$(i).disabled=ANALYSE};sperre2();$('#modus').value=ANALYSE?'analysis':'life';
+$('#modus').onchange=e=>{ANALYSE=e.target.value==='analysis';ZEPP=WUNSCH.ZEPP&&!ANALYSE;KLEIN=WUNSCH.KLEIN&&!ANALYSE;ROHR=WUNSCH.ROHR&&!ANALYSE;neblig();glow1=WUNSCH.glow&&!ANALYSE;lahm=0;$('#glow').setAttribute('aria-pressed',glow1);sperre2();
+ LEUTE=ANALYSE?0:WUNSCH.LEUTE;leutNeu();if(gl&&!busy){if(tour)setTour(false);buildScene();makeLabels();draw()}merkEin({mode:e.target.value})};
+$('#leutzahl').oninput=e=>{LEUTE=WUNSCH.LEUTE=+e.target.value;$('#leutaus').textContent=LEUTE;leutNeu()};
+function leutNeu(){gesucht='';if(!gl)return;bevoelkern(volk,true);if(gast?.fort||sel?.o.leut?.fort){gast=null;if(sel?.o.leut?.fort)sel=null;if(!sel)card();light();draw()}}
+$('#leutzahl').onchange=()=>merkEin({people:LEUTE});
+$('#schilder').value=SCHILDER;$('#schilder').onchange=e=>{SCHILDER=e.target.value;if(gl)makeLabels();merkEin({signs:SCHILDER})};
+$('#elan').checked=EL.an;
+$('#elan').onchange=e=>{EL.an=e.target.checked;if(sel===EL){sel=null;card();home();light();draw()}if(gl){wegeplan();makeLabels()}merkEin({ruler:EL.an})};
 $('#menue').hidden=!HELF||APP.menu!==false;
 $('#menue').onclick=async()=>{try{await ruf('/startmenu');$('#menue').hidden=true;melde(tr('Datropolis is in the Start menu. Right click it there to pin it to the taskbar.','Datropolis steht im Startmenü. Dort mit der rechten Maustaste an die Taskleiste anheften.'))}catch(e){melde(tr('Not ready yet, please try again in a few seconds','Noch nicht bereit, bitte in ein paar Sekunden noch einmal'))}};
 $('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/settings',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
-if(HELF){setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
- $('#pick').onclick=()=>lies({title:tr('Which folder should become a city?','Welcher Ordner soll zur Stadt werden?')});$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
+if(HELF){setTimeout(neuerTag,1500);setInterval(neuerTag,30000);fuehle();setInterval(fuehle,2000);setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
+ $('#pick').onclick=()=>seite(offen==='baum'?'':'baum');$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
  if(LIVE)setTimeout(lebe,50);const f=merk('fehler');if(f)setTimeout(()=>melde(text(f)),300);
  if(SC){$('#again').hidden=false;$('#again').onclick=()=>lies({again:true});$('#expl').hidden=false;$('#expl').onclick=()=>oeffne(echt(cur));
   ruf('/marks').then(l=>{for(const e of l)if(!M0.has(e.p))M0.set(e.p,e);sichern(false);light();draw()}).catch(()=>{})}}
 let lo=null,lz=0;const doppelt=o=>{const t=performance.now(),j=o===lo&&t-lz<500;lo=j?null:o;lz=t;return j&&HELF&&SC&&!o.rest&&(oeffne(o),true)};
 
 function pick(b){if(b.o.c)return enter(b.o);if(doppelt(b.o))return;sel=b;light();card(b.o,true);draw();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}
-function go(o){if(o.c)return enter(o);if(doppelt(o))return;const f=()=>{const b=B.find(b=>b.o===o)||B.find(b=>b.o.virt&&b.o.c.includes(o));if(b){sel=b;light();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}card(o,true);draw()};
+function go(o){if(o.c)return enter(o);if(doppelt(o))return;const f=()=>{const b=B.find(b=>b.o===o)||B.find(b=>steckt(b.o,o));if(b){sel=b;light();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}card(o,true);draw()};
  if(cur.c.includes(o))f();else enter(o.p,f)}
 let busy=0;
 function enter(o,then){if(busy)return;const t=tour,tt=tief,ts=selbst;if(o===cur){sel=null;card();light();draw();home();then?.();return}
  const b=B.find(b=>b.o===o),d=D.find(d=>d.o===o&&!d.loose);
  let her=null;for(let x=cur;x;x=x.p)if(x.p===o)her=x; // going up: the folder we come from
  const swap=()=>{setTour(false);cur=o;sel=hov=null;card();plan();buildScene();makeLabels();draw();$('#list').scrollTop=0;const v=her&&(D.find(d=>d.o===her&&!d.loose)||B.find(b=>b.o===her||b.o.virt&&b.o.c.includes(her)));
-  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;neuBau=0;const st=v&&(v.pl?v:D.find(d=>d.loose)); // steering: start in the street in front of it
+  Object.assign(C,HOME,v?{x:v.pl?v.x+v.w/2:v.x,z:v.pl?v.z+v.d/2:v.z,r:45}:{r:HOME.r*1.35,a:HOME.a+.5});home();if(!her)zerfalle(true);U.grow.value=calm||v?1:0;$('#fade').style.opacity=0;busy=0;neuBau=0;const st=v&&(v.pl?v:D.find(d=>d.loose)); // steering: start in the street in front of it
   if(t){setTour(true,tt);if(ts&&tour)lenken(true,v?{x:v.pl?v.x:v.x-v.w/2,z:st.z+st.d+st.g/2,r:Math.PI/2,v:0}:{x:0,z:CITY/2+9,r:Math.PI,v:0});if(ts&&!v&&drinnen(FL.x,FL.z,1))FL.z+=6}then?.()};
  if(calm||!gl)return swap();
  busy=1;if(b)Object.assign(G2,{x:b.x,z:b.z,y:b.h/2,r:9,p:.3});else if(d)Object.assign(G2,{x:d.x+d.w/2,z:d.z+d.d/2,r:30,p:.5});
  setTimeout(()=>$('#fade').style.opacity=1,b||d?260:0);setTimeout(swap,b||d?600:300)}
 const up=()=>cur.p&&enter(cur.p);
 
-let tipp=0;$('#q').oninput=e=>{clearTimeout(tipp);tipp=setTimeout(()=>{q=$('#q').value.trim().toLowerCase();light();draw()},e.target.value?180:0)};
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=filt===b.dataset.f?'':b.dataset.f;light();draw()});
+let tipp=0;$('#q').oninput=e=>{clearTimeout(tipp);tipp=setTimeout(()=>{seite();q=$('#q').value.trim().toLowerCase();light();draw()},e.target.value?180:0)};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=filt===b.dataset.f?'':b.dataset.f;light();draw();if(filt==='mehr')zerfalle()});
 $('#leg').onclick=e=>{const b=e.target.closest('button');if(b){typ=typ===b.dataset.t?'':b.dataset.t;light();draw()}};
 $('#tour').onclick=()=>setTour(!tour||tief);
 $('#stop').onclick=()=>fahrt();$('#selbst').onclick=()=>lenken(!selbst);$('#lang').onclick=()=>fahrt(1/1.4142);$('#schn').onclick=()=>fahrt(1.4142);
 $('#renn').onclick=()=>setTour(!tour||!tief,true);
-$('#home').onclick=()=>{clearTimeout(tipp);setTour(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
+$('#home').onclick=()=>{clearTimeout(tipp);setTour(false);reise(false);filt=typ=q='';$('#q').value='';sel=null;card();home();light();draw()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')e.target.blur();return}
  const k={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase();
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -591,44 +1123,49 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape
  if('wasd'.includes(k)&&k.length===1){if(tour)setTour(false);keys.add(k);if(e.key.startsWith('Arrow'))e.preventDefault()}
  if(k==='h'&&!e.repeat&&!rec)zeigKino(!kino);
  if(k==='m'&&!e.repeat)merke((hov||sel)?.o);
- if(e.key==='Escape'){if(rec)stopp();else if(kino)zeigKino(false);else if(tour)setTour(false);else if(sel){sel=null;card();light();draw();home()}else up()}});
+ if(e.key==='Escape'){if(rec)stopp();else if(kino)zeigKino(false);else if(offen==='wahl')seite();else if(zeit!==null)reise(false);else if(tour)setTour(false);else if(sel){sel=null;card();light();draw();home()}else up()}});
 addEventListener('keyup',e=>keys.delete({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 
 const st=$('#stage'),P=new Map,ray=new THREE.Raycaster,m2=new THREE.Vector2;let moved=0,pinch=0;
 function at(e){if(!mesh)return null;m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);
- const h=ray.intersectObject(mesh)[0];if(h)return{b:inst[h.instanceId][0]};
+ const h=ray.intersectObject(mesh)[0],z=EL.da>.5&&ray.intersectObject(EL.ziel)[0],m=ray.intersectObjects([...leute.values()].filter(p=>!p.fort).map(p=>p.ziel))[0];if(m&&!(h?.distance<m.distance)&&!(z?.distance<m.distance))return{mensch:m.object.userData.p};if(z&&!(h?.distance<z.distance))return{elion:true};if(h)return{b:inst[h.instanceId][0]};
  const p=ray.intersectObjects(D.map(d=>d.pl))[0];return p?{d:p.object.userData.d}:null}
-const pan=(dx,dy)=>{const v=C.r*.0014,s=Math.sin(C.a),c=Math.cos(C.a);G2.x+=(-c*dx-s*dy)*v;G2.z+=(s*dx-c*dy)*v};
-st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);if(!P.size&&e.pointerType==='touch')sperre=false;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;pinch=0};
+const pan=(dx,dy)=>{folgt=null;const v=(C.r+14)*.0014,s=Math.sin(C.a),c=Math.cos(C.a);G2.x+=(-c*dx-s*dy)*v;G2.z+=(s*dx-c*dy)*v};
+const eng=e=>e.pointerType==='touch'?16:6; // a finger never holds quite still
+let seit=0; // when the button went down
+st.onpointerdown=e=>{schild=null;seit=e.timeStamp;st.setPointerCapture(e.pointerId);if(!P.size&&e.pointerType==='touch')sperre=false;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;pinch=0;if(selbst&&e.pointerType==='touch')keys.add(e.clientX<(free.x+W)/2?'a':'d')}; // touch steers with the left and right half of the picture
 st.onpointermove=e=>{const o=P.get(e.pointerId);
- if(!o){if(e.pointerType==='mouse'&&!selbst){const h=at(e);if((h?.b||null)!==hov){hov=h?.b||null;light();if(!sel)card(hov&&!hov.o.rest?hov.o:null)}st.classList.toggle('hit',!!h)}return}
- const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);if(moved<6)return;
+ if(!o){if(e.pointerType==='mouse'&&!selbst){const h=at(e),g=h?.mensch||null;hovD=h?.d||h?.b&&D.find(d=>inD(h.b,d))||null;if((h?.b||null)!==hov||g!==gast){hov=h?.b||null;gast=g;light();if(!sel)card(g?g.o:hov&&!hov.o.rest?hov.o:null)}st.classList.toggle('hit',!!h)}return}
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);if(moved<eng(e)||selbst&&e.pointerType==='touch')return;
  if(tour)setTour(false);st.classList.add('drag');
  if(P.size===2){const[a,b]=[...P.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&!busy&&!sperre)zoom(pinch/l);pinch=l;pan(dx/2,dy/2)}
  else if(e.buttons&2||e.shiftKey)pan(dx,dy);
- else{G2.a-=dx*.005;G2.p=Math.max(.06,Math.min(1.5,G2.p+dy*.004))}};
-st.onpointerup=e=>{P.delete(e.pointerId);st.classList.remove('drag');if(moved<6&&e.button===2){const h=at(e);if(h?.b)merke(h.b.o)}
- if(moved<6&&e.button===0){if(sel&&sel.o===lo&&performance.now()-lz<500){pick(sel);return} // second click, the camera is already flying
+ else{hinten=false;G2.a-=dx*.005;G2.p=Math.max(.06,Math.min(1.5,G2.p+dy*.004))}};
+st.onpointerup=e=>{P.delete(e.pointerId);if(e.pointerType==='touch'){keys.delete('a');keys.delete('d');if(selbst)return}st.classList.remove('drag');if(moved<4&&e.button===2&&e.timeStamp-seit<400){const h=at(e);if(schild)schild();else if(h?.b)merke(h.b.o);else if(!h?.mensch&&!h?.elion)merkeBlock(blockAn())}
+ if(moved<eng(e)&&e.button===0){if(sel&&sel.o===lo&&performance.now()-lz<500){pick(sel);return} // second click, the camera is already flying
  const h=at(e);
- if(h?.b&&(h.b.o.virt||!h.b.o.rest))pick(h.b);else if(h?.d&&!h.d.loose&&h.d.o!==cur)enter(h.d.o);else if(sel){sel=null;card();light();draw()}}};
-st.onpointercancel=e=>{P.delete(e.pointerId);st.classList.remove('drag')};
+ if(h?.elion)audienz();else if(h?.mensch)treffe(h.mensch);else if(h?.b&&(h.b.o.virt||!h.b.o.rest))pick(h.b);else if(h?.d&&!h.d.loose&&h.d.o!==cur)enter(h.d.o);else if(sel){sel=null;card();light();draw()}}};
+st.onpointercancel=e=>{P.delete(e.pointerId);keys.delete('a');keys.delete('d');st.classList.remove('drag')};
 st.oncontextmenu=e=>e.preventDefault();
 // Further out than HOCH: one level up. Then nothing until wheel or fingers rest for a moment.
 let sperre=false,lw=0;
-function zoom(f){const HOCH=HOME.r*1.35;G2.r=Math.max(8,Math.min(HOME.r*1.4,G2.r*f));if(f>1&&cur.p&&G2.r>=HOCH){sperre=true;up()}}
+function zoom(f){const HOCH=HOME.r*1.35;G2.r=Math.max(Math.min(8,G2.r),Math.min(HOME.r*1.4,G2.r*f));if(f>1&&cur.p&&G2.r>=HOCH){sperre=true;up()}}
 const rad=e=>{e.preventDefault();const t=e.timeStamp,ruhe=t-lw>350;lw=t;if(busy)return;if(sperre){if(!ruhe)return;sperre=false}
  if(tour)setTour(false);zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))*.0012))};
 for(const x of[st,$('#labels')])x.addEventListener('wheel',rad,{passive:false});
 
 let last=0;
-function step(dt){if(!calm){U.t.value+=dt;fahre(dt)}U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();male();if(!kino)placeLabels()}
+function step(dt){leuchte(dt);leben(dt);schwebe(dt);brumme();herrscher(dt);menschen(dt);if(!calm){U.t.value+=dt;fahre(dt)}if(strahl.visible){const a=strahl.material.uniforms.auf;a.value+=(1-a.value)*(1-Math.exp(-dt*3))}U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();if(!ANALYSE||tour||sinkt||zlauf||rec||U.grow.value<1||!ruht()||P.size||bild++%4===0)male();if(!kino)placeLabels()}
+let bild=0; // analysis: while nothing moves, every fourth picture is enough
 let lahm=0; // too slow for a while: switch the glow off, but do not remember that
 function loop(t){const roh=t-last,dt=Math.min(.05,roh/1000);last=t;if(glow1&&!LIVE&&!document.hidden&&roh<500){lahm=roh>34?lahm+1:Math.max(0,lahm-2);if(lahm>150){glow1=false;$('#glow').setAttribute('aria-pressed',false);melde(tr('Glow is off so that it runs smoothly','Leuchten ist aus, damit es flüssig läuft'))}}step(dt);requestAnimationFrame(loop)}
 function start(s){let o=root;for(const n of s?.path||[])o=o.c?.find(x=>x.c&&x.n===n)||o;cur=o;filt=s?.filt||'';typ=s?.typ||'';q=(s?.q||'').toLowerCase();$('#q').value=s?.q||'';
  plan();resize();Object.assign(C,HOME,{r:HOME.r*1.4,a:HOME.a+.7});home();if(gl){buildScene();makeLabels();U.grow.value=calm?1:0;requestAnimationFrame(loop)}light();draw();
+ $('[data-f=mehr]').hidden=!DIFF;$('#zeitk').hidden=LIVE||!gl;zerfalle(true);
  new ResizeObserver(()=>{const was=G2.r===HOME.r;resize();if(was)home()}).observe(document.body);
- document.fonts?.ready.then(()=>gl&&makeLabels())}
+ document.fonts?.ready.then(()=>gl&&makeLabels());
+ if(SC&&!LIVE)setTimeout(()=>{const l=tippListe??=kandidaten();abfall={n:l.length,s:l.reduce((a,x)=>a+x[0].s,0)};zeigRat()},3000)}
 const names=o=>o.p?[...names(o.p),o.n]:[];
 window.claude?.hot?.snapshot?.(()=>({path:names(cur),filt,typ,q:$('#q').value}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data||(LIVE?null:{path:merk('ort')}));

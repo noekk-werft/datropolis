@@ -6,10 +6,12 @@ Every finished folder adds its totals to all folders above it, so a half finishe
 import json
 import os
 import queue
+import shutil
 import threading
 import time
 
-SINGLE = 300  # per folder this many files are listed one by one, smaller ones are grouped by type
+SINGLE = 300  # per folder this many files get their own entry, smaller ones are grouped by type
+GONE = 200  # this many of the things that disappeared since the last scan are listed
 WORKERS = 8
 CLOUD_ONLY = 0x1000 | 0x40000 | 0x400000  # OFFLINE, RECALL_ON_OPEN, RECALL_ON_DATA_ACCESS
 
@@ -33,6 +35,82 @@ def long_path(path):
     return "\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path
 
 
+def compare(old, new):
+    """Marks in the tree of a new scan what changed since the old one of the same folder: g bytes gained or lost, w it is
+    new. Returns what is gone as [names from the root on, bytes, type], biggest first, with number and bytes of all."""
+    gone, sums = [], [0, 0]
+
+    def total(node):
+        return sum(map(total, node["c"])) if "c" in node else node["s"]
+
+    def files(node):
+        """Sizes and types by name, and whether every file is known by name. Older scans did not keep all of them."""
+        found, all_known = {}, True
+        for f in node["c"]:
+            if "c" in f:
+                continue
+            if not f.get("rest"):
+                found[f["n"]] = (f["s"], f["t"])
+            elif "f" in f:
+                found.update((x[0], (x[1], f["t"])) for x in f["f"])
+            else:
+                all_known = False
+        return found, all_known
+
+    def lost(way, size, kind):
+        gone.append([way, size, kind])
+        sums[0] += 1
+        sums[1] += size
+        if len(gone) > 10 * GONE:
+            gone.sort(key=lambda x: -x[1])
+            del gone[GONE:]
+
+    def walk(old, new, way):
+        """Bytes before and now."""
+        if old.get("no") or new.get("no"):  # not readable this time or last time, that says nothing
+            now = total(new)
+            return now, now
+        had, all_known = files(old)
+        has = files(new)[0]
+        before = sum(f["s"] for f in old["c"] if "c" not in f)
+        now = sum(f["s"] for f in new["c"] if "c" not in f)
+        for f in new["c"]:
+            if "c" in f:
+                continue
+            gain = 0
+            for name, size in [(x[0], x[1]) for x in f["f"]] if f.get("rest") else [(f["n"], f["s"])]:
+                if name in had:
+                    gain += size - had[name][0]
+                elif all_known:
+                    gain += size
+                    if not f.get("rest"):
+                        f["w"] = 1
+            if gain:
+                f["g"] = gain
+        for name in had.keys() - has.keys():
+            lost(way + [name], *had[name])
+        dirs = {d["n"]: d for d in old["c"] if "c" in d}
+        for d in new["c"]:
+            if "c" not in d:
+                continue
+            if d["n"] in dirs:
+                b, n = walk(dirs.pop(d["n"]), d, way + [d["n"]])
+            else:
+                b, n = 0, total(d)
+                d["w"] = 1
+            before, now = before + b, now + n
+        for name, d in dirs.items():
+            size = total(d)
+            before += size
+            lost(way + [name], size, "")
+        if now != before:
+            new["g"] = now - before
+        return before, now
+
+    walk(old, new, [])
+    return {"gone": sorted(gone, key=lambda x: -x[1])[:GONE], "count": sums[0], "bytes": sums[1]}
+
+
 class Folder:
     __slots__ = ("name", "own_age", "parent", "dirs", "files", "size", "count", "types", "age", "denied")
 
@@ -43,11 +121,14 @@ class Folder:
         self.types, self.age, self.denied = {}, None, False
 
     def node(self, depth=None):
-        """Node for the page: n name, s bytes, a age in days, t type, c children (folders only), k/rest grouped files.
+        """Node for the page: n name, s bytes, a age in days, t type, c children (folders only), o bytes in the cloud only,
+        k/rest grouped files, f those files as [name, bytes, age, bytes in the cloud], no: not readable.
         With a depth, folders further down come without children but with their totals (part)."""
         if depth is None:
-            return {"n": self.name, "a": self.own_age, "c": [d.node() for d in self.dirs] + self.files}
-        kids = [d.node(depth - 1) for d in list(self.dirs)] + self.files if depth > 0 else []
+            return {"n": self.name, "a": self.own_age, "c": [d.node() for d in self.dirs] + self.files} | (
+                {"no": 1} if self.denied else {})
+        kids = [d.node(depth - 1) for d in list(self.dirs)] + [
+            {k: v for k, v in f.items() if k != "f"} if "f" in f else f for f in self.files] if depth > 0 else []
         return {"n": self.name, "a": self.own_age if self.age is None else self.age, "s": self.size, "k": self.count,
                 "by": dict(self.types), "part": 1, "c": kids}
 
@@ -56,6 +137,12 @@ class Scan:
     def __init__(self, root):
         self.now = time.time()
         self.stats = dict.fromkeys(("files", "folders", "bytes", "denied", "links", "cloud", "cloudBytes"), 0)
+        if os.path.dirname(root) == root:  # a whole drive
+            try:
+                disk = shutil.disk_usage(root)
+                self.stats.update(free=disk.free, used=disk.used)
+            except OSError:
+                pass
         self.tree = Folder(root, 0, None)
         self.cancelled = False
         self.lock = threading.Lock()
@@ -108,13 +195,13 @@ class Scan:
                     except OSError:
                         n["denied"] += 1
                         continue
-                    size = st.st_size
+                    size, cloud = st.st_size, 0
                     if getattr(st, "st_file_attributes", 0) & CLOUD_ONLY:
                         n["cloud"] += 1
                         n["cloudBytes"] += size
-                        size = 0  # lives in the cloud only, takes no space here
+                        size, cloud = 0, size  # lives in the cloud only, takes no space here
                     kind = EXTENSIONS.get(os.path.splitext(e.name)[1][1:].lower(), "other")
-                    files.append({"n": e.name, "s": size, "a": self.days(st.st_mtime), "t": kind})
+                    files.append({"n": e.name, "s": size, "a": self.days(st.st_mtime), "t": kind} | ({"o": cloud} if cloud else {}))
         except OSError:
             n["denied"] += 1
             folder.denied = True
@@ -125,13 +212,16 @@ class Scan:
         total = sum(types.values())
         n["files"], n["bytes"], n["folders"] = len(files), total, len(dirs)
         count = len(files)
-        files.sort(key=lambda f: -f["s"])
+        files.sort(key=lambda f: -f["s"] - f.get("o", 0))
         groups = {}
         for f in files[SINGLE:]:
-            g = groups.setdefault(f["t"], {"n": "", "s": 0, "a": f["a"], "t": f["t"], "k": 0, "rest": 1})
+            g = groups.setdefault(f["t"], {"n": "", "s": 0, "a": f["a"], "t": f["t"], "k": 0, "rest": 1, "f": []})
             g["s"] += f["s"]
             g["a"] = min(g["a"], f["a"])
             g["k"] += 1
+            g["f"].append([f["n"], f["s"], f["a"]] + ([f["o"]] if "o" in f else []))
+            if "o" in f:
+                g["o"] = g.get("o", 0) + f["o"]
         folder.files = files[:SINGLE] + list(groups.values())
         folder.dirs = [d for _, d in dirs]
         with self.lock:
@@ -157,6 +247,9 @@ class Scan:
                 return None
         return folder
 
-    def dump(self):
-        return json.dumps({"time": int(self.now * 1000), "stats": self.stats, "tree": self.tree.node()},
-                          separators=(",", ":"))
+    def dump(self, old=None):
+        """The scan as text for the page. With the last scan of the same folder it also says what changed since."""
+        scan = {"time": int(self.now * 1000), "stats": self.stats, "tree": self.tree.node()}
+        if old and os.path.normcase(old["tree"]["n"]) == os.path.normcase(scan["tree"]["n"]):
+            scan["diff"] = {"since": old["time"]} | compare(old["tree"], scan["tree"])
+        return json.dumps(scan, separators=(",", ":"))

@@ -19,20 +19,40 @@ The folder `python` holds unchanged, signed files of Python. Everything else is 
 ## What it does
 
 - **Start right away:** the city grows while your folder is still being read, and you can already fly around in it.
+- **Choose a folder:** open drives and folders in the side panel. The scan only starts when you click "Build city". The Windows dialog is there too, for example for network paths.
 - **Fly in:** click a folder. Zoom out, press Esc or use the path to go one level up. "Overview" shows the whole city again.
 - **Loose files:** the district with the files that are directly in the open folder. Empty folders and all folders after the 28 biggest stand there too, and then it is called "Smaller folders and files".
-- **"... more":** a district shows its 48 biggest buildings. The rest is inside this collective building, click it to fly in.
+- **"... more":** a district shows its 48 biggest buildings, the settings allow 24 to 200. The rest is inside this collective building, click it to fly in.
 - **Flyover and Light rider:** let the city drive you around. Space stops, W and S change the speed.
-- **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file. "Autopilot" hands the controls back. Enter takes you into the building ahead, Backspace one level up, right next to where you came from.
+- **Steer yourself:** press A or D during a ride and you fly a paper plane, folded from a file, or a tube mail capsule if you choose that in the settings. On a touch screen the button "Steer yourself" starts it, the left and right half of the picture steer. "Autopilot" hands the controls back. Enter takes you into the building ahead, Backspace one level up, right next to where you came from.
 - **Fresh, Forgotten, Space hogs:** light up what changed in the last 30 days, what nobody touched for five years, and the ten biggest buildings.
 - **Open:** double click a file in the city or in the list, or show it in Explorer. The button "In Explorer" opens the folder you are in.
 - **Scan again:** reads the same folder once more, so that the city is up to date.
 - **Sort** the list by size or by name.
-- **Cleanup list:** mark things with a right click, the M key or the box in the list. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as "Already gone". "Other scan" means that it is not in the folder you scanned. The preview shows the city without them. System files such as `pagefile.sys` and the Windows folder get a warning and are left out when you copy the paths.
-- **Photo and video:** save the city as PNG or MP4. Folder names never appear in them. H hides the controls.
+- **Cleanup list:** mark things with a short right click, the M key or the box in the list. A right click on the street, the ground or the sign of a district marks the whole folder. Copy the paths or save them as CSV. After the next scan, everything you deleted shows as "Already gone". "Other scan" means that it is not in the folder you scanned. The preview shows the city without them. System files such as `pagefile.sys` and the Windows folder get a warning and are left out when you copy the paths.
+- **Photo and video:** save the city as PNG or MP4, with music and driving sound if they are on. Folder names never appear in them. H hides the controls.
 - **Glow:** the neon shine around the lights. It switches itself off if the city stutters.
-- **Search** the whole scan, also with wildcards such as `*.pdf`. Filter by file type.
-- **Music:** our own piece as a loop, off until you switch it on.
+- **Search** the whole scan, also with wildcards such as `*.pdf`. Beams of light rise from the matches in the city, and from a whole district if its folder is the match. Running programs are found too: "edge" finds `msedge`, and a click flies to its figure. Filter by file type.
+- **ELION:** Windows in person, a figure of light on a citadel behind the city. The light in the tower shows how much memory is in use, the heartbeat follows the processor. The chalice and the spire beside him show the network: a beam comes in when your computer receives data, another goes out when it sends, brighter with more traffic. Only amounts are counted, never contents or destinations. A click shows the real numbers of your computer. They go nowhere.
+- **ELION as city adviser:** if he notices something, his sign shows the number of hints: a drive that is almost full, a program that keeps the processor busy for at least a minute, folders that have grown a lot, or much to tidy up. Click ELION to see them, click a hint to get to the place. Nothing opens by itself.
+- **People:** every figure of light is a program that is running right now, the 20 biggest by memory. They walk on the pavements to another district or to ELION. A narrow bridge of light carries them over the street and fades behind them. A figure appears when a program starts and dissolves into light when it ends. The prism floating between the shoulder blades shines brighter the more processor time the program needs. Its colours and bands come from the name, so every program keeps its own light. A click shows name, memory, processor load and since when it runs, and as far as Windows tells, the size and place of the program file with a button for Explorer. The camera follows the figure you clicked. Drag to look around it, move the city or press WASD to let it go. Datropolis only looks, it never ends or changes a program, and the names go nowhere, not into photos and videos either.
+- **Which files a program works with:** when a file in the scanned folder is created or changed, Datropolis asks Windows which program has it open. The figure of that program then hurries to the district of the file, and a click says which file it was and when. This catches downloads and longer work, for example. Programs that save in an instant or only read stay unknown, their figures just stroll, and the card says so. Contents are not read for this. While the city is visible, Windows may refuse to rename the folder above it or to eject its drive.
+- **Who brings what:** when a new file arrives in the scanned folder, its tower appears at once and shines for about 12 seconds, with a beam and a sign such as "msedge: file.zip". Everyone else turns pale meanwhile. If Windows does not tell which program it was, the sign says "New". A download keeps its program when it gets its final name. This works while the window is visible and people are switched on. Folders where something arrives all the time, such as AppData and the Recycle Bin, are left out. A new scan makes the tower permanent.
+- **City life or Analysis:** in the settings. Analysis leaves out people, airship, fog, animals, tube mail, light trails and glow and spares the graphics card. Back in city life your own choices apply again.
+- **Signs:** only the six biggest districts carry their name at first, the others show it when you come closer, under the mouse or as a search match. The settings also offer all or none.
+- **Settings:** a colour for every file type or a whole colour world, one of them for colour blind people, the number of people (0 to 50, 0 switches them off) and whether ELION and the towers are shown. Everything takes effect at once and is kept.
+- **Growth:** after the second scan of the same folder this button shows what is new, what has grown and what is no longer there, compared with the scan before. Cranes stand where a district grew most, and what is gone falls apart into cubes of light once.
+- **Time travel:** a slider lets the city grow by the date of the last change. It only shows what still exists today, so it is no real look into the past.
+- **Suggestions:** in the cleanup list. Old installers, caches and archives that are already unpacked, chosen by name and date only, so please check each one.
+- **Duplicates:** in the cleanup list. Finds files from 1 MB on with the same content and links their buildings with arcs of light. Nothing is compared before you click "Compare contents", and cloud and system files are left out. If all copies are marked, the list warns you.
+- **Alleys:** if a folder has no subfolders, alleys divide its only district into blocks from 12 buildings on, so you can drive through there too.
+- **Cloud and free space:** files that are in the cloud only stand there as an outline with their true size. If you scan a whole drive, a sign in front of the city shows how much space is still free.
+- **What else lives here:** a digger stands at everything on the cleanup list, pigeons land on what changed last, dust mice gather at buildings nobody touched for five years, and the night watchman shines at the biggest space hogs. The light trails prefer districts in which a lot changed within a week. Tube mail between the biggest districts is only for the looks. Pigeons, mice, watchman, tubes and outlines can be switched off in the settings.
+- **Airship:** circles above the city and shows how big the scanned folder is and how many files it has.
+- **Fog:** lies over districts in which nothing has changed for two years, thickest from five years on.
+- **Scan again every day:** switch it on in the settings. When Datropolis is open on a new day and nobody has touched it for a minute, it scans the folder again.
+- **Music and driving sound:** our own piece, more than three minutes long, and a hum that rises with the speed. Both are off until you switch them on.
+- **Manual:** the button at the bottom of the side panel opens it, with pictures and all keys.
 - **Taskbar:** choose "Add to Start menu", then right click Datropolis in the Start menu and pin it. Pinning the open window directly may pin Edge instead.
 - English and German.
 
@@ -41,11 +61,11 @@ Heights are compressed, so a tower twice as high is not twice as big. The list o
 ## What it does not do
 
 - It never deletes, moves or changes your files.
-- It reads names, sizes and dates, not contents.
+- It reads names, sizes and dates. It only reads contents for "Duplicates", and only when you click "Compare contents". They stay on your computer.
 - It sends nothing anywhere. The window talks to a small server on your own computer (127.0.0.1) that other web sites and other devices cannot use.
 - It does not start programs or scripts. A double click shows those in Explorer.
 - It does not download cloud files. OneDrive files that are only online count as 0 bytes.
-- Links and junctions are not followed. In folders with more than 300 files, the smaller ones are grouped by type ("... smaller files"), and search does not find them one by one.
+- Links and junctions are not followed. In folders with more than 300 files, the smaller ones are grouped by type ("... smaller files"). The search still finds each one.
 
 Settings, the last scan, the cleanup list and the window profile of Microsoft Edge are in `%LOCALAPPDATA%\Datropolis`. Delete that folder and the unpacked one to remove everything. If you added it, also delete the Start menu entry.
 

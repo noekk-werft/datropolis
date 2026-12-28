@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datropolis manual</title>
+<style>
+@font-face{font-family:"Chakra Petch";font-weight:400;src:url(fonts/chakra-petch-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#02070d;--ink:#e6f8ff;--mut:#a3c4d2;--cy:#29e0ff;--or:#ff8a1f;--ln:#1b5266}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Chakra Petch",sans-serif}
+.s{display:none;grid-template-columns:230px minmax(0,1fr);max-width:1180px;margin:auto}
+body:not(.de) .s[lang=en],body.de .s[lang=de]{display:grid}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:44px 20px 24px;display:flex;flex-direction:column;gap:2px}
+nav b{color:var(--mut);font-weight:400;padding:0 12px 10px}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border-left:2px solid var(--ln)}
+nav a:hover{border-color:var(--cy);color:var(--cy)}nav .l{margin-top:18px;border-color:transparent;color:var(--cy)}
+a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+main{padding:36px 28px 90px}header{margin-bottom:52px}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.1;margin:0;font-weight:600;color:var(--cy);text-shadow:0 0 28px #29e0ff66}
+header p{font-size:20px;color:var(--mut);margin:10px 0 0;max-width:34em}
+h2{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 18px}
+section{margin-bottom:64px}img{display:block;width:100%;height:auto;border:1px solid var(--ln);margin-bottom:22px}
+dl{margin:0}dl div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 24px;padding:13px 0;border-top:1px solid #12384a}
+dt{font-weight:600;color:var(--cy)}dd{margin:0;max-width:60ch}
+ul{list-style:none;margin:0;padding:0}.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px 28px}
+.k li{display:flex;gap:14px;align-items:center}kbd{font:600 15px "Chakra Petch",sans-serif;min-width:112px;text-align:center;padding:4px 10px;border:1px solid var(--ln);color:var(--or)}
+.n li{padding:11px 0;border-top:1px solid #12384a}
+@media(max-width:760px){.s{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:none;padding:24px 20px 0}main{padding:28px 20px 60px}dl div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="s" lang="en">
+<nav aria-label="Contents"><b>Manual</b>
+<a href="#en-start">First steps</a>
+<a href="#en-city">Reading the city</a>
+<a href="#en-streets">Streets and alleys</a>
+<a href="#en-drive">Flying and steering</a>
+<a href="#en-find">Finding things</a>
+<a href="#en-clean">Cleaning up</a>
+<a href="#en-elion">ELION and the people</a>
+<a href="#en-set">Settings and more</a>
+<a href="#en-keys">Keys</a>
+<a href="#en-not">What it does not do</a>
+<a class="l" href="#de" lang="de">Deutsch</a></nav>
+<main><header><h1>Datropolis</h1><p>Your folders as a neon city. Here is what you can do in it.</p></header>
+<section id="en-start"><h2>First steps</h2>
+<dl><div><dt>Choose folder</dt><dd>Open drives and folders in the side panel and choose “Build city”. Nothing is scanned before that click. The Windows dialog is there too, for network paths for example.</dd></div><div><dt>Look around</dt><dd>The city grows while the scan is running, and you can fly through it right away.</dd></div><div><dt>Fly in</dt><dd>Click a folder. Zoom out, press Esc or use the path at the top to go one level up. “Overview” shows the whole city again.</dd></div><div><dt>Open a file</dt><dd>Double click it in the city or in the list. Programs and scripts are never started, Explorer shows them instead.</dd></div></dl></section>
+<section id="en-city"><h2>Reading the city</h2>
+<img src="manual/city.jpg" width="1280" height="720" loading="lazy" alt="The city from above">
+<dl><div><dt>Districts and towers</dt><dd>A district is a folder, the towers are what is in it. The 28 biggest folders get a district of their own.</dd></div><div><dt>Height</dt><dd>Shows the size, but compressed: twice as high is not twice as big. The list has the exact numbers.</dd></div><div><dt>Colour and light</dt><dd>The colour is the file type. Fresh things shine, what nobody has touched for five years stands in the dark.</dd></div><div><dt>“… more”</dt><dd>A district shows its 48 biggest buildings, the rest is in this one. A click flies in.</dd></div><div><dt>Fog, outline, sign</dt><dd>Fog lies where nothing has changed for two years. Outlines are files that are in the cloud only. If you scan a whole drive, a sign shows the free space.</dd></div></dl></section>
+<section id="en-streets"><h2>Streets and alleys</h2>
+<img src="manual/alleys.jpg" width="960" height="620" loading="lazy" alt="Alleys inside a single folder">
+<dl><div><dt>Streets</dt><dd>They run between the districts. Light trails prefer districts in which a lot changed this week.</dd></div><div><dt>Alleys</dt><dd>A folder without subfolders has only one district. From 12 buildings on, alleys divide it into blocks, so you can drive there too.</dd></div></dl></section>
+<section id="en-drive"><h2>Flying and steering</h2>
+<img src="manual/plane.jpg" width="1280" height="720" loading="lazy" alt="Steering the paper plane">
+<dl><div><dt>Flyover and Light rider</dt><dd>The city shows you around, from above or at street level.</dd></div><div><dt>Steer yourself</dt><dd>Press A or D during the ride. Enter takes you into the building ahead, Backspace one level up. On a touch screen use the button and the left and right half of the picture.</dd></div><div><dt>Vehicle</dt><dd>Paper plane or tube mail capsule, you choose in the settings.</dd></div></dl></section>
+<section id="en-find"><h2>Finding things</h2>
+<dl><div><dt>Search</dt><dd>Searches every file, also with wildcards such as *.pdf. Beams of light rise from the matches. Running programs can be found too.</dd></div><div><dt>Fresh, Forgotten, Space hogs</dt><dd>Lights up what changed in the last 30 days, what nobody touched for five years, or the ten biggest buildings.</dd></div><div><dt>Growth</dt><dd>Appears after the second scan of the same folder and compares it with the scan before: what is new, what has grown, what is gone.</dd></div><div><dt>Time travel</dt><dd>A slider lets the city grow by the date of the last change. It only shows what still exists today.</dd></div></dl></section>
+<section id="en-clean"><h2>Cleaning up</h2>
+<dl><div><dt>Cleanup list</dt><dd>Mark things with a short right click, M or the box in the list. A right click on a street, ground or sign marks the whole folder. Copy the paths or save them as CSV.</dd></div><div><dt>Preview</dt><dd>Shows the city without the marked things.</dd></div><div><dt>Suggestions</dt><dd>Old installers, caches and archives that are already unpacked, chosen by name and date only. Please check each one.</dd></div><div><dt>Duplicates</dt><dd>Finds files from 1 MB on with the same content. Contents are only read after you click “Compare contents”, they stay on your computer, and cloud files are left alone. Arcs of light link the copies.</dd></div><div><dt>Deleting</dt><dd>Datropolis never does that. You do it yourself, in Explorer.</dd></div></dl></section>
+<section id="en-elion"><h2>ELION and the people</h2>
+<img src="manual/elion.jpg" width="1000" height="560" loading="lazy" alt="ELION between the two network towers">
+<dl><div><dt>ELION</dt><dd>Windows as a figure of light. The light in the tower shows the memory in use, the heartbeat follows the processor. A beam enters the chalice on the left when data arrives and leaves the spire on the right when it is sent.</dd></div><div><dt>City adviser</dt><dd>If ELION has noticed something, the sign says how many hints there are: a drive that is almost full, a program that keeps the processor busy, folders that have grown a lot, or things you could tidy up. Click ELION, then a hint, and you get to the place.</dd></div><div><dt>People</dt><dd>Every figure is a running program, the 20 biggest by memory. The prism on the back shines with the processor load. Click one for its details, and the camera follows it.</dd></div><div><dt>New files</dt><dd>When a file arrives, its tower shines for a few seconds, with the name of the program if Windows reveals it.</dd></div></dl></section>
+<section id="en-set"><h2>Settings and more</h2>
+<dl><div><dt>City life or Analysis</dt><dd>City life shows everything. Analysis leaves out people, airship, fog, animals, tube mail, light trails and glow and spares the graphics card. Your own choices come back when you switch back.</dd></div><div><dt>Signs</dt><dd>Few shows the six biggest districts all the time and the others when you come closer, under the mouse or as a search match. You can also choose all or none.</dd></div><div><dt>Colours</dt><dd>One colour per file type or a whole colour world, one of them for colour blind people.</dd></div><div><dt>Scan again every day</dt><dd>Happens when Datropolis is open on a new day and nobody has touched it for a minute.</dd></div><div><dt>Photo and Video</dt><dd>Save the city as PNG or MP4. Folder names never appear in them.</dd></div></dl></section>
+<section id="en-keys"><h2>Keys</h2><ul class="k"><li><kbd>Click</kbd>Fly in or select</li><li><kbd>Double click</kbd>Open file</li><li><kbd>Right click</kbd>Put on the cleanup list</li><li><kbd>M</kbd>Put on the cleanup list</li><li><kbd>W A S D</kbd>Move over the city</li><li><kbd>Esc</kbd>One level up</li><li><kbd>H</kbd>Hide the controls</li><li><kbd>Space</kbd>Ride: stop and go</li><li><kbd>W / S</kbd>Ride: faster, slower</li><li><kbd>A / D</kbd>Ride: steer yourself</li><li><kbd>Enter</kbd>Steering: into the building</li><li><kbd>Backspace</kbd>Steering: one level up</li></ul></section>
+<section id="en-not"><h2>What it does not do</h2><ul class="n"><li>It does not delete, move or change any of your files.</li><li>It sends nothing. No account, no internet.</li><li>It reads names, sizes and dates. Contents only for “Duplicates”, and only after your click.</li><li>It does not download cloud files.</li></ul></section></main></div>
+<div class="s" lang="de">
+<nav aria-label="Inhalt"><b>Handbuch</b>
+<a href="#de-start">Die ersten Schritte</a>
+<a href="#de-city">Die Stadt lesen</a>
+<a href="#de-streets">Straßen und Gassen</a>
+<a href="#de-drive">Fliegen und lenken</a>
+<a href="#de-find">Finden</a>
+<a href="#de-clean">Aufräumen</a>
+<a href="#de-elion">ELION und die Bewohner</a>
+<a href="#de-set">Einstellungen und mehr</a>
+<a href="#de-keys">Tasten</a>
+<a href="#de-not">Was es nicht tut</a>
+<a class="l" href="#en" lang="en">English</a></nav>
+<main><header><h1>Datropolis</h1><p>Deine Ordner als Neonstadt. Hier steht, was du darin machen kannst.</p></header>
+<section id="de-start"><h2>Die ersten Schritte</h2>
+<dl><div><dt>Ordner wählen</dt><dd>Klapp in der Seitenleiste Laufwerke und Ordner auf und wähl „Stadt bauen“. Vor diesem Klick wird nichts eingelesen. Den Windows-Dialog gibt es dort auch, etwa für Netzwerkpfade.</dd></div><div><dt>Umsehen</dt><dd>Die Stadt wächst schon beim Einlesen, und du kannst sofort darin herumfliegen.</dd></div><div><dt>Hineinfliegen</dt><dd>Klick einen Ordner an. Herauszoomen, Esc oder der Pfad oben führen eine Ebene höher. „Übersicht“ zeigt wieder die ganze Stadt.</dd></div><div><dt>Datei öffnen</dt><dd>Doppelklick in der Stadt oder in der Liste. Programme und Skripte werden nie gestartet, der Explorer zeigt sie stattdessen.</dd></div></dl></section>
+<section id="de-city"><h2>Die Stadt lesen</h2>
+<img src="manual/city.jpg" width="1280" height="720" loading="lazy" alt="Die Stadt von oben">
+<dl><div><dt>Viertel und Türme</dt><dd>Ein Viertel ist ein Ordner, die Türme sind sein Inhalt. Die 28 größten Ordner bekommen ein eigenes Viertel.</dd></div><div><dt>Höhe</dt><dd>Zeigt die Größe, aber gestaucht: Doppelt so hoch ist nicht doppelt so groß. Genaue Zahlen stehen in der Liste.</dd></div><div><dt>Farbe und Licht</dt><dd>Die Farbe ist der Dateityp. Frisches leuchtet, seit fünf Jahren Unberührtes steht im Dunkeln.</dd></div><div><dt>„… weitere“</dt><dd>Ein Viertel zeigt seine 48 größten Gebäude, der Rest steckt in diesem. Ein Klick fliegt hinein.</dd></div><div><dt>Nebel, Umriss, Schild</dt><dd>Nebel liegt, wo sich seit zwei Jahren nichts geändert hat. Umrisse sind Dateien, die nur in der Cloud liegen. Liest du ein ganzes Laufwerk ein, zeigt ein Schild den freien Platz.</dd></div></dl></section>
+<section id="de-streets"><h2>Straßen und Gassen</h2>
+<img src="manual/alleys.jpg" width="960" height="620" loading="lazy" alt="Gassen in einem einzelnen Ordner">
+<dl><div><dt>Straßen</dt><dd>Sie verlaufen zwischen den Vierteln. Lichtspuren fahren bevorzugt dorthin, wo sich diese Woche viel geändert hat.</dd></div><div><dt>Gassen</dt><dd>Ein Ordner ohne Unterordner hat nur ein Viertel. Ab 12 Gebäuden teilen Gassen es in Blöcke, damit du auch dort fahren kannst.</dd></div></dl></section>
+<section id="de-drive"><h2>Fliegen und lenken</h2>
+<img src="manual/plane.jpg" width="1280" height="720" loading="lazy" alt="Unterwegs im Papierflieger">
+<dl><div><dt>Rundflug und Lichtrenner</dt><dd>Die Stadt fährt dich herum, von oben oder auf Höhe der Straße.</dd></div><div><dt>Selbst lenken</dt><dd>Drück während der Fahrt A oder D. Enter bringt dich in das Gebäude vor dir, die Rücktaste eine Ebene höher. Auf einem Touch-Bildschirm nimmst du den Knopf und die linke und rechte Bildhälfte.</dd></div><div><dt>Fahrzeug</dt><dd>Papierflieger oder Rohrpostkapsel, das wählst du in den Einstellungen.</dd></div></dl></section>
+<section id="de-find"><h2>Finden</h2>
+<dl><div><dt>Suche</dt><dd>Durchsucht alle Dateien, auch mit Platzhaltern wie *.pdf. Aus den Treffern steigen Lichtsäulen auf. Auch laufende Programme lassen sich finden.</dd></div><div><dt>Frisch, Vergessen, Speicherfresser</dt><dd>Beleuchtet, was sich in den letzten 30 Tagen geändert hat, was seit fünf Jahren keiner angefasst hat, oder die zehn größten Gebäude.</dd></div><div><dt>Wachstum</dt><dd>Erscheint nach dem zweiten Einlesen desselben Ordners und vergleicht mit dem Einlesen davor: was neu ist, was gewachsen und was weg ist.</dd></div><div><dt>Zeitreise</dt><dd>Ein Regler lässt die Stadt nach dem Datum der letzten Änderung wachsen. Er zeigt nur, was heute noch da ist.</dd></div></dl></section>
+<section id="de-clean"><h2>Aufräumen</h2>
+<dl><div><dt>Merkliste</dt><dd>Vormerken geht mit kurzem Rechtsklick, M oder dem Kästchen in der Liste. Ein Rechtsklick auf Straße, Bodenplatte oder Schild merkt den ganzen Ordner vor. Pfade kopieren oder als CSV speichern.</dd></div><div><dt>Vorschau</dt><dd>Zeigt die Stadt ohne die vorgemerkten Sachen.</dd></div><div><dt>Vorschläge</dt><dd>Alte Installationsdateien, Zwischenspeicher und schon entpackte Archive, nur nach Name und Datum ausgesucht. Bitte jeden prüfen.</dd></div><div><dt>Doppelte</dt><dd>Findet Dateien ab 1 MB mit gleichem Inhalt. Gelesen wird der Inhalt erst, wenn du auf „Inhalte vergleichen“ klickst. Er bleibt auf deinem Rechner, und Cloud-Dateien bleiben unberührt. Lichtbögen verbinden die Kopien.</dd></div><div><dt>Löschen</dt><dd>Das macht Datropolis nie. Das machst du selbst, im Explorer.</dd></div></dl></section>
+<section id="de-elion"><h2>ELION und die Bewohner</h2>
+<img src="manual/elion.jpg" width="1000" height="560" loading="lazy" alt="ELION zwischen den beiden Netzwerktürmen">
+<dl><div><dt>ELION</dt><dd>Windows als Lichtgestalt. Das Licht im Turm zeigt den belegten Arbeitsspeicher, der Herzschlag folgt dem Prozessor. In den Kelch links kommt ein Strahl, wenn Daten eintreffen, aus der Nadel rechts geht einer, wenn sie hinausgehen.</dd></div><div><dt>Stadtberater</dt><dd>Ist ELION etwas aufgefallen, steht auf dem Schild, wie viele Hinweise es gibt: ein fast volles Laufwerk, ein Programm, das den Prozessor lange beschäftigt, stark gewachsene Ordner oder etwas zum Aufräumen. Klick ELION an, dann einen Hinweis, und du kommst an die Stelle.</dd></div><div><dt>Bewohner</dt><dd>Jede Gestalt ist ein laufendes Programm, die 20 größten nach Arbeitsspeicher. Das Prisma auf dem Rücken leuchtet mit der Prozessorlast. Ein Klick zeigt Näheres, und die Kamera folgt.</dd></div><div><dt>Neue Dateien</dt><dd>Kommt eine Datei an, leuchtet ihr Turm ein paar Sekunden, mit dem Namen des Programms, wenn Windows ihn verrät.</dd></div></dl></section>
+<section id="de-set"><h2>Einstellungen und mehr</h2>
+<dl><div><dt>Stadtleben oder Analyse</dt><dd>Stadtleben zeigt alles. Analyse lässt Bewohner, Zeppelin, Nebel, Tiere, Rohrpost, Lichtspuren und Leuchten weg und schont die Grafikkarte. Schaltest du zurück, gilt wieder deine eigene Auswahl.</dd></div><div><dt>Schilder</dt><dd>Wenige zeigt die sechs größten Viertel immer und die übrigen beim Näherkommen, unter der Maus oder als Suchtreffer. Du kannst auch alle oder keine wählen.</dd></div><div><dt>Farben</dt><dd>Eine Farbe je Dateityp oder gleich eine ganze Farbwelt, eine davon für Farbfehlsichtige.</dd></div><div><dt>Jeden Tag neu einlesen</dt><dd>Geschieht, wenn Datropolis an einem neuen Tag offen ist und es eine Minute lang niemand angefasst hat.</dd></div><div><dt>Foto und Video</dt><dd>Speichert die Stadt als PNG oder MP4. Ordnernamen kommen darin nie vor.</dd></div></dl></section>
+<section id="de-keys"><h2>Tasten</h2><ul class="k"><li><kbd>Klick</kbd>Hineinfliegen oder auswählen</li><li><kbd>Doppelklick</kbd>Datei öffnen</li><li><kbd>Rechtsklick</kbd>Vormerken</li><li><kbd>M</kbd>Vormerken</li><li><kbd>W A S D</kbd>Über die Stadt bewegen</li><li><kbd>Esc</kbd>Eine Ebene höher</li><li><kbd>H</kbd>Bedienung ausblenden</li><li><kbd>Leertaste</kbd>Fahrt: anhalten und weiter</li><li><kbd>W / S</kbd>Fahrt: schneller, langsamer</li><li><kbd>A / D</kbd>Fahrt: selbst lenken</li><li><kbd>Enter</kbd>Lenken: ins Gebäude</li><li><kbd>Rücktaste</kbd>Lenken: eine Ebene höher</li></ul></section>
+<section id="de-not"><h2>Was es nicht tut</h2><ul class="n"><li>Es löscht, verschiebt und ändert keine deiner Dateien.</li><li>Es sendet nichts. Kein Konto, kein Internet.</li><li>Es liest Namen, Größen und Daten. Inhalte nur für „Doppelte“ und nur nach deinem Klick.</li><li>Es lädt keine Cloud-Dateien herunter.</li></ul></section></main></div>
+<script>
+const f=()=>{const h=location.hash.slice(1),l=/^(de|en)/.exec(h);if(l){document.body.classList.toggle('de',l[1]==='de');document.documentElement.lang=l[1];document.title=l[1]==='de'?'Datropolis Handbuch':'Datropolis manual';document.getElementById(h)?.scrollIntoView()}};
+document.body.classList.toggle('de',navigator.language.startsWith('de'));f();addEventListener('hashchange',f)
+</script>
+</body>
+</html>
