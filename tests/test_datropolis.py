@@ -17,6 +17,7 @@ TMP = tempfile.TemporaryDirectory()
 os.environ["DATROPOLIS_DATA"] = str(Path(TMP.name) / "data")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import datropolis as app  # noqa: E402
+import recycle  # noqa: E402
 import scanner  # noqa: E402
 
 
@@ -87,13 +88,55 @@ class Scan(Base):
             (root / "gone.txt").unlink()
             new = scan(old)
             self.assertEqual(new["diff"], {"since": old["time"], "gone": [[["gone"], 70, ""], [["gone.txt"], 9, "doc"]],
-                                           "count": 2, "bytes": 79})
+                                           "count": 2, "bytes": 79, "ext": []})
             self.assertEqual({c["n"]: (c.get("g"), c.get("w")) for c in new["tree"]["c"]},
                              {"same": (None, None), "grown": (20, None), "new": (None, 1)})
             self.assertEqual(new["tree"]["g"], 27 - 79)
             self.assertNotIn("diff", scan(old | {"tree": {"n": "elsewhere", "c": []}}))
             old["tree"]["c"] = [{"n": "", "s": 1, "t": "doc", "rest": 1, "k": 1}]  # an older scan without all names
             self.assertNotIn("w", next(c for c in scan(old)["tree"]["c"] if c["n"] == "same")["c"][0])
+
+    def test_new_extensions(self):
+        def tree(*c):
+            return {"n": "x", "a": 0, "c": list(c)}
+
+        def file(n):
+            return {"n": n, "s": 1, "a": 0, "t": "other"}
+        old = tree(file("a.txt"), {"n": "d", "a": 0, "c": [file("b.PDF")]})
+        new = tree(file("a.txt"), file("c.dxf"), file("noext"), {"n": "d", "a": 0, "c": [file("e.pdf"), file("f.DXF"), file("g.stl")]})
+        self.assertEqual(scanner.compare(old, new)["ext"], [["dxf", 2], ["stl", 1]])
+        old["c"].append({"n": "", "s": 1, "t": "doc", "rest": 1, "k": 1})  # without all names nothing can be said
+        self.assertIsNone(scanner.compare(old, new)["ext"])
+
+    def test_unreadable_is_not_gone(self):
+        def tree(**more):
+            return {"n": "x", "a": 0, "c": [{"n": "locked", "a": 0, "c": [{"n": "a.dxf", "s": 9, "a": 0, "t": "other"}]} | more]}
+        shut = {"n": "x", "a": 0, "c": [{"n": "locked", "a": 0, "c": [], "no": 1}]}
+        diff = scanner.compare(tree(), shut)
+        self.assertEqual((diff["count"], shut["c"][0]["was"]), (0, 9))
+        again = {"n": "x", "a": 0, "c": [{"n": "locked", "a": 0, "c": [], "no": 1}]}
+        scanner.compare(shut, again)
+        self.assertEqual(again["c"][0]["was"], 9)  # still known one scan later
+        back = tree()
+        self.assertEqual(scanner.compare(shut, back)["ext"], [])  # readable again is not new
+        self.assertNotIn("w", back["c"][0])
+        single = {"n": "x", "a": 0, "c": [], "miss": ["locked"]}
+        self.assertEqual(scanner.compare(tree(), single)["count"], 0)
+        scanner.forget(again)
+        self.assertNotIn("was", again["c"][0])
+
+    def test_log_of_what_was_missed(self):
+        real = scanner.os.scandir
+
+        def scandir(path):
+            if str(path).endswith("empty"):
+                raise PermissionError(13, "no")
+            return real(path)
+        with mock.patch.object(scanner.os, "scandir", scandir):
+            scan = scanner.Scan(str(self.root))
+            scan.run()
+        self.assertEqual(json.loads(scan.dump())["missed"], [[str(self.root / "empty"), "denied", False]])
+        self.assertEqual(next(c for c in scan.tree.node()["c"] if c["n"] == "empty").get("no"), 1)
 
     def test_links_are_not_followed(self):
         link = self.root / "loop"
@@ -196,12 +239,13 @@ class Server(Base):
 
     def test_city_settings(self):
         good = {"colors": {"video": "#12ab9f", "other": "#000000"}, "people": 0, "ruler": False, "fog": False,
-                "blimp": False, "hum": True, "daily": True, "vehicle": "capsule", "buildings": 120, "mode": "analysis", "signs": "none"}
+                "blimp": False, "hum": True, "daily": True, "vehicle": "capsule", "buildings": 120, "mode": "analysis", "signs": "none", "harbour": False, "helpers": False,
+                "recycle": False}
         self.assertEqual(self.post("/settings", good)[0], 200)
         self.assertEqual({k: app.read_json("settings.json", {})[k] for k in good}, good)
         self.assertIn(b'"colors": {"video": "#12ab9f", "other": "#000000"}, "people": 0, "ruler": false', self.call("GET", "/")[1])
         for bad in ({"people": 51}, {"people": -1}, {"people": True}, {"people": "5"}, {"ruler": "no"}, {"buildings": 9999},
-                    {"vehicle": "bus"}, {"mode": "dull"}, {"signs": "some"}, {"colors": []},
+                    {"vehicle": "bus"}, {"mode": "dull"}, {"signs": "some"}, {"harbour": "yes"}, {"helpers": "no"}, {"recycle": 1}, {"colors": []},
                     {"colors": {"video": "red"}}, {"colors": {"video": "#12ab9f;"}}, {"colors": {"gone": "#12ab9f"}}):
             self.assertEqual(self.post("/settings", bad)[0], 400, bad)
         self.assertEqual(self.post("/settings", {"colors": {}})[0], 200)
@@ -432,6 +476,159 @@ class Server(Base):
         self.assertEqual(self.post("/folders", {"path": str(self.root / "nope")}), (400, "denied"))
         self.assertEqual(self.post("/folders", {"path": 5})[0], 400)
         self.assertEqual(self.post("/folders", X_Key="wrong")[0], 403)
+
+    def test_folder_watch(self):
+        self.assertEqual(self.post("/watches"), (200, []))
+        for bad in (None, [1], [{"p": "x", "max": 0, "told": False}], [{"p": "x", "max": 1.5, "told": False}], [{"p": "x", "max": 1}]):
+            self.assertEqual(self.post("/watches/save", {"watches": bad})[0], 400)
+        watch = {"p": str(self.root / "sub"), "max": 60_000_000_000, "told": False}
+        self.assertEqual(self.post("/watches/save", {"watches": [watch | {"extra": 1}]}), (200, "ok"))
+        self.assertEqual(self.post("/watches"), (200, [watch]))
+        self.assertEqual(self.post("/watches/save", {"watches": []}), (200, "ok"))
+
+    def test_tram_stops(self):
+        self.assertEqual(self.post("/stops"), (200, []))
+        for bad in (None, "x", [1], [""], ["x"] * 101):
+            self.assertEqual(self.post("/stops/save", {"stops": bad})[0], 400)
+        self.assertEqual(self.post("/stops/save", {"stops": [str(self.root / "sub")]}), (200, "ok"))
+        self.assertEqual(self.post("/stops"), (200, [str(self.root / "sub")]))
+        self.assertEqual(self.post("/stops/save", {"stops": []}), (200, "ok"))
+
+    def test_older_scans(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(app, "DATA", Path(d)):
+            def scan(n, **files):
+                app.write_data("scan.js", "window.SCAN=" + json.dumps({"time": n, "stats": {}, "tree": {"n": "X:\\", "a": 0, "c": [
+                    {"n": k + ".txt", "s": v, "a": 0, "t": "doc"} for k, v in files.items()]}}) + ";\n")
+            self.assertEqual(self.post("/scans"), (200, []))
+            for n in range(1, app.KEPT + 3):
+                scan(n, a=n)
+                app.keep(app.last_scan())
+            scan(99, a=99, b=1)
+            self.assertEqual(self.post("/scans"), (200, [99, *range(app.KEPT + 2, 2, -1)]))
+            for bad in (1, 99, 100, True, "3", None):
+                self.assertEqual(self.post("/compare", {"time": bad}), (400, "noscan"), bad)
+            for n in (3, 5):  # a second comparison starts from scratch
+                self.assertEqual(self.post("/compare", {"time": n}), (200, "ok"))
+                now = app.last_scan()
+                self.assertEqual((now["diff"]["since"], [c.get("g") for c in now["tree"]["c"]]), (n, [99 - n, 1]))
+            next((Path(d) / "scans").glob("5-*")).write_bytes(b"broken")
+            self.assertEqual(self.post("/compare", {"time": 5}), (400, "noscan"))
+
+    def test_recycle_bin(self):
+        a, b, sub = (str(self.root / n) for n in ("a.pdf", "run.BAT", "sub"))
+        gone = []
+
+        def marks(*paths):
+            self.post("/marks/save", {"marks": [{"p": p, "s": 1, "k": 0, "a": 0, "t": "doc"} for p in paths]})
+
+        def ask(way, *paths):
+            code, found = self.post(way, {"paths": list(paths)})
+            return [(e["p"], e["s"], e["why"]) for e in found] if code == 200 else found
+
+        room = 100 + 4096
+        self.assertFalse(app.read_json("settings.json", {}).get("recycle", False))
+        with mock.patch.object(recycle, "check", lambda p, keep: "C:\\"), mock.patch.object(recycle, "put", gone.append), \
+                mock.patch.object(recycle, "bin_room", lambda root: room):
+            marks(a, sub)
+            self.assertEqual(ask("/recycle/look", a), "bin-locked")  # off until switched on
+            self.post("/settings", {"recycle": True})
+            try:
+                self.assertEqual(ask("/recycle", a), [(a, 0, "unmarked")])  # never without a look first
+                self.assertEqual(ask("/recycle/look", b, str(self.outside)), [(b, 0, "unmarked"), (str(self.outside), 0, "outside")])
+                found = ask("/recycle/look", a, sub, a)
+                self.assertEqual(found[0], (a, 100, None))
+                self.assertEqual((len(found), found[1][2]), (2, "bin-full"))  # together they do not fit
+                self.assertEqual(ask("/recycle", sub), [(sub, 0, "unmarked")])  # was shown as staying
+                Path(a).write_bytes(b"x" * 99)
+                self.assertEqual(ask("/recycle", a)[0][2], "changed")
+                self.assertEqual(gone, [])
+                Path(a).write_bytes(b"x" * 100)
+                ask("/recycle/look", a)
+                marks(sub)
+                self.assertEqual(ask("/recycle", a)[0][2], "unmarked")  # taken off the list meanwhile
+                marks(a)
+                ask("/recycle/look", a)
+                self.assertEqual(ask("/recycle", a), [(a, 100, None)])
+                self.assertEqual(gone, [a])
+                self.assertEqual(ask("/recycle", a)[0][2], "unmarked")  # a yes counts once
+            finally:
+                Path(a).write_bytes(b"x" * 100)
+                self.post("/settings", {"recycle": False})
+                marks()
+
+    def test_what_windows_needs(self):
+        for p in ("c:\\windows", "c:\\windows\\x.dll", "c:\\program files (x86)\\y", "c:\\users", "c:\\users\\me", "d:\\$recycle.bin\\s",
+                  "c:\\users\\me\\appdata\\local\\temp", "c:\\pagefile.sys"):
+            self.assertTrue(recycle.NEEDED.fullmatch(p), p)
+        for p in ("c:\\windows.old.zip", "c:\\users\\me\\documents", "d:\\my\\windows\\x", "c:\\programs"):
+            self.assertFalse(recycle.NEEDED.fullmatch(p), p)
+
+    @unittest.skipUnless(os.name == "nt", "needs Windows")
+    def test_recycle_refuses_on_windows(self):
+        folder = Path(os.path.realpath(self.root))
+        for p, why in ((os.environ["SystemRoot"], "needed"), (os.environ["SystemDrive"] + "\\", "needed"), ("\\\\nas\\share\\x", "bin-net"),
+                       (str(folder / "a.pdf") + ".", "name"), (str(folder) + "\\sub\\..\\a.pdf", "name"), ("C:\\" + "x" * 300, "long")):
+            with self.assertRaises(recycle.Blocked) as e:
+                recycle.check(p, [])
+            self.assertEqual(str(e.exception), why, p)
+        with mock.patch.object(recycle, "NEEDED", re.compile("nothing")):  # the temporary folder lies in AppData
+            recycle.check(str(folder / "sub"), [])
+            with self.assertRaises(recycle.Blocked):
+                recycle.check(str(folder), [str(folder / "sub")])
+
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("DATROPOLIS_BIN"), "leaves a file in the Recycle Bin, set DATROPOLIS_BIN=1")
+    def test_real_recycle_bin(self):
+        with tempfile.TemporaryDirectory() as d:
+            file = Path(os.path.realpath(d)) / "Datropolis test ä.txt"
+            file.write_text("x")
+            recycle.put(str(file))
+            self.assertFalse(file.exists())
+            with open(file, "w"), self.assertRaises(recycle.Blocked):
+                recycle.put(str(file))
+            self.assertTrue(file.exists())
+
+    def test_harbour(self):
+        kinds = {"C:\\": "disk", "E:\\": "usb", "F:\\": "usb", "L:\\": "disk", "P:\\": "net"}
+        awake, asked = threading.Event(), []
+
+        def ask(root):
+            asked.append(root)
+            if root == "P:\\":
+                awake.wait(10)
+            if root in ("F:\\", "L:\\"):
+                raise OSError("empty or locked")
+            return "Name", 30, 70
+
+        app.ships.clear()
+        with mock.patch.object(app, "drive_kinds", lambda: dict(kinds)), mock.patch.object(app, "ask_drive", ask):
+            try:
+                start = time.monotonic()
+                found = {d["path"][0]: d for d in self.post("/drives")[1]}
+                self.assertLess(time.monotonic() - start, 2)  # the sleeping network drive holds nothing up
+                self.assertEqual(sorted(found), ["C", "E", "L", "P"])
+                self.assertEqual((found["C"]["used"], found["C"]["free"]), (30, 70))
+                self.assertEqual((found["P"]["used"], found["P"]["asking"]), (None, True))
+                self.post("/drives")
+                self.assertEqual(asked.count("P:\\"), 1)  # only one question at a time
+                awake.set()
+                for _ in range(100):
+                    if not app.ships["P:\\"]["asking"]:
+                        break
+                    time.sleep(0.02)
+                self.assertEqual(app.ships["P:\\"]["again"], float("inf"))  # may fall asleep again
+                del kinds["E:\\"]
+                self.assertNotIn("E:\\", [d["path"] for d in self.post("/drives")[1]])
+            finally:
+                awake.set()
+                app.ships.clear()
+
+    @unittest.skipUnless(os.name == "nt", "needs Windows")
+    def test_drives_on_windows(self):
+        app.ships.clear()
+        home = os.environ["SystemDrive"] + "\\"
+        found = next(d for d in self.post("/drives")[1] if d["path"] == home)
+        self.assertEqual(found["kind"], "disk")
+        self.assertTrue(found["used"] > 0 and found["free"] >= 0)
 
     def test_scan_errors(self):
         self.assertEqual(self.post("/scan", {"path": str(self.root / "nope")}), (400, "nofolder"))

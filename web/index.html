@@ -64,8 +64,8 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #list i{grid-column:1/-1;height:4px;background:#0c2633;margin-top:4px}
 #list i::before{content:"";display:block;height:100%;width:var(--w);background:var(--c);opacity:var(--o)}
 #list em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.paar{color:var(--ink);font-weight:600;border-top:1px solid var(--ln)}.paar em{display:block;font-style:normal}.akt2{padding:4px 16px 8px}.akt2 button{min-height:44px;padding:0 14px;font-weight:600;border:1px solid var(--cy);color:var(--cy)}
-#types{padding:10px 16px 18px;border-top:1px solid var(--ln)}
+.paar{color:var(--ink);font-weight:600;border-top:1px solid var(--ln)}.paar em{display:block;font-style:normal}.paar .ort{float:right;min-height:32px;padding:0 10px;border:1px solid var(--ln);font-size:14px}.akt2{padding:4px 16px 8px}.akt2 button{min-height:44px;padding:0 14px;font-weight:600;border:1px solid var(--cy);color:var(--cy)}
+#types{padding:10px 16px 18px;border-top:1px solid var(--ln)}#panel:has([data-w=korb][aria-pressed=true]) #types{display:none}
 #bar{display:flex;height:10px;gap:2px}#bar i{background:var(--c);flex:var(--f) 0 3px}
 #leg{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:4px}
 #leg button{font-size:14px;min-height:32px;padding:0;color:var(--mut)}
@@ -76,7 +76,7 @@ h1{font-size:32px;line-height:1.05;margin:0 0 2px;font-weight:700}
 #tools button:hover{border-color:var(--cy)}
 #tools button[aria-pressed=true]{background:var(--cy);color:#001017;border-color:var(--cy)}
 #card{position:fixed;right:16px;bottom:52px;width:min(320px,46vw);background:var(--pan);border:1px solid var(--c,var(--ln));padding:14px 16px}
-#card[hidden]{display:none}
+#card[hidden]{display:none}#card:not([hidden]){max-height:calc(100vh - 130px);overflow-y:auto}#card .reihe{display:flex;gap:8px;margin-top:6px}#card .rat .reihe button{margin:0}#card .rat .reihe button:last-child,#card .rat .reihe [data-m]{width:44px;flex:none;text-align:center;font-size:20px;padding:0}#card small{color:var(--mut);overflow-wrap:anywhere}#card .hl{max-height:38vh;overflow-y:auto}#card label{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}#card input{width:110px;min-height:44px;padding:0 10px;background:var(--bg);border:1px solid var(--ln)}
 #card h2{margin:0 30px 4px 0;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
 #card .wert{color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}#card .wert:empty{display:none}
 #card strong{font-size:30px;line-height:1.1;display:block}
@@ -110,6 +110,8 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <div id="wahl"><h2 data-de="Stadt">City</h2><label><span data-de="Ansicht">Mode</span><select id="modus"><option value="life" data-de="Stadtleben">City life</option><option value="analysis" data-de="Analyse, schlank und schnell">Analysis, lean and fast</option></select></label><label for="leutzahl"><span data-de="Bewohner">People</span><output id="leutaus" for="leutzahl"></output></label><input id="leutzahl" type="range" min="0" max="50">
 <label for="hauszahl"><span data-de="Gebäude je Viertel">Buildings per district</span><output id="hausaus" for="hauszahl"></output></label><input id="hauszahl" type="range" min="24" max="200" step="8">
 <label><span data-de="ELION und die Türme zeigen">Show ELION and the towers</span><input id="elan" type="checkbox"></label>
+<label><span data-de="Hafen mit den Laufwerken">Harbour with your drives</span><input id="hafenan" type="checkbox"></label>
+<label><span data-de="Helferfiguren und Vierteltram">Helper figures and district tram</span><input id="helfan" type="checkbox"></label>
 <label><span data-de="Schilder">Signs</span><select id="schilder"><option value="all" data-de="Alle">All</option><option value="few" data-de="Wenige">Few</option><option value="none" data-de="Keine">None</option></select></label>
 <label><span data-de="Zeppelin">Airship</span><input id="zeppan" type="checkbox"></label>
 <label><span data-de="Nebel über Vergessenem">Fog over forgotten folders</span><input id="nebelan" type="checkbox"></label>
@@ -119,6 +121,7 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <label><span data-de="Fahrzeug">Vehicle</span><select id="fahrzeug"><option value="plane" data-de="Papierflieger">Paper plane</option><option value="capsule" data-de="Rohrpostkapsel">Tube mail capsule</option></select></label>
 <label><span data-de="Fahrgeräusch">Driving sound</span><input id="summan" type="checkbox"></label>
 <label><span data-de="Jeden Tag neu einlesen">Scan again every day</span><input id="tagan" type="checkbox"></label>
+<h2 data-de="Aufräumen">Cleaning up</h2><label><span data-de="Löschen von der Merkliste erlauben, nur in den Papierkorb">Allow deleting from the cleanup list, into the Recycle Bin only</span><input id="korban" type="checkbox"></label>
 <h2 data-de="Farben der Dateitypen">File type colours</h2><label><span data-de="Farbwelt">Colour world</span><select id="welt"></select></label><div id="farben"></div><button id="farbweg" data-de="Farben zurücksetzen">Reset colours</button></div>
 <nav id="crumb" aria-label="Path" data-de-aria-label="Pfad"></nav>
 <div id="kopf" hidden></div>
@@ -136,6 +139,8 @@ h1{font-size:22px}#panel header p,#ordner{display:none}#q{margin:0;width:calc(10
 <button id="renn" aria-pressed="false" data-de="Lichtrenner">Light rider</button>
 <button id="home" data-de="Übersicht">Overview</button>
 <button id="expl" hidden data-de="Im Explorer">In Explorer</button>
+<button id="wache" hidden data-de="Ordnerwache">Folder watch</button>
+<button id="helf" data-de="Helfer">Helpers</button>
 <button id="merk" aria-pressed="false" data-de="Merkliste">Cleanup list</button>
 </div>
 <div id="fahrt" hidden><button id="lang" aria-label="Slower" data-de-aria-label="Langsamer">−</button><button id="stop" aria-pressed="false">Stop</button><button id="schn" aria-label="Faster" data-de-aria-label="Schneller">+</button><output id="tacho">1×</output><button id="selbst" aria-pressed="false"></button><span></span></div>
@@ -208,6 +213,7 @@ const OLD=1826, glow=a=>a<30?1:a<365?.62:a<OLD?.36:.1;
 const some=(o,f)=>f(o)||!!o.c&&o.c.some(x=>some(x,f))||!!o.f&&o.f.some(f);
 // The names of grouped files only become entries of their own when somebody asks for them
 let alleDa=false;function alle(){if(alleDa||LIVE)return;alleDa=true;(function w(o){for(const x of o.c){if(x.f)x.f=x.f.map(([n,s,a,c])=>({n,s,a,t:x.t,o:c||0,p:o}));if(x.c)w(x)}})(root)}
+const offenbar=o=>!!o.no&&!o.c?.length; // a folder nobody could look into: not read is not empty
 const steckt=(o,x)=>o===x||!!o.f?.includes(x)||!!o.virt&&o.c.some(y=>steckt(y,x)); // a building shows this file
 
 // ---------- City plan ----------
@@ -282,7 +288,7 @@ const PB=pass({a:{value:null}},'uniform sampler2D a;void main(){vec3 c=texture2D
 function rtSize(){if(!gl)return;const z=gl.getDrawingBufferSize(new THREE.Vector2);if(!RT)RT=[new THREE.WebGLRenderTarget(4,4,{samples:4}),...[0,1,2,3].map(()=>new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}))];
  RT[0].setSize(z.x,z.y);for(let i=1;i<5;i++){const k=i<3?4:8;RT[i].setSize(Math.max(1,z.x/k|0),Math.max(1,z.y/k|0))}}
 function lauf(m,ziel){quad.material=m;gl.setRenderTarget(ziel);gl.render(QS,QC)}
-function male(){if(!glow1||!RT){gl.setRenderTarget(null);gl.render(scene,cam);return}
+function male(){if(kino&&tram)zielschild(schildN);if(!glow1||!RT){gl.setRenderTarget(null);gl.render(scene,cam);return}
  gl.setRenderTarget(RT[0]);gl.render(scene,cam);PB.uniforms.a.value=RT[0].texture;lauf(PB,RT[1]);
  const w=(a,b,n)=>{for(let i=0;i<n;i++){PW.uniforms.a.value=a.texture;PW.uniforms.d.value.set((1+i)/a.width,0);lauf(PW,b);PW.uniforms.a.value=b.texture;PW.uniforms.d.value.set(0,(1+i)/a.height);lauf(PW,a)}};
  w(RT[1],RT[2],2);PB.uniforms.a.value=RT[1].texture;PW.uniforms.a.value=RT[1].texture;PW.uniforms.d.value.set(0,0);lauf(PW,RT[3]);w(RT[3],RT[4],3);
@@ -304,7 +310,7 @@ const flieger=new THREE.Group,papier=new THREE.Group,kapsel=new THREE.Group,SPUR
 const steigEin=()=>{papier.visible=!KAPSEL;kapsel.visible=KAPSEL};steigEin();
 // The airship: circles above the city and shows on a screen how big it is and how many files it has
 // Analysis: no people, animals, tubes, airship, fog, light trails and glow. What was chosen in the settings comes back with "City life"
-let ANALYSE=APP?.mode==='analysis';const WUNSCH={ZEPP:APP?.blimp!==false,NEBEL:APP?.fog!==false,KLEIN:APP?.critters!==false,ROHR:APP?.tubes!==false,LEUTE:APP?.people??20,glow:APP?.glow!==false};
+let ANALYSE=APP?.mode==='analysis';const WUNSCH={ZEPP:APP?.blimp!==false,NEBEL:APP?.fog!==false,KLEIN:APP?.critters!==false,ROHR:APP?.tubes!==false,HELFER:APP?.helpers!==false,LEUTE:APP?.people??20,glow:APP?.glow!==false};
 let ZEPP=WUNSCH.ZEPP&&!ANALYSE;const zepp=new THREE.Group,schirm=document.createElement('canvas'),schrift=new THREE.CanvasTexture(schirm);let zs='',zw=0;
 {const huelle=new THREE.ShaderMaterial({uniforms:{fs:U.fs},vertexShader:'varying vec3 vP,vW;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 vP,vW;${FOG}void main(){float a=atan(vP.y,vP.z)/6.2831853*12.,b=vP.x/1.7,l=min(abs(fract(a-.5)-.5)/fwidth(a),abs(fract(b-.5)-.5)/fwidth(b));l=min(l,99.);vec3 c=vec3(.02,.07,.11)+vec3(.16,.88,1.)*(1.-smoothstep(.4,1.6,l))*.75;gl_FragColor=vec4(mix(BG,c,pow(fogf(vW),.5)),1.);}`}),
@@ -379,14 +385,263 @@ const viel=new Map;let abfall=null; // since when a program has been this busy, 
 function merkeLast(){const t=performance.now(),da=new Set;for(const x of volk||[])if(x.cpu>=LAST){const n=x.n.toLowerCase(),v=viel.get(n);da.add(n);if(v&&t-v.t<1e4)v.t=t;else viel.set(n,{ab:t,t,n:x.n})}for(const n of viel.keys())if(!da.has(n))viel.delete(n)}
 function rat(){if(!SC||LIVE)return[];const r=[],S=SC.stats,gr=o=>o.c.filter(x=>x.c&&!x.virt);
  if(root.p===null&&S.free>=0&&S.used>0&&S.free/(S.free+S.used)<VOLL){const o=gr(root)[0];r.push([tr(`Your drive is filling up, only ${size(S.free)} are free. ${o?`The most space goes to “${o.n}”, ${size(o.s)}.`:''}`,`Dein Laufwerk wird voll, frei sind nur noch ${size(S.free)}. ${o?`Am meisten Platz braucht „${o.n}“, ${size(o.s)}.`:''}`),()=>o?go(o):home()])}
+ for(const w of wachen){const o=ueber(w);if(o)r.unshift([tr(`“${o.n}” is at ${size(o.s)}, over your limit of ${size(w.max)}.`,`„${o.n}“ ist bei ${size(o.s)} und damit über deinem Limit von ${size(w.max)}.`),()=>go(o)])}
  for(const v of viel.values()){const m=Math.floor((v.t-v.ab)/60e3);if(v.t-v.ab>=DAUER)r.push([tr(`${v.n} has kept the processor busy for ${m} minute${m>1?'s':''}. That can be perfectly fine.`,`${v.n} beschäftigt den Prozessor seit ${m} Minute${m>1?'n':''}. Das kann völlig in Ordnung sein.`),()=>besuche(v.n)])}
- if(DIFF){const l=gr(root).filter(o=>o.g>=1e8&&o.g>=o.s*.05).sort((a,b)=>b.g-a.g);if(l.length)r.push([tr(`Since the last scan ${l.length===1?`“${l[0].n}” has`:`${num(l.length)} folders have`} grown a lot${l.length===1?`, by ${size(l[0].g)}`:`. The most: “${l[0].n}”, ${size(l[0].g)}`}.`,`Seit dem letzten Einlesen ${l.length===1?`ist „${l[0].n}“ deutlich gewachsen, um ${size(l[0].g)}`:`sind ${num(l.length)} Ordner deutlich gewachsen. Am meisten: „${l[0].n}“, ${size(l[0].g)}`}.`),()=>{filt='mehr';go(l[0])}])}
+ if(DIFF){const l=gr(root).filter(o=>o.g>=1e8&&o.g>=o.s*.05).sort((a,b)=>b.g-a.g);if(l.length)r.push([tr(`Since ${wann(DIFF.since)} ${l.length===1?`“${l[0].n}” has`:`${num(l.length)} folders have`} grown a lot${l.length===1?`, by ${size(l[0].g)}`:`. The most: “${l[0].n}”, ${size(l[0].g)}`}.`,`Seit ${wann(DIFF.since)} ${l.length===1?`ist „${l[0].n}“ deutlich gewachsen, um ${size(l[0].g)}`:`sind ${num(l.length)} Ordner deutlich gewachsen. Am meisten: „${l[0].n}“, ${size(l[0].g)}`}.`),()=>{filt='mehr';go(l[0])}])}
  if(abfall?.s>=1e9)r.push([tr(`${num(abfall.n)} old installers, caches or unpacked archives take ${size(abfall.s)}. Have a look at the suggestions.`,`${num(abfall.n)} alte Installationsdateien, Zwischenspeicher oder entpackte Archive belegen ${size(abfall.s)}. Schau dir die Vorschläge an.`),()=>{seite();q=$('#q').value='';zeigM=tipps=true;zwill=false;light();draw()}]);
  return r}
 let raete=[];const zeigRat=()=>{raete=rat();if(raete.length!==EL.rat){EL.rat=raete.length;if(gl&&EL.an)makeLabels()}};
 const werte=()=>[EL.cpu===null?'':tr('Processor ','Prozessor ')+num(EL.cpu)+' %',EL.ram?tr('Memory ','Arbeitsspeicher ')+num(Math.round(EL.ram.used/EL.ram.total*100))+' %, '+tr(...['of','von'].map(w=>num(EL.ram.used/2**30,{maximumFractionDigits:1})+` ${w} `+num(EL.ram.total/2**30,{maximumFractionDigits:1})+' GB')):'',EL.net?tr('Network ','Netzwerk ')+tr(`${size(EL.net.in)}/s in, ${size(EL.net.out)}/s out`,`${size(EL.net.in)}/s herein, ${size(EL.net.out)}/s hinaus`):''];
 async function fuehle(){if(document.hidden)return;try{const v=await ruf('/vitals',{files:LEUTE>0&&!!SC});ankunft(v.new);EL.cpu=v.cpu;EL.ram=v.ram;EL.net=v.net;volk=v.people;merkeLast();if(gl)bevoelkern(volk);if(!druck)zeigRat()}catch(e){EL.cpu=EL.ram=EL.net=null;bevoelkern()}const e=document.querySelectorAll('#card .wert'),p=sel?sel.o.leut:gast;(p?leutWerte(p):werte()).forEach((t,i)=>e[i]&&(e[i].textContent=t))}
 function audienz(){sel=EL;light();card(EL.o);draw();if(!tour)Object.assign(G2,{x:EL.x,z:EL.z,y:46,r:112,p:.06,a:HOME.a+Math.PI*2*Math.round((C.a-HOME.a)/Math.PI/2)})}
+
+// Folder watch: the person sets a limit for a folder. After a scan he says once that it is over, and the hint stays as long as it is
+let wachen=[];const wachePfad=()=>path(echt(cur));
+const ueber=w=>{const o=finde(w.p);return o?.c&&o.s>w.max?o:null};
+const merkWachen=()=>ruf('/watches/save',{watches:wachen}).catch(c=>melde(text(c)));
+const wachName=w=>w.p.replace(/\\$/,'').split('\\').pop();
+function pruefe(){const neu=[];let anders=false;for(const w of wachen){const o=finde(w.p);if(!o?.c)continue;const u=o.s>w.max;if(u!==w.told){w.told=u;anders=true;if(u)neu.push([w,o])}}
+ if(anders)merkWachen();zeigRat();if(neu.length)melder(...neu.sort((a,b)=>b[1].s-a[1].s)[0],neu.length-1)}
+function wachkarte(o,html){const c=$('#card');sel={o,wache:true};light();c.hidden=false;c.style.setProperty('--c',EL.c);c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button>`+html+'<p id="melde"></p>';c.firstChild.onclick=()=>{sel=null;card();light();draw()};return c}
+function melder(w,o,mehr){const c=wachkarte(o,`<h2>${esc(tr(`${HERR.name} reports: “${o.n}” is over your limit`,`${HERR.name} meldet: „${o.n}“ ist über deinem Limit`))}</h2><strong>${size(o.s)}</strong><p>${tr('Limit ','Limit ')+size(w.max)}</p>${mehr?`<p>${tr(`${num(mehr)} more, click ${HERR.name} to see them`,`${num(mehr)} weitere, ein Klick auf ${HERR.name} zeigt sie`)}</p>`:''}<div class="akt"><button data-w="hin">${tr('Go there','Hinfliegen')}</button><button data-w="limit">${tr('Change limit','Limit ändern')}</button></div>`);
+ c.querySelector('.akt').onclick=e=>{const x=e.target.dataset.w;if(x==='hin'){sel=null;card();go(o)}else if(x)stelleWache(o)}}
+function stelleWache(o){const p=path(o),w=wachen.find(w=>w.p===p),c=wachkarte(o,`<h2>${esc(tr(`Watch “${o.n}”`,`„${o.n}“ bewachen`))}</h2><p>${tr(`Now ${size(o.s)}. ${HERR.name} checks after every scan and tells you once when the folder is over the limit.`,`Jetzt ${size(o.s)}. ${HERR.name} prüft nach jedem Einlesen und meldet sich einmal, wenn der Ordner über dem Limit liegt.`)}</p><label>${tr('Limit in GB','Limit in GB')}<input type="number" min="0.001" step="any" value="${w?w.max/1e9:Math.max(1,Math.ceil(o.s*1.2/1e9))}"></label><div class="akt"><button data-w="ja">${w?tr('Change limit','Limit ändern'):tr('Start watching','Wache aufstellen')}</button>${w?`<button data-w="nein">${tr('Stop watching','Wache abziehen')}</button>`:''}</div>`),f=c.querySelector('input');
+ const ja=()=>{const m=Math.round(f.valueAsNumber*1e9);if(!(m>0&&m<=Number.MAX_SAFE_INTEGER))return melde(tr('Please enter a number above 0','Bitte eine Zahl über 0 eingeben'));const n={p,max:m,told:o.s>m};wachen=[...wachen.filter(w=>w.p!==p),n];merkWachen();zeigRat();stelleWache(o);melde(n.told?tr('Saved. It is already over that.','Gespeichert. Er liegt schon jetzt darüber.'):tr('Saved.','Gespeichert.'))};
+ f.onkeydown=e=>{if(e.key==='Enter')ja()};c.querySelector('.akt').onclick=e=>{const x=e.target.dataset.w;if(x==='ja')ja();else if(x==='nein')loeseWache(p),stelleWache(o)}}
+function loeseWache(p){wachen=wachen.filter(w=>w.p!==p);merkWachen();zeigRat()}
+const wachListe=()=>!wachen.length?'':`<p>${tr('I watch over:','Ich wache über:')}</p><div class="rat wachen">${wachen.map((w,i)=>{const o=finde(w.p);return`<div class="reihe"><button data-i="${i}" title="${esc(w.p)}">${esc(wachName(w))}, ${o?.c?tr(`${size(o.s)} of ${size(w.max)}`,`${size(o.s)} von ${size(w.max)}`):o===undefined?tr('in another scan','in einem anderen Scan'):tr('no longer there','nicht mehr da')}</button><button data-x="${i}" aria-label="${esc(tr(`Stop watching ${wachName(w)}`,`Wache für ${wachName(w)} abziehen`))}">×</button></div>`}).join('')}</div>`;
+
+// ---------- The harbour ----------
+// In front of the city every drive is a ship, loaded as full as the drive is. A click scans it. A stick that gets plugged in sails in, and out again when it is pulled out.
+// datropolis.py asks the drives in the background. Until one answers its ship lies there dark and without cargo. Without datropolis.py there are three invented ships.
+const HF={an:APP?.harbour!==false,x:-1,l:new Map,da:false,g:null,bau:null,faehrt:false};let gastS=null; // l: ships by path, da: the first answer is in, gastS: ship under the mouse
+const PLATZ=11,KAI=70,LADUNG=45,liegt=i=>HF.x+(i%2?1:-1)*Math.ceil(i/2)*PLATZ;
+const ART={disk:[tr('Drive','Laufwerk'),'#29e0ff'],usb:[tr('Removable drive','Wechseldatenträger'),'#ffd83d'],net:[tr('Network drive','Netzlaufwerk'),'#b39bff'],disc:[tr('Disc','CD oder DVD'),'#f2f7ff']};
+const voll=d=>d.used===null?null:d.used/(d.used+d.free||1),kisten=d=>d.used?Math.max(1,Math.round(voll(d)*LADUNG)):0,schiffName=d=>`${d.name||ART[d.kind][0]} (${d.path.replace(/\\$/,'')})`;
+// The active ship: the city on show lies on its drive
+const aktiv=d=>(HELF?path(root):'D:\\').toLowerCase().startsWith(d.path.toLowerCase());
+function schiff(d){const g=new THREE.Group,c=d.used===null?'#4f7482':ART[d.kind][1],f=new THREE.Shape([[-2.5,8.5],[-2.5,-4.5],[0,-8.5],[2.5,-4.5],[2.5,8.5]].map(p=>new THREE.Vector2(...p))),rumpf=new THREE.ExtrudeGeometry(f,{depth:1.8,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,1.8,0);
+ const oben=[rumpf,[0,3.6,6.9,4,3.6,1.8],[0,5.7,6.9,4.8,.6,1.2],[0,6.7,7.2,.5,1.4,.5]];if(d.kind==='net')oben.push([0,8.6,7.2,.12,2.6,.12],[0,9.2,7.2,1.8,.12,.12],[0,8.6,7.2,1.2,.12,.12]);g.add(kasten(oben,aktiv(d)?'#ffffff':c));
+ if(aktiv(d)){const m=strahlMat('#b3edff');m.vertexShader=m.vertexShader.replace('instanceMatrix','modelMatrix');m.uniforms.auf.value=1;m.uniforms.hell.value=.6;const s=new THREE.Mesh(sGeo.clone(),m);s.scale.set(2.2,42,5.2);s.position.set(0,5.4,.6);s.renderOrder=5;s.frustumCulled=false;g.add(s)}
+ const n=kisten(d),k=[];for(let i=0;i<n;i++)k.push([(i%3-1)*1.42,2.35+Math.floor(i/15)*1.08,-3.6+Math.floor(i%15/3)*2.1,1.3,1,1.95]);if(n)g.add(kasten(k,voll(d)>1-VOLL?'#ff8a1f':'#7dffcf'));
+ const raum=kasten([[0,3.43,.6,4.3,3.3,10.4]],'#1f5a6d');werfWeg(raum.children[0]);g.add(raum.children.at(-1)); // the whole hold as an outline, so the free part shows
+ g.scale.setScalar(d.kind==='usb'?.7:1);return g}
+function legAn(l){const neu=new Set(l.map(d=>d.path));let anders=false;
+ for(const [p,s] of HF.l)if(!neu.has(p)&&!s.fort){s.fort=true;anders=true;if(gastS===s){gastS=null;if(!sel)card()}}
+ for(const d of l){let s=HF.l.get(d.path);if(s?.fort&&(s.d.name!==d.name||s.d.used!==d.used)){werfWeg(s.g);HF.l.delete(d.path);s=null}
+  const bild=[d.kind,d.used===null,kisten(d),voll(d)>1-VOLL].join();
+  if(!s){const frei=new Set([...HF.l.values()].map(s=>s.i));let i=0;while(frei.has(i))i++;s={i,k:HF.da&&!calm?0:1,o:{n:''}};s.o.schiff=s;HF.l.set(d.path,s);anders=true}else if(s.fort){s.fort=false;anders=true}
+  if(s.bild!==bild||s.d.name!==d.name||s.d.free!==d.free||s.d.asking!==d.asking){const text=!s.d||s.d.name!==d.name||size(s.d.free||0)!==size(d.free||0);s.d=d;s.o.n=schiffName(d);if(text)anders=true;
+   if(gl&&s.bild!==bild){werfWeg(s.g);s.bild=bild;s.g=schiff(d);s.ziel=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0));s.ziel.visible=false;s.ziel.scale.set(6,8,17.5);s.ziel.userData.s=s;s.g.add(s.ziel);scene.add(s.g)}
+   if(gastS===s&&!sel)card(s.o)}}
+ HF.da=true;if(gl&&anders){kai();segeln(0);makeLabels()}}
+// Quay and piers reach as far as there are ships, which float right above the ground
+function kai(){const i=Math.max(3,...[...HF.l.values()].map(s=>s.i)),x0=Math.min(liegt(i),liegt(i-1))-PLATZ/2,x2=Math.max(liegt(i),liegt(i-1))+PLATZ/2,x1=x2+(faehre?ANLEGER*2:0),t=[x0,x1].join();if(HF.bau===t)return;HF.bau=t;werfWeg(HF.g);const g=HF.g=new THREE.Group,m=(x0+x1)/2,w=x1-x0,steg=[[m,.35,KAI-1.5,w+1,.7,3]];
+ if(faehre)for(const k of[0,1])steg.push([anleger(k),.3,KAI+2.5,6,.6,5]);for(let x=x0;x<x2+.1;x+=PLATZ)steg.push([x,.3,KAI+9.5,1,.6,19]);g.add(kasten(steg,'#3f9fb8'));scene.add(g)}
+function segeln(dt){if(!HF.an)return;HF.faehrt=false;let weg=false;
+ for(const [p,s] of HF.l){if(!s.g)continue;const z=s.fort?0:1;if(s.k!==z){s.k=calm?z:Math.max(0,Math.min(1,s.k+Math.sign(z-s.k)*dt/6));HF.faehrt=true}
+  if(s.fort&&!s.k){werfWeg(s.g);HF.l.delete(p);weg=true;continue}
+  const r=(1-s.k)**2,tief=voll(s.d)||0;s.g.position.set(liegt(s.i),.45-.25*tief+(calm?0:Math.sin(U.t.value*.9+s.i*1.9)*.06),KAI+(s.d.kind==='usb'?7:10)+r*75);s.g.rotation.z=calm?0:Math.sin(U.t.value*.7+s.i)*.012;s.g.visible=s.k>.02}
+ if(weg)makeLabels()}
+const rand=()=>{const i=Math.max(3,...[...HF.l.values()].map(s=>s.i));return Math.max(liegt(i),liegt(i-1))+PLATZ/2};
+async function peile(){if(!HF.an||document.hidden)return;try{const l=await ruf('/drives');if(!druck&&HF.an)legAn(l)}catch(e){}}
+function hafen(an){HF.an=an;if(an){HF.da=false;return HELF?peile():legAn(BEISPIEL)}for(const s of HF.l.values())werfWeg(s.g);HF.l.clear();werfWeg(HF.g);HF.g=HF.bau=null;HF.faehrt=false;if(faehre){faehre=null;helferBau()}if(gastS){gastS=null;if(!sel)card()}if(gl)makeLabels()}
+const BEISPIEL=[['C:\\','disk','System',710,290],['D:\\','disk',tr('Data','Daten'),1890,110],['E:\\','usb','Stick',22,42],['P:\\','net',tr('Archive','Archiv'),4100,3900]].map(([path,kind,name,u,f])=>({path,kind,name,used:u*1e9,free:f*1e9,asking:false}));
+function ablegen(s){if(!HELF)return melde(tr('These ships are invented. Yours arrive once Datropolis runs on your computer.','Diese Schiffe sind erfunden. Deine kommen, sobald Datropolis auf deinem Rechner läuft.'));melde(tr(`Reading ${s.o.n} ...`,`Lese ${s.o.n} ein ...`));lies({path:s.d.path})}
+function hafenblick(){sel=null;card();light();draw();if(tour)setTour(false);folgt=null;Object.assign(G2,{x:HF.x,z:KAI+9,y:3,r:62,p:.5,a:HOME.a-.4+Math.PI*2*Math.round((C.a-HOME.a)/Math.PI/2)})}
+
+// ---------- The helpers ----------
+// Each one answers a question of its own, with values that are already there. They only show up when they have something to say, nothing here reads the disk.
+// The button "Helpers" has the same lists without any figure, for "Analysis" as well.
+let HELFER=WUNSCH.HELFER&&!ANALYSE,HZ=[],helfG=null,halte0=[],tram=null,faehre=null,kart=null,staende=null; // HZ: figures as {ziel, klick, schild, wichtig}, halte0: paths of the tram stops, staende: times of the scans, kart: the mapper with o the collective building, k the way round it and plan its sections
+// They are as big as the people (GROSS): the people just fit into the tram, the ferry and the car
+const HOF=64.6,WAGEN=.6; // HOF: they stand on a strip in front of the eastern edge of the city, WAGEN: scale of the tram
+const glas=(g,c,o=.16)=>{const m=new THREE.Group;m.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide})),new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:c})));return m};
+const quader=(x,y,z,w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),rolle=(x,y,z,r,l,k=10)=>new THREE.CylinderGeometry(r,r,l,k).rotateZ(Math.PI/2).translate(x,y,z);
+// Building blocks of the figures: fest() is painted and lit from above, wood gets planks, glimm() glows, glas() is a pane. Every list of shapes becomes one mesh
+const LACK=`varying vec3 vP,vN,vW;uniform vec3 c;uniform float holz;${FOG}void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;float o=.5+.5*n.y,s=max(0.,dot(n,normalize(vec3(.6,.55,.6)))),g=pow(max(0.,dot(reflect(-v,n),normalize(vec3(.5,.7,.5)))),18.),r=pow(1.-max(0.,dot(n,v)),3.);
+ vec3 k=c;if(holz>.5){float y=vP.y/.17,f=fract(y);k*=(.72+.28*fract(sin(floor(y)*7.3)*43.7))*(.94+.06*sin(vP.x*5.+vP.z*9.+vP.y*23.));k*=.45+.55*smoothstep(0.,.12+fwidth(y),min(f,1.-f));}
+ vec3 q=k*(.16+.3*o+.65*s)+vec3(1.,.93,.8)*g*.3+vec3(.16,.88,1.)*r*.4;gl_FragColor=vec4(mix(BG,q,pow(fogf(vW),.5)),1.);}`;
+const eins=l=>{const P=[],N=[];for(const q of l){const k=q.index?q.toNonIndexed():q;for(const x of k.attributes.position.array)P.push(x);for(const x of k.attributes.normal.array)N.push(x)}return new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(P,3)).setAttribute('normal',new THREE.Float32BufferAttribute(N,3))};
+const fest=(l,c,holz=0)=>new THREE.Mesh(eins(l),new THREE.ShaderMaterial({uniforms:{fs:U.fs,c:{value:new THREE.Color(c)},holz:{value:holz}},side:THREE.DoubleSide,vertexShader:'varying vec3 vP,vN,vW;void main(){vP=position;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:LACK}));
+const glimm=(l,c)=>new THREE.Mesh(eins(l),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));
+const scheibe=(l,c,o)=>{const m=new THREE.Mesh(eins(l),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));m.renderOrder=5;return m};
+const rund=(w,l,r)=>{const s=new THREE.Shape,x=w/2,z=l/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.absarc(x-r,-z+r,r,-Math.PI/2,0);s.lineTo(x,z-r);s.absarc(x-r,z-r,r,0,Math.PI/2);s.lineTo(-x+r,z);s.absarc(-x+r,z-r,r,Math.PI/2,Math.PI);s.lineTo(-x,-z+r);s.absarc(-x+r,-z+r,r,Math.PI,Math.PI*1.5);return s};
+const platte=(w,l,r,h,y,x=0,z=0)=>new THREE.ExtrudeGeometry(rund(w,l,r),{depth:h,bevelEnabled:false,curveSegments:10}).rotateX(-Math.PI/2).translate(x,y,z); // lies flat
+const tafelG=(w,h,r,d,x,y,z)=>new THREE.ExtrudeGeometry(rund(w,h,r),{depth:d,bevelEnabled:false,curveSegments:6}).translate(x,y,z); // stands upright
+const rohr=(p,r,n=20)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q))),n,r,7),ring=(r,d,x,y,z)=>new THREE.TorusGeometry(r,d,7,20).translate(x,y,z),kugel=(r,x,y,z)=>new THREE.SphereGeometry(r,14,10).translate(x,y,z);
+function stellAuf(g,x,z,mass,name,extra,farbe,klick,wichtig,eltern=helfG){g.position.set(x,.05,z);eltern.add(g);const ziel=new THREE.Mesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0));ziel.visible=false;ziel.scale.set(...mass);g.add(ziel);
+ const h={g,ziel,mass,klick,wichtig,schild:()=>[esc(name)+(extra?`<small>${esc(extra)}</small>`:''),'d',farbe,g.position.x,mass[1]*g.scale.y+(wichtig?1.2:.8),g.position.z,klick,null,null,n=>wichtig||n<NAH?1:0]};ziel.userData.h=h;HZ.push(h);return h}
+const fehlt=()=>SC?.missed||[],endungen=()=>DIFF?.ext||[];
+const wieViele=()=>{const n=Math.max(fehlt().length,SC?.stats?.denied||0);return n?tr(`${num(n)} not checked`,`${num(n)} nicht geprüft`):''};
+const neuEnd=()=>{const n=endungen().length;return n===1?tr('1 new extension','1 neue Endung'):n?tr(`${num(n)} new extensions`,`${num(n)} neue Endungen`):''};
+function helferBau(){if(!gl)return;if(kart)kart={o:kart.o,k:kart.k??1};werfWeg(helfG);helfG=new THREE.Group;HZ=[];const alt=tram;tram=null;scene.add(helfG);if(!HELFER||LIVE||zeit!==null){if(!faehre?.g)return;faehre.g=null;return}
+ // The scan master: a signal lamp on a column with two measuring arms that light up the ground
+ if(fehlt().length){const g=new THREE.Group,c='#a98bff',kopf=(y0,y1,w0,w1,z0,z1)=>koerper([[-w0,y0,-z0],[w0,y0,-z0],[w0,y0,z0],[-w0,y0,z0]],[[-w1,y1,-z0],[w1,y1,-z0],[w1,y1,z1],[-w1,y1,z1]],[0,0,9,0]);
+  g.add(kanten([...stumpf(0,0,0,2.4,2.4,.22,2.1,2.1),...stumpf(0,0,.22,1,1,2.5,.56,.56),...stumpf(0,0,1.95,1.1,.7,2.35,1,.64),...kopf(2.65,3.7,1.3,1.1,.55,.2),...stumpf(0,-.17,3.7,.62,.62,3.8,.56,.56),...stumpf(0,-.17,3.8,.4,.4,4.2,.4,.4,6),...stumpf(0,-.17,4.2,.62,.62,4.3,.4,.4)],c,.5));
+  const arme=[-1,1].map(s=>{const a=new THREE.Group,x=k=>s*k,z=.5;a.add(kanten([...balken([0,0,0],[x(.95),-.5,.25],.15),...balken([x(.95),-.5,.25],[x(1.72),-.05,z],.13),...stumpf(x(.95),.25,-.64,.3,.3,-.36,.3,.3),...stumpf(x(1.8),z,-.62,.66,.66,-.02,.4,.4),...stumpf(x(1.8),z,-.68,.56,.56,-.62,.56,.56,6,6)],c,.5),
+    scheibe([new THREE.CylinderGeometry(.36,.98,1.44,4,1,true).rotateY(Math.PI/4).translate(x(1.8),-1.4,z)],'#c3b0ff',.15),glimm([-1,1].flatMap(q=>[quader(x(1.8)+q*.69,-2.12,z,.03,.02,1.41),quader(x(1.8),-2.12,z+q*.69,1.41,.02,.03)]),c));a.position.set(s*.4,2.16,.05);g.add(a);return a});
+  for(const s of[-1,1]){const t=glas(quader(0,0,0,1.05,.86,.03),c,.08),z=[];for(let i=0;i<4;i++)s<0?z.push(quader(-.3+i*.2,-.28+[.3,.5,.2,.4][i]/2,.03,.12,[.3,.5,.2,.4][i],.02)):z.push(quader(.1,.27-i*.18,.03,.5,.035,.02),quader(-.33,.27-i*.18,.03,.1,.1,.02));t.add(glimm(z,'#c3b0ff'));t.position.set(s*2.05,3.15,-.35);t.rotation.y=-s*.35;g.add(t)}
+  spiegeln(g);g.scale.setScalar(.5);g.rotation.y=.9;const h=stellAuf(g,HOF+.3,46,[5,4.5,2.4],tr('Scan master','Scanmeisterin'),wieViele(),c,()=>{h.regt=1;protokoll()},true);h.regt=1;h.tut=k=>arme.forEach((a,i)=>a.rotation.y=Math.sin(k*9+i)*.6*k)}
+ // The register pilot: a walking filing cabinet, index cards stand staggered behind the head
+ if(endungen().length){const g=new THREE.Group,c='#7fe9ff',kopf=new THREE.Group,m=[];
+  for(let i=0;i<4;i++)m.push(...stumpf(0,-.62-i*.22,.2+i*.13,1.44,.05,1.12+i*.13,1.44,.05,5),...stumpf(-.48+i*.32,-.62-i*.22,1.12+i*.13,.4,.05,1.28+i*.13,.34,.05,i===2?6:7,i===2?6:7));
+  kopf.add(kanten([...koerper([[-.86,0,-.5],[.86,0,-.5],[.86,0,.5],[-.86,0,.5]],[[-.74,.98,-.5],[.74,.98,-.5],[.74,.98,.18],[-.74,.98,.18]],[0,0,9,0]),...m],c,.45));kopf.position.set(0,2.2,.05);g.add(kopf);
+  const lade=[.44,.94,1.44].flatMap(y=>[...stumpf(0,.56,y,1.14,.1,y+.4,1.14,.1),...stumpf(0,.63,y+.17,.36,.05,y+.23,.36,.05,6,6)]);
+  g.add(kanten([...stumpf(0,0,0,1.7,1.4,.2,1.6,1.3),...stumpf(0,0,.2,1.44,1.06,2,1.44,1.06),...stumpf(0,0,2,.7,.6,2.2,.7,.6),...lade,...balken([.72,1.7,.1],[1.15,1.35,.45],.16),...balken([1.15,1.35,.45],[1.3,1.55,.85],.14),...balken([-.72,1.7,.1],[-1.02,1.2,.2],.16),...balken([-1.02,1.2,.2],[-.98,.95,.6],.14),...[0,1,2].flatMap(i=>stumpf(-1.75,.35+i%2*.08,.04+i*.2,1.1,.85,.17+i*.2,1.1,.85,i===2?0:5))],c,.45));
+  const t=glas(quader(0,0,0,.95,1.2,.04),c,.12);t.add(glimm([0,1,2,3,4].flatMap(i=>[quader(.1,.42-i*.2,.04,.5,.035,.01),quader(-.3,.42-i*.2,.04,.08,.08,.01)]),'#bff7ff'));t.position.set(1.35,2,.95);t.rotation.set(-.25,-.25,0);g.add(t);
+  spiegeln(g);g.scale.setScalar(.45);g.rotation.y=.8;const h=stellAuf(g,HOF+.2,34,[3,3.6,2],tr('Register pilot','Registerlotse'),neuEnd(),c,()=>{h.regt=1;endKarte()},true);h.tut=k=>{kopf.rotation.y=Math.sin(k*8)*k*.4}}
+ // The district tram: its stops are the folders the person keeps
+ if(halte0.length&&nodes.length){const g=tramBau(),h=stellAuf(g,HOF+.4,14,[2,3.3,7.6],tr('District tram','Vierteltram'),halte0.length===1?tr('1 stop','1 Haltestelle'):tr(`${num(halte0.length)} stops`,`${num(halte0.length)} Haltestellen`),AMBER,tramKarte,false);
+  helfG.add(schienen([{x:HOF+.4,z:9},{x:HOF+.4,z:19}]));tram={g,h,w:null,mit:false};zielschild(halte0.map(finde).find(Boolean)?.n||'');
+  if(alt?.w&&alt.ort===cur){g.position.copy(alt.g.position);g.rotation.y=alt.g.rotation.y;faehrtNach(alt.nach,alt.mit)}
+  for(const p of halte0){const o=finde(p),e=o&&platzVon(o);if(!e)continue;const a=anStrasse(e.x,e.z),t=Math.hypot(e.x-a.x,e.z-a.z)||1,m=kasten([quader(0,1.1,0,.1,2.2,.1),quader(0,2.3,0,.9,.6,.08),quader(0,.08,0,.5,.12,.5)],AMBER);m.scale.setScalar(.7);stellAuf(m,a.x+(e.x-a.x)/t*1.5,a.z+(e.z-a.z)/t*1.5,[1,2.7,.6],o.n,tr('Stop','Haltestelle'),AMBER,tramKarte,false)}}
+ // The edge mapper: a surveying car, parked at the biggest collective building. For the one that is chosen it goes round once and its ground plan folds open section by section
+ {const l=B.filter(b=>b.o.virt),b=l.find(b=>b.o===kart?.o)||l.sort((a,b)=>b.o.c.length-a.o.c.length)[0],k=b&&b.o===kart?.o?kart.k:1;kart=null;if(b){const g=new THREE.Group,c='#7dffcf',kette=x=>{const p=[[-1,.24],[-.72,0],[.72,0],[1,.24],[.78,.5],[-.78,.5]],q=x=>p.map(([z,y])=>[x,y,z]);return koerper(q(x-.15),q(x+.15))};
+  g.add(kanten([...kette(-.52),...kette(.52),...stumpf(0,0,.42,.96,1.9,.8,.88,1.7),...koerper([[-.4,.8,-.12],[.4,.8,-.12],[.4,.8,.82],[-.4,.8,.82]],[[-.36,1.42,-.06],[.36,1.42,-.06],[.36,1.42,.42],[-.36,1.42,.42]],10),...stumpf(0,-.5,.8,.66,.6,1.02,.6,.54),...balken([0,1,-.5],[0,2.75,-.5],.06),...stumpf(0,-.5,2.2,.7,.05,2.25,.7,.05,7,7),...stumpf(0,-.5,2.75,.34,.34,3.05,.3,.3),...stumpf(0,-.32,2.84,.16,.04,2.96,.16,.04,6,6),...[-.28,.28].flatMap(x=>stumpf(x,.96,.58,.26,.04,.64,.26,.04,6,6))],c,.75));spiegeln(g);
+  g.scale.setScalar(.75);const h=stellAuf(g,0,0,[1.4,3.9,2.1],tr('Edge mapper','Randkartierer'),tr(`${num(b.o.c.length)} bundled here`,`${num(b.o.c.length)} hier gebündelt`),c,()=>kartiere(b.o),false);
+  const x=b.w/2,z=b.d/2,plan=new THREE.Group,t=groesste(b.o),seiten=[[x,0,2*z,Math.PI/2],[0,-z,2*x,Math.PI],[-x,0,2*z,-Math.PI/2],[0,z,2*x,0]];helfG.add(plan);
+  t.forEach((o,i)=>{const [px,pz,l,w]=seiten[i/3|0],e=new THREE.Group,f=l/3,d=.6+1.1*Math.sqrt(o.s/(t[0].s||1)),m=glas(new THREE.PlaneGeometry(f*.9,d).translate(0,d/2,0),c,.4);e.position.set(b.x+px,b.h+.15,b.z+pz);e.rotation.y=w;m.position.set((i%3-1)*f,0,.04);e.add(m);e.visible=false;e.userData={m,ab:((i/3|0)+(i%3+1)/3)/4,auf:0};plan.add(e)});
+  kart={o:b.o,b,g,h,k,plan};umrunde(0)}}
+ if(faehre)faehrBau()}
+// A moving piece of the city: two short cars with a joint, dark walls with fine edges of light like the houses, a band of windows with passengers.
+// ecken() turns convex faces into triangles that know the distance to each of their edges (up to six), so the edges stay sharp on slanted faces as well
+const AMBER='#ffb35c',ecken=l=>{const P=[],N=[],D=[],E=[],A=[],u=new THREE.Vector3,v=new THREE.Vector3;for(const [p,art] of l){const q=p.map(a=>new THREE.Vector3(...a)),k=q.length,n=u.subVectors(q[1],q[0]).clone().cross(v.subVectors(q[2],q[0])).normalize(),ab=a=>[...Array(6)].map((_,i)=>{if(i>=k)return 9;const b=q[i],c=q[(i+1)%k];return u.subVectors(a,b).cross(v.subVectors(c,b)).length()/v.length()});
+  for(let i=1;i<k-1;i++)for(const a of[q[0],q[i],q[i+1]]){const d=ab(a);P.push(a.x,a.y,a.z);N.push(n.x,n.y,n.z);D.push(d[0],d[1],d[2]);E.push(d[3],d[4],d[5]);A.push(art)}}
+ const g=new THREE.BufferGeometry;for(const [n,a,s] of[['position',P,3],['normal',N,3],['d1',D,3],['d2',E,3],['art',A,1]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));return g};
+// art: 0 plain, 1 side with windows and doors, 2 front window, 3 lower front with lamps, 4 the same with tail lights
+// 5 plain with faint edges, 6 warm light, 7 light in the colour of the edges, 9 visor with a slit of light, 10 windows with passengers. farbe: colour of the edges, mass: scale of the figure
+const wagenMat=(farbe='#5cdbff',mass=WAGEN)=>new THREE.ShaderMaterial({uniforms:{fs:U.fs,rand:{value:new THREE.Color(farbe)},mass:{value:mass/WAGEN}},side:THREE.DoubleSide,vertexShader:`attribute vec3 d1,d2;attribute float art;varying vec3 vP,vW,vD,vE,vV;flat varying float vA;
+ void main(){vP=position;vD=d1;vE=d2;vA=art;vV=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`varying vec3 vP,vW,vD,vE,vV;flat varying float vA;uniform vec3 rand;uniform float mass;${FOG}float h(float n){return fract(sin(n*41.3)*43758.5);}
+ float person(vec2 p,float n){float o=.1*h(n+3.),k=length((p-vec2(0.,1.93+o))*vec2(1.,.85)),s=max(abs(p.x)-.13,0.);return 1.-smoothstep(0.,.02,min(k-.115,max(length(vec2(s,max(p.y-1.62-o,0.)))-.1,p.y-1.75-o)));}
+ void main(){vec3 warm=vec3(1.,.7,.36);vec3 m=min(vD,vE);float d=min(m.x,min(m.y,m.z)),fw=max(fwidth(d),.001),z=abs(vP.z);
+ float lw=min(.032,distance(vW,cameraPosition)*.0035)/mass,line=1.-smoothstep(lw,lw+fw*1.6,d);
+ vec3 c=rand*.03+BG*.75+rand*.05*exp(-vP.y*1.2);
+ if(vA>.5&&vA<1.5){float tuer=step(abs(z-1.72),.42),unten=mix(1.24,.52,tuer),glas=step(unten,vP.y)*step(vP.y,2.26)*step(.13,d)*step(.34,z);
+  float steg=min(abs(fract((z-1.3)/.84+.5)-.5)*.84,mix(9.,abs(z-1.72),tuer));glas*=step(.022,steg);
+  vec3 i=warm*(.5+.32*smoothstep(1.2,2.26,vP.y)+.5*smoothstep(2.1,2.2,vP.y))*mix(.55,1.,smoothstep(.5,1.3,vP.y));
+  for(int r=1;r>=0;r--){vec2 p=vP.zy-vV.zy*(.3+float(r)*.85)/max(abs(vV.x),.2);float q=p.x/.5+float(r)*.5,n=floor(q)+float(r)*17.+step(0.,vP.x)*31.;if(h(n)>.42&&abs(p.x)>.4&&abs(p.x)<3.4)i=mix(i,n==5.?vec3(.3,.95,1.):vec3(.07,.05,.06),person(vec2((fract(q)-.5)*.5,p.y),n)*(r==0?.94:.55));}
+  c=mix(c,i,glas);c+=rand*.55*(1.-smoothstep(.012,.012+fwidth(vP.y)*1.5,abs(vP.y-1.08)))*step(.1,d);}
+ else if(vA>1.5&&vA<2.5){float g=step(.12,d);vec3 v=normalize(vV);c=mix(c,vec3(.02,.09,.13)+warm*.2*smoothstep(1.2,2.2,vP.y)+rand*.22*smoothstep(.02,.0,abs(vP.x*.8+vP.y-2.05+v.x*.6)-.1),g);}
+ else if(vA>2.5&&vA<4.5){float l=step(abs(abs(vP.x)-.56),.24)*step(abs(vP.y-.86),.045);vec3 f=vA>3.5?vec3(1.,.2,.16):vec3(1.,.95,.82);c=mix(c,f,l);c+=f*vec3(1.,.85,.6)*.35*exp(-9.*length(vec2(max(abs(abs(vP.x)-.56)-.24,0.),vP.y-.86)));}
+ else if(vA>5.5&&vA<6.5)c=vec3(1.,.8,.5);
+ else if(vA>6.5&&vA<7.5)c=rand*.8;
+ else if(vA>8.5&&vA<9.5){float v=abs(vD.x/(vD.x+vD.z)-.5),q=(vD.y-vE.x)*.5,e=min(abs(q-.42),abs(q+.42));c=mix(c,warm*(.5+.9*(1.-smoothstep(.1,.2,e))),step(v,.13)*step(.24,min(vD.y,vE.x)));}
+ else if(vA>9.5){vec2 p=vec2((vD.y-vE.x)*.5,vD.x)*mass;float n=floor(p.x/.55),q=fract(p.x/.55)-.5,glas=step(.12,d*mass)*step(.025,abs(fract(p.x/1.1)-.5)*1.1);
+  vec3 i=warm*(.5+.5*vD.x/(vD.x+vD.z));if(h(n+floor(vP.y)*7.+step(0.,vP.x)*31.)>.5)i=mix(i,vec3(.07,.05,.06),person(vec2(q*.55,p.y+.95),n)*.92);c=mix(c,i,glas);}
+ c+=rand*line*(abs(vA-5.)<.5?.3:vA>5.5&&vA<7.5?0.:.9)+rand*exp(-d*7.*mass)*.1;gl_FragColor=vec4(mix(BG,c,pow(fogf(vW),.7)),1.);}`});
+const kanten=(l,c,mass)=>{const m=new THREE.Mesh(ecken(l),wagenMat(c,mass));m.frustumCulled=false;return m};
+// Solids out of such faces: between two outlines with up to six corners, between two rectangles one above the other, and a beam from p to q
+const koerper=(u,o,s=0,k=0)=>[[u,k],[o,k],...u.map((p,i)=>{const n=(i+1)%u.length;return[[p,u[n],o[n],o[i]],Array.isArray(s)?s[i]:s]})];
+const stumpf=(x,z,y0,w0,d0,y1,w1,d1,s=0,k=0)=>{const e=(y,w,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+a*w/2,y,z+b*d/2]);return koerper(e(y0,w0,d0),e(y1,w1,d1),s,k)};
+const balken=(p,q,b)=>{const a=new THREE.Vector3(...p),e=new THREE.Vector3(...q),m=new THREE.Matrix4().lookAt(e,a,new THREE.Vector3(.01,1,.01)).setPosition(a);return stumpf(0,0,0,1,1,1,1,1).map(([f,art])=>[f.map(([x,y,z])=>new THREE.Vector3(x*b,(y-.5)*b,(z+.5)*a.distanceTo(e)).applyMatrix4(m).toArray()),art])};
+const spiegeln=g=>{const s=g.clone();s.scale.y=-1;g.add(s)}; // reflection in the ground
+function tramBau(){const g=new THREE.Group,W=.95,mat=wagenMat(),teile=[];g.userData.wagen=[];
+ for(const s of[1,-1]){const w=new THREE.Group,p=[[.16,.3],[3.72,.3],[3.72,1.12],[3.02,2.52],[.16,2.52]].map(([z,y])=>[z*s,y]),f=[]; // side view of one car
+  for(const x of[-W,W])f.push([p.map(([z,y])=>[x,y,z]),1]);p.forEach(([z,y],i)=>{const [a,b]=p[(i+1)%5];f.push([[[-W,y,z],[W,y,z],[W,b,a],[-W,b,a]],i===1?(s>0?3:4):i===2?2:0])});
+  const k=(x0,x1,y0,y1,z0,z1,art=0)=>{for(const x of[x0,x1])f.push([[[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]],art]);for(const y of[y0,y1])f.push([[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],art]);for(const z of[z0,z1])f.push([[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],art])};
+  k(-.55,.55,2.52,2.72,s*.55,s*1.75);for(const z of[.95,2.75])k(-.72,.72,.06,.3,s*(z-.42),s*(z+.42),5); // box on the roof, bogies
+  const geo=ecken(f);for(const y of[1,-1]){const m=new THREE.Mesh(geo,mat);m.scale.y=y;m.frustumCulled=false;w.add(m)} // with its reflection in the ground
+  const sch=new THREE.Group;sch.position.set(0,2.72,s*2.72);sch.rotation.y=s>0?0:Math.PI;sch.add(kasten([[0,0,0,1.44,.4,.14]],'#5cdcff'));w.add(sch);teile.push(sch);g.userData.wagen.push(w);g.add(w)}
+ const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);for(const sch of teile){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.34),new THREE.MeshBasicMaterial({map:t}));m.position.z=.075;sch.add(m)}g.userData.schild={c,t};
+ const falten=kasten([-.12,0,.12].map(z=>[0,1.4,z,1.6,2.1,.05]),'#2c6a80');g.add(falten);
+ const b=kasten([[0,2.75,-1.15,.5,.06,.7]],'#5cdcff');b.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([-.2,2.78,-.95,-.12,3.1,-1.4,.2,2.78,-.95,.12,3.1,-1.4,-.12,3.1,-1.4,0,3.36,-1.05,.12,3.1,-1.4,0,3.36,-1.05],3)),new THREE.LineBasicMaterial({color:'#5cdcff'})),glimm([quader(0,3.37,-1.05,.95,.035,.05)],AMBER));g.userData.wagen[1].add(b); // the pantograph
+ g.add(scheibe([platte(2,7.5,.2,.01,.02)],'#29e0ff',.07));g.scale.setScalar(WAGEN);return g}
+// Where it goes, in lights above both ends. Folder names never get into photos and videos, so there it only shows arrows
+let schildN='';function zielschild(n){schildN=n;const S=tram?.g?.userData.schild;if(!S)return;const t=kino||!n?'› › ›':n,k=S.c.getContext('2d');if(S.da===t)return;S.da=t;k.fillStyle='#070b10';k.fillRect(0,0,512,128);k.fillStyle='#ffb84d';k.textAlign='center';k.textBaseline='middle';const f=g=>k.font=`600 ${g}px "Chakra Petch",sans-serif`;f(84);let x=t;f(Math.max(52,Math.min(84,84*470/k.measureText(x).width)));while(x.length>2&&k.measureText(x).width>480)x=x.replace(/.…?$/,'…');k.fillText(x,256,68);S.t.needsUpdate=true}
+
+const groesste=o=>[...o.c].sort((a,b)=>b.s-a.s).slice(0,12);
+function umrunde(dt){const {b,g,plan}=kart,x=b.w/2+.75,z=b.d/2+.75,e=[[x,z],[x,-z],[-x,-z],[-x,z],[x,z]],i=Math.min(3,kart.k*4|0),q=kart.k*4-i,p=[e[i][0]+(e[i+1][0]-e[i][0])*q,e[i][1]+(e[i+1][1]-e[i][1])*q];g.position.set(b.x+p[0],.05,b.z+p[1]);g.rotation.y=Math.atan2(e[i+1][0]-e[i][0],e[i+1][1]-e[i][1]);
+ for(const f of plan.children){const u=f.userData,s=sel?.kart===kart.o&&kart.k>=u.ab-.001?1:0;u.auf=calm?s:Math.max(0,Math.min(1,u.auf+(s?dt:-dt)*1.6));f.visible=u.auf>0;u.m.rotation.x=u.auf*u.auf*(3-2*u.auf)*-1.65+Math.PI}}
+function kartiere(o){const b=B.find(b=>b.o===o);if(!b)return;const t=groesste(o),l=o.c.length;kart=HELFER?{o,k:calm?1:0}:null;
+ const c=tafel(`<h2>${tr('Bundled building','Sammelgebäude')}</h2><strong>${num(l)} ${tr('entries','Einträge')}</strong><p>${tr('They were read, they just share a building.','Sie sind eingelesen, sie teilen sich nur ein Gebäude.')} ${size(o.s)}, ${esc(o.p.n)}</p><div class="akt"><button data-w="rein">${tr('Fly in','Hineinfliegen')}</button></div>`+(l>t.length?`<p>${tr(`The ${t.length} biggest:`,`Die ${t.length} größten:`)}</p>`:'')+zeilen(t,(x,i)=>`<button data-i="${i}" style="border-left:5px solid ${col(x)}">${esc(x.n)}<br><small>${size(x.s)}</small></button>`),'#7dffcf');
+ sel.kart=o;c.querySelector('.akt').onclick=e=>{if(e.target.dataset.w)enter(o)};c.querySelector('.hl').onclick=e=>{const x=t[e.target.closest('button')?.dataset.i];if(x)go(x)};
+ if(gl){helferBau();makeLabels();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:1.5,r:Math.max(15,b.h*1.6),p:.8})}}
+function helfe(dt){if(tram)zielschild(schildN);for(const h of HZ)if(h.ziel){const k=Math.max(1,cam.position.distanceTo(h.g.position)*.018/(h.mass[1]*h.g.scale.y));h.ziel.scale.set(h.mass[0]*k,h.mass[1]*k,h.mass[2]*k)} // stay easy to hit from afar
+ for(const h of HZ){if(h.regt>0&&h.tut){h.regt=calm?0:Math.max(0,h.regt-dt*.45);h.tut(h.regt)}}
+ if(kart?.g&&(kart.k<1||kart.plan.children.some(f=>f.visible)||sel?.kart===kart.o)){if(U.grow.value===1)kart.k=Math.min(1,kart.k+dt/11);umrunde(dt)}
+ if(tram?.w)rolleWeiter(dt);if(faehre?.g)faehrt(dt)}
+
+// Where something stands in the city on show: the district of a folder, or its building
+const platzVon=o=>{const d=D.find(d=>d.o===o&&!d.loose);if(d)return{x:d.x+d.w/2,z:d.z+d.d/2};const b=turm(o);return b&&o!==cur?{x:b.x,z:b.z}:null};
+// Closest point on a street, a and b are the junctions on both sides
+function anStrasse(x,z){let r=null,m=1e9;for(const a of nodes)for(const b of a.e){const l=weit(a,b)||1,u=[(b.x-a.x)/l,(b.z-a.z)/l],k=Math.max(0,Math.min(l,(x-a.x)*u[0]+(z-a.z)*u[1])),p={x:a.x+u[0]*k,z:a.z+u[1]*k,a,b},d=weit(p,{x,z});if(d<m){m=d;r=p}}return r}
+// Shortest way along the streets
+function fahrweg(p,q){if(p.a===q.a&&p.b===q.b||p.a===q.b&&p.b===q.a)return[p,q];const k=new Map([[p.a,weit(p,p.a)],[p.b,weit(p,p.b)]]),her=new Map,zu=new Set;
+ for(;;){let n=null;for(const [m,s] of k)if(!zu.has(m)&&!(s>=k.get(n)))n=m;if(!n)return null;zu.add(n);if(zu.has(q.a)&&zu.has(q.b))break;for(const m of n.e){const s=k.get(n)+weit(n,m);if(!(s>=k.get(m))){k.set(m,s);her.set(m,n)}}}
+ let n=k.get(q.a)+weit(q,q.a)<k.get(q.b)+weit(q,q.b)?q.a:q.b;const w=[q];for(;n;n=her.get(n))w.unshift(n);return[p,...w]}
+
+// The log of the scan: not read is not empty
+const grund=c=>c==='denied'?tr('Access denied','Zugriff verweigert'):String(c).startsWith('failed:')?tr('Error: ','Fehler: ')+c.slice(7):text(c);
+function tafel(html,c='#29e0ff'){const k=wachkarte(cur,html);k.style.setProperty('--c',c);return k}
+const zeilen=(l,f)=>`<div class="rat hl">${l.map(f).join('')}</div>`;
+function protokoll(){const l=fehlt(),S=SC?.stats||{},n=Math.max(l.length,S.denied||0),mehr=[S.links?tr(`${num(S.links)} links were not followed.`,`${num(S.links)} Verknüpfungen wurden nicht verfolgt.`):'',S.cloud?tr(`${num(S.cloud)} files are in the cloud only and count as 0 bytes.`,`${num(S.cloud)} Dateien liegen nur in der Cloud und zählen mit 0 Byte.`):''].filter(Boolean).join(' ');
+ const c=tafel(`<h2>${tr('Log of the scan','Scanprotokoll')}</h2>`+(!SC?`<p>${tr('These folders are invented. The log comes with your own scan.','Diese Ordner sind erfunden. Das Protokoll kommt mit deinem eigenen Scan.')}</p>`:!SC.missed?`<p>${tr('This scan does not have a log yet. Scan again and it does.','Dieser Scan hat noch kein Protokoll. Nach dem nächsten Einlesen ist es da.')}${n?' '+tr(`${num(n)} entries could not be read.`,`${num(n)} Einträge waren nicht lesbar.`):''}</p>`:!n?`<p>${tr('No read error was logged.','Es wurde kein Lesefehler protokolliert.')}</p>`
+  :`<strong>${wieViele()}</strong><p>${tr('Not read does not mean empty. Their size is unknown and missing in the city.','Nicht eingelesen heißt nicht leer. Ihre Größe ist unbekannt und fehlt in der Stadt.')}</p>`+zeilen(l.slice(0,60),([p,w,teil],i)=>`<button data-i="${i}">${esc(p.replace(/\\$/,'').split('\\').pop()||p)}<br><small>${esc(grund(w))}${teil?tr(', partly read',', zum Teil gelesen'):''}. ${esc(p)}</small></button>`)+(n>Math.min(60,l.length)?`<p>${tr(`${num(n-Math.min(60,l.length))} more`,`${num(n-Math.min(60,l.length))} weitere`)}</p>`:''))+(mehr?`<p>${mehr}</p>`:''),'#ffc27a');
+ c.querySelector('.hl')?.addEventListener('click',e=>{const p=l[e.target.closest('button')?.dataset.i]?.[0];if(!p)return;let q=p,o=finde(q);while(!o&&q.includes('\\')){q=q.slice(0,q.lastIndexOf('\\'));o=finde(q)||finde(q+'\\')}if(o)go(o)})}
+function ungelesen(o){sel=B.find(b=>b.o===o)||null;const b=sel;light();draw();const w=fehlt().find(m=>m[0]===path(o));const c=wachkarte(o,`<h2>${esc(o.n)}</h2><strong>${tr('Not checked','Nicht geprüft')}</strong><p>${w?esc(grund(w[1]))+'. ':''}${tr('Datropolis could not look into this folder. That does not mean it is empty.','Datropolis konnte nicht in diesen Ordner schauen. Das heißt nicht, dass er leer ist.')}</p>${o.was?`<p>${tr(`When it could still be read it had ${size(o.was)}.`,`Als er noch lesbar war, hatte er ${size(o.was)}.`)}</p>`:''}<p>${esc(path(o))}</p>`);c.style.setProperty('--c','#ffc27a');if(b&&!tour)Object.assign(G2,{x:b.x,z:b.z,y:2,r:30,p:.5})}
+
+// New file extensions compared with the other scan. A click searches for them
+function endKarte(){const l=endungen();const c=tafel(`<h2>${tr('New extensions','Neue Endungen')}</h2>`+(!DIFF?`<p>${tr('There is no older scan to compare with yet. Scan the same folder again later.','Es gibt noch keinen älteren Scan zum Vergleichen. Lies denselben Ordner später noch einmal ein.')}</p>`
+  :!DIFF.ext?`<p>${DIFF.ext===null?tr('The older scan does not know all file names, so nothing can be said about extensions.','Der ältere Scan kennt nicht alle Dateinamen, über Endungen lässt sich deshalb nichts sagen.'):tr('This comparison was made without extensions. Scan again and they are there.','Dieser Vergleich entstand noch ohne Endungen. Nach dem nächsten Einlesen sind sie da.')}</p>`
+  :`<p>${tr(`Not there in the scan of ${wann(DIFF.since)}. New in the scan does not mean new on the computer.`,`Im Scan vom ${wann(DIFF.since)} noch nicht dabei. Neu im Scan heißt nicht neu auf dem Rechner.`)}</p>`+(l.length?zeilen(l.slice(0,40),([e,n],i)=>`<button data-i="${i}">.${esc(e)}<br><small>${n===1?tr('1 file','1 Datei'):num(n)+tr(' files',' Dateien')}</small></button>`):`<p>${tr('No extension is new.','Keine Endung ist neu.')}</p>`))+(SC?`<div class="akt"><button data-w="st">${tr('Choose other scan','Anderen Scan wählen')}</button></div>`:''),'#7fe9ff');
+ c.querySelector('.hl')?.addEventListener('click',e=>{const x=l[e.target.closest('button')?.dataset.i];if(!x)return;sel=null;card();seite();filt=typ='';$('#q').value=q='*.'+x[0];light();draw();$('#list').scrollTop=0});
+ const a=c.querySelector('.akt');if(a)a.onclick=()=>fahrplanKarte()}
+
+// The tram: stops are kept paths. A click goes there at once, "Ride along" takes the camera through the streets first
+const haltName=p=>p.replace(/\\$/,'').split(SEP).pop(),merkHalte=()=>{if(HELF)ruf('/stops/save',{stops:halte0}).catch(c=>melde(text(c)));if(gl){helferBau();makeLabels()}};const unerreicht=new Set;
+function tramKarte(){const hier=echt(cur),p=path(hier),da=halte0.includes(p),c=tafel(`<h2>${tr('District tram','Vierteltram')}</h2>`+(halte0.length?zeilen(halte0,(p,i)=>{const o=finde(p),mit=HELFER&&!calm&&o&&o!==cur&&platzVon(o);return`<div class="reihe"><button data-i="${i}" title="${esc(p)}">${esc(haltName(p))}<br><small>${o?size(o.s):unerreicht.has(p)?tr('cannot be reached','nicht erreichbar'):o===null?tr('no longer there','nicht mehr da'):tr('in another scan, a click scans it','in einem anderen Scan, ein Klick liest ihn ein')}</small></button>${mit?`<button data-m="${i}" aria-label="${esc(tr(`Ride along to ${haltName(p)}`,`Mitfahren zu ${haltName(p)}`))}" title="${tr('Ride along','Mitfahren')}">▶</button>`:''}<button data-x="${i}" aria-label="${esc(tr(`Remove stop ${haltName(p)}`,`Haltestelle ${haltName(p)} entfernen`))}">×</button></div>`})
+  :`<p>${tr('No stops yet. Go into a folder you need often and make it one.','Noch keine Haltestelle. Geh in einen Ordner, den du oft brauchst, und mach ihn zu einer.')}</p>`)+(da?'':`<div class="akt"><button data-w="neu">${esc(tr(`Stop at “${hier.n}”`,`Haltestelle bei „${hier.n}“`))}</button></div>`),'#d99a55');
+ const a=c.querySelector('.akt');if(a)a.onclick=e=>{if(!e.target.dataset.w)return;halte0=[...halte0,p];merkHalte();tramKarte()};
+ c.querySelector('.hl')?.addEventListener('click',e=>{const {i,m,x}=e.target.closest('button')?.dataset||{};if(x!==undefined){halte0=halte0.filter((_,j)=>j!=x);merkHalte();return tramKarte()}
+  if(m!==undefined){const o=finde(halte0[m]);sel=null;card();light();draw();if(!faehrtNach(o,true))go(o);return}if(i===undefined)return;const p=halte0[i],o=finde(p);if(o){sel=null;card();if(o===cur)home();else go(o)}else if(o===undefined&&HELF){melde(tr('Reading ...','Lese ein ...'));ruf('/scan',{path:p}).then(()=>location.reload(),c=>{if(c==='nofolder')unerreicht.add(p);tramKarte();melde(text(c))})}else melde(tr('No longer there','Gibt es nicht mehr'))})}
+// Two fine rails along a way of points
+function schienen(w){const P=[],I=[],b=.02;w.forEach((p,i)=>{const a=w[Math.max(0,i-1)],e=w[Math.min(w.length-1,i+1)],l=weit(a,e)||1,x=(e.z-a.z)/l,z=-(e.x-a.x)/l;for(const o of[-.4-b,-.4+b,.4-b,.4+b])P.push(p.x+x*o,.035,p.z+z*o);if(i)for(const k of[0,2]){const n=i*4+k;I.push(n-4,n-3,n,n-3,n+1,n)}});
+ const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#8a6434',side:THREE.DoubleSide}))}
+// Round corners, so that the joint has a curve to bend in
+function kurven(l){const r=[l[0]];for(let i=1;i<l.length-1;i++){const a=l[i-1],b=l[i],c=l[i+1],u=weit(a,b),v=weit(b,c),k=Math.min(2.2,u*.48,v*.48),p=[b.x+(a.x-b.x)*k/u,b.z+(a.z-b.z)*k/u],q=[b.x+(c.x-b.x)*k/v,b.z+(c.z-b.z)*k/v];for(let j=0;j<=8;j++){const t=j/8,f=(1-t)**2,g=2*t*(1-t),h=t*t;r.push({x:p[0]*f+b.x*g+q[0]*h,z:p[1]*f+b.z*g+q[1]*h})}}r.push(l.at(-1));return r.filter((p,i)=>!i||weit(p,r[i-1])>.01)}
+const HALB=2.2; // half a tram
+function faehrtNach(o,mit){const e=o&&platzVon(o);if(!tram||!e||!nodes.length)return false;const g=tram.g,s=g.position,ziel=anStrasse(e.x,e.z);let gut=null;
+ for(const v of[1,-1]){const x=Math.sin(g.rotation.y)*HALB*v,z=Math.cos(g.rotation.y)*HALB*v,a={x:s.x+x,z:s.z+z},w=fahrweg(anStrasse(a.x,a.z),ziel);if(!w)continue; // it can drive both ways
+  const l=[{x:s.x-x,z:s.z-z},{x:s.x,z:s.z},a,...w].filter((p,i,q)=>!i||weit(p,q[i-1])>.05).filter((p,i,q)=>!i||i===q.length-1||Math.abs((p.x-q[i-1].x)*(q[i+1].z-p.z)-(p.z-q[i-1].z)*(q[i+1].x-p.x))>.001||(p.x-q[i-1].x)*(q[i+1].x-p.x)+(p.z-q[i-1].z)*(q[i+1].z-p.z)<0);let n=0;for(let i=1;i<l.length;i++)n+=weit(l[i-1],l[i]);if(!gut||n<gut.n)gut={l,n,v}}
+ if(!gut)return false;const l=kurven(gut.l);let n=0;for(let i=1;i<l.length;i++)n+=weit(l[i-1],l[i]);if(gut.v<0)g.rotation.y+=Math.PI;
+ Object.assign(tram,{w:l,n:n-HALB*.5,k:HALB,nach:o,mit,ort:cur});if(tram.n<=HALB){tram.w=null;return false}werfWeg(tram.gleis);tram.gleis?.removeFromParent();helfG.add(tram.gleis=schienen(l));zielschild(o.n);return true}
+function rolleWeiter(dt){const t=tram,g=t.g;if(calm){t.w=null;return}if(P.size&&moved>6||keys.size||tour||sel)t.mit=false;
+ const v=Math.max(9,t.n/9)*Math.min(1,.25+(t.k-HALB)*.15,.2+(t.n-t.k)*.12);t.k+=v*dt;const ort=k=>{let i=1;for(;i<t.w.length-1&&k>weit(t.w[i-1],t.w[i]);i++)k-=weit(t.w[i-1],t.w[i]);const a=t.w[i-1],b=t.w[i],q=Math.max(0,Math.min(1,k/(weit(a,b)||1)));return{x:a.x+(b.x-a.x)*q,z:a.z+(b.z-a.z)*q}};
+ const vorn=ort(t.k+HALB),m=ort(t.k),hint=ort(t.k-HALB),[a,b]=g.userData.wagen,ri=(p,q)=>Math.atan2(p.x-q.x,p.z-q.z);g.position.set(m.x,.05,m.z);g.rotation.y=ri(vorn,hint);a.rotation.y=ri(vorn,m)-g.rotation.y;b.rotation.y=ri(m,hint)-g.rotation.y; // both cars hang on the joint
+ if(t.mit){const a=g.rotation.y+Math.PI-.5-G2.a;Object.assign(G2,{x:g.position.x,z:g.position.z,y:1,r:8.5,p:.36});G2.a+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*1.6))}
+ if(t.k>=t.n){t.w=null;if(t.mit){t.mit=false;go(t.nach)}}}
+
+// The chronicle ferry: only comes when it is called. Its two landings are the scan of today and an older one, the crossing switches "Growth" on or off
+const ANLEGER=13,anleger=k=>rand()+ANLEGER*(k+.5);
+function faehrBau(){const g=new THREE.Group,c='#7fe9ff',hx=(q,y)=>[[0,-5.4],[2.2,-3.2],[2.2,3.2],[0,5.4],[-2.2,3.2],[-2.2,-3.2]].map(([x,z])=>[x*q,y,z*q]);
+ g.add(kanten([...koerper(hx(.8,-.1),hx(1,1.15)),...koerper(hx(1.02,.86),hx(1.03,.92),6,5),...stumpf(0,0,1.15,3.2,6.6,2.55,2.9,6,10),...stumpf(0,0,2.55,3.3,6.8,2.66,3.2,6.6),...stumpf(0,0,2.66,1.9,2.6,3.7,1.5,1.9,10),...stumpf(0,0,3.7,1.8,2.3,3.78,1.7,2.2),...balken([0,3.78,-.6],[0,4.9,-.6],.07),...stumpf(0,-.6,4.9,.22,.22,5.08,.22,.22,6,6)],c,1),scheibe([1.3,1.6].map(q=>ecken([[hx(q,.03),0]])),c,.1));
+ for(const k of[0,1]){const f=k?'#b48cff':c,t=glas(quader(0,0,0,3.6,2.3,.05),f,.08),z=[];[.5,.9,.7,1.5,1.1,.6,k?0:1.2,k?.4:.8].forEach((h,i)=>h&&z.push(quader(-1.4+i*.4,-.95+h/2,.05,.28,h,.02)));t.add(glimm(z,f));t.position.set((k-.5)*4.4,6.4,0);t.rotation.y=(k?-1:1)*.2;g.add(t)} // two pictures of the city, today on the side of today
+ const h=stellAuf(g,anleger(faehre.k),KAI+10.5,[4.6,4.2,11],tr('Chronicle ferry','Chronikfähre'),'',c,()=>setzUeber(),true);h.schild=()=>[esc(tr('Chronicle ferry','Chronikfähre')),'d',c,anleger(.5),8.2,KAI+10.5,()=>setzUeber(),null,null,()=>1];faehre.g=g;
+ for(const k of[0,1]){const t=k?DIFF?.since:SC?.time;if(t)HZ.push({ziel:null,klick:()=>setzUeber(k),wichtig:true,schild:()=>[(k?'':tr('Today','Heute')+' ')+`<small>${wann(t)}</small>`,'',c,anleger(k),1.6,KAI+1,()=>setzUeber(k),null,null,()=>1]})}
+ faehrt(0)}
+function faehrt(dt){const f=faehre,z=f.nach=filt==='mehr'?1:0,da=z||sel?.faehre?1:0;f.an=calm?da:Math.max(0,Math.min(1,f.an+(da?dt:-dt)/3));if(dt&&!da&&!f.an){faehre=null;kai();helferBau();makeLabels();return} // nobody needs it any more
+ f.k=calm?z:f.k+(z-f.k)*(1-Math.exp(-dt*1.4));if(Math.abs(z-f.k)<.002)f.k=z;f.g.position.set(anleger(f.k),.3+(calm?0:Math.sin(U.t.value*.8)*.06),KAI+10.5+(1-f.an)**2*70+Math.sin(f.k*Math.PI)*5);if(f.an<1||f.k!==z)HF.faehrt=true}
+function setzUeber(k=filt==='mehr'?0:1){filt=k&&DIFF?'mehr':'';light();draw();fahrplanKarte(true)}
+function rufFaehre(){if(faehre||!HF.an||!DIFF||!gl)return;faehre={k:filt==='mehr'?1:0,an:0,g:null};kai();if(HELFER)helferBau();else faehre=null,kai();makeLabels()}
+async function fahrplanKarte(da){if(!SC||!HELF)return void tafel(`<h2>${tr('Compare scans','Scans vergleichen')}</h2><p>${tr('This works with your own folders, from the second scan on.','Das geht mit deinen eigenen Ordnern, ab dem zweiten Einlesen.')}</p>`);
+ if(!staende)try{staende=await ruf('/scans')}catch(c){return melde(text(c))}
+ rufFaehre();const alt=staende.slice(1),c=tafel(`<h2>${tr('Compare scans','Scans vergleichen')}</h2><p>${tr('City as of ','Stadt vom ')+wann(SC.time)}${DIFF?tr(', compared with ',', verglichen mit ')+wann(DIFF.since):''}. ${tr('These are scans, not versions of your files. Nothing can be restored from them.','Das sind Messstände, keine Dateiversionen. Wiederherstellen lässt sich daraus nichts.')}</p>`
+  +(DIFF?`<div class="akt"><button data-w="hin">${filt==='mehr'?tr('Back to today','Zurück zu heute'):tr('Show growth','Wachstum zeigen')}</button></div>`:'')+(alt.length?zeilen(alt,(t,i)=>`<button data-i="${i}">${wann(t)}${t===DIFF?.since?`<br><small>${tr('is being compared','wird gerade verglichen')}</small>`:''}</button>`):`<p>${tr('Older scans are kept from now on, the last six of every folder.','Ältere Scans werden ab jetzt aufgehoben, die letzten sechs von jedem Ordner.')}</p>`),'#7fe9ff');
+ sel.faehre=true;const a=c.querySelector('.akt');if(a)a.onclick=e=>{if(e.target.dataset.w)setzUeber(filt==='mehr'?0:1)};
+ c.querySelector('.hl')?.addEventListener('click',async e=>{const t=alt[e.target.closest('button')?.dataset.i];if(!t)return;if(t===DIFF?.since)return setzUeber(1);melde(tr('Comparing ...','Vergleiche ...'));try{await ruf('/compare',{time:t});merk('vergleich',1);merk('ort',names(cur));location.reload()}catch(c){melde(text(c))}});
+ if(faehre&&HELFER&&!da)Object.assign(G2,{x:anleger(.5),z:KAI+8,y:2,r:52,p:.5,a:HOME.a-.4+Math.PI*2*Math.round((C.a-HOME.a)/Math.PI/2)})}
+
+// Where the copies of one file lie: the folder they have in common and all places, as a card
+function fundorte(x,s){const w=x.map(o=>names(o.p)),g=[];for(let i=0;w.every(n=>i<n.length&&n[i]===w[0][i]);i++)g.push(w[0][i]);let e=x[0].p;while(e&&names(e).length>g.length)e=e.p;const m=new Map;for(const o of x)m.set(o.p,[...m.get(o.p)||[],o]);const l=[...m];
+ const c=tafel(`<h2>${tr('Same content','Gleicher Inhalt')}</h2><strong>${num(x.length)} × ${size(s)}</strong>`+(e?`<p>${l.length===1?tr('All copies lie in this folder:','Alle Kopien liegen in diesem Ordner:'):tr(`In ${num(l.length)} folders, all of them below:`,`In ${num(l.length)} Ordnern, alle unterhalb von:`)}</p><div class="akt"><button data-w="hin">${esc(path(e))}</button></div>`:'')+zeilen(l,([p,k],i)=>`<button data-i="${i}">${esc(e?path(p).slice(path(e).replace(/\\$/,'').length+1)||p.n:path(p))}<br><small>${k.map(o=>esc(o.n)).join('<br>')}</small></button>`),col(x[0]));
+ if(e)c.querySelector('.akt').onclick=v=>{if(v.target.dataset.w)go(e)};c.querySelector('.hl').onclick=v=>{const o=l[v.target.closest('button')?.dataset.i]?.[1][0];if(o)go(o)}}
+
+// Everything in one place
+function helferKarte(){const s=B.filter(b=>b.o.virt),l=[[tr('Log of the scan','Scanprotokoll'),tr('Scan master','Scanmeisterin'),wieViele(),protokoll],[tr('New extensions','Neue Endungen'),tr('Register pilot','Registerlotse'),neuEnd(),endKarte],[tr('My stops','Meine Haltestellen'),tr('District tram','Vierteltram'),halte0.length?num(halte0.length):'',tramKarte],[tr('Compare scans','Scans vergleichen'),tr('Chronicle ferry','Chronikfähre'),DIFF?tr('with ','mit ')+wann(DIFF.since):'',()=>fahrplanKarte()]];
+ if(s.length)l.push([tr('Bundled buildings','Sammelgebäude'),tr('Edge mapper','Randkartierer'),tr(`${num(s.reduce((a,b)=>a+b.o.c.length,0))} entries`,`${num(s.reduce((a,b)=>a+b.o.c.length,0))} Einträge`),()=>{const c=tafel(`<h2>${tr('Bundled buildings','Sammelgebäude')}</h2><p>${tr('These entries were read, they just share a building.','Diese Einträge sind eingelesen, sie teilen sich nur ein Gebäude.')}</p>`+zeilen(s,(b,i)=>`<button data-i="${i}">${esc(b.o.p.n)}<br><small>${esc(b.o.n)}, ${size(b.o.s)}</small></button>`),'#7dffcf');c.querySelector('.hl').onclick=e=>{const b=s[e.target.closest('button')?.dataset.i];if(b)kartiere(b.o)}}]);
+ const c=tafel(`<h2>${tr('Helpers','Helfer')}</h2>`+zeilen(l,([t,f,z],i)=>`<button data-i="${i}">${t}<br><small>${f}${z?', '+esc(z):''}</small></button>`));c.querySelector('.hl').onclick=e=>l[e.target.closest('button')?.dataset.i]?.[3]()}
 
 // ---------- The people ----------
 // Every figure is a program that is running right now, the biggest ones by memory. One appears when a program starts and dissolves into light when it ends.
@@ -535,7 +790,7 @@ function ankunft(l){if(!SC||LIVE)return;let neu=false;
  if(umbau&&!tour&&!P.size&&!busy&&!druck&&!cur.virt&&performance.now()>neuBau&&ruht())baue();else if(neu){schein();makeLabels()}}
 const ruht=()=>!keys.size&&Math.hypot(G2.x-C.x,G2.y-C.y,G2.z-C.z,G2.r-C.r)<.5&&Math.abs(G2.a-C.a)+Math.abs(G2.p-C.p)<.01; // rebuilding while the picture moves would show as a jerk
 // Builds the city again around the camera and the people
-function baue(){umbau=false;const t=performance.now(),f=new Map(B.map(b=>[b.o,b.f??1])),s=sel&&sel!==EL&&!sel.o.leut?sel.o:null,wo=[...leute.values()].map(p=>[p,p.g.position.x,p.g.position.z,p.r]),y=$('#list').scrollTop,frisch=new Set([...neue.values()].map(e=>e.o));
+function baue(){umbau=false;const t=performance.now(),f=new Map(B.map(b=>[b.o,b.f??1])),s=sel&&sel!==EL&&!sel.o.leut&&!sel.wache?sel.o:null,wo=[...leute.values()].map(p=>[p,p.g.position.x,p.g.position.z,p.r]),y=$('#list').scrollTop,frisch=new Set([...neue.values()].map(e=>e.o));
  plan();vorschau();for(const b of B)b.f=f.get(b.o)??(frisch.has(b.o)&&!calm?.02:b.ziel); // a new tower grows out of the ground
  if(s){sel=B.find(b=>b.o===s)||null;if(!sel)card()}hov=null;buildScene();makeLabels();
  for(const [p,x,z,r] of wo){let n=null;for(const w of gehwege){p.weg=w;p.s=auf(w,x,z);stehe(p,0);const d=weit(p.g.position,{x,z});if(!n||d<n.d)n={d,w,s:p.s}}if(n){p.weg=n.w;p.s=n.s;p.r=r;stehe(p,0);ziel(p)}}
@@ -560,7 +815,7 @@ function plan(){
  if(loose.length)zones.push({o:cur,kids:loose,loose:true});
  const frisch=new Set([...neue.values()].map(e=>e.o));
  for(const z of zones){z.s=z.kids.reduce((a,x)=>a+x.s,0);
-  let l=z.kids;if(l.length>CAP&&frisch.size)l=[...l.filter(x=>frisch.has(x)).reverse(),...l.filter(x=>!frisch.has(x))]; // whatever just arrived gets its own tower
+  let l=z.kids;const zu=new Set(l.filter(offenbar).slice(0,3)),vorn=x=>frisch.has(x)||zu.has(x);if(l.length>CAP&&(frisch.size||zu.size))l=[...l.filter(vorn).reverse(),...l.filter(x=>!vorn(x))]; // whatever just arrived gets its own tower, and so do a few folders that could not be read
   z.show=l.slice(0,CAP);const rest=l.slice(CAP);
   if(rest.length)z.show.push(sammel(rest,z.o))}
  const mx=Math.max(1,...zones.map(z=>z.s));
@@ -589,7 +844,7 @@ function plan(){
  for(let i=0;i<6;i++)for(const n of all)for(const m of n.e)n.hot=Math.max(n.hot,m.hot*.75);
 }
 // Preview: the plan stays, marked buildings sink into the ground and folders shrink by what is marked inside them
-let ohne=false,sinkt=false,tipps=false,zwill=false;
+let ohne=false,sinkt=false,tipps=false,zwill=false,KORB=APP?.recycle===true,korb=null; // korb: see "Into the Recycle Bin"
 function setze(b,l,i){const h=Math.max(b.h*(b.f??1),.03);M.makeScale(Math.max(b.w*l[0],.16),h*l[2],Math.max(b.d*l[0],.16)).setPosition(b.x,h*l[1],b.z);mesh.setMatrixAt(i,M)}
 function bleibt(o){if(gemerkt(o))return 0;if(!o.c||!M0.size)return o.s;if(o.virt)return o.c.reduce((a,x)=>a+bleibt(x),0);const p=path(o).replace(/\\$/,'')+SEP;let s=o.s;for(const e of M0.values())if(e.p.startsWith(p)&&finde(e.p))s-=e.s;return Math.max(0,s)}
 function vorschau(){for(const b of B){if(zeit!==null){b.ziel=damals(b);continue}const s=ohne?bleibt(b.o):b.o.s;b.ziel=ohne&&s<=0&&(b.o.s>0||gemerkt(b.o))?0:s===b.o.s?1:hoch(s,b.top)/b.h}sinkt=true}
@@ -669,19 +924,20 @@ function buildScene(){
 const DIFF=SC?.diff,wann=t=>new Date(t).toLocaleString(LOC,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 // What disappeared below the current folder since the last scan: [names from here on, bytes, type]
 function weg(){if(!DIFF||cur.virt)return[];const w=names(cur);return DIFF.gone.filter(([p])=>p.length>w.length&&w.every((n,i)=>n===p[i])).map(([p,s,t])=>[p.slice(w.length),s,t])}
-// Once after a scan everything that is gone stands there again for a second and falls apart into cubes of light. The button "Growth" shows it again
-let staub=null;const stGeo=new THREE.BoxGeometry(1,1,1);
+// Once after a scan the outline of everything that is gone stands there again and sinks slowly into the ground. The button "Growth" shows it again
+let staub=null;
 function zerfalle(einmal){if(!gl||calm||staub)return;const l=weg().slice(0,24);if(!l.length)return;
- if(einmal)try{if(localStorage.zerfallen===String(SC.time))return;localStorage.zerfallen=SC.time}catch(e){return}
- const top=B[0]?.top||1e9,O=[],R=[],K=[],k=new THREE.Color;
+ if(einmal)try{const k=SC.time+'-'+DIFF.since;if(localStorage.zerfallen===k)return;localStorage.zerfallen=k}catch(e){return}
+ const top=B[0]?.top||1e9,an=new Map,P=[],H=[],K=[],k=new THREE.Color;
  for(const [w,s,t] of l){let o=cur,b=null,d=null;for(const n of w.slice(0,-1)){o=o.c?.find(x=>x.c&&x.n===n);if(!o)break;d??=D.find(d=>d.o===o);b=B.find(b=>b.o===o)||b}
-  d??=D.find(d=>d.loose)||D[Math.random()*D.length|0]||{x:-5,z:-5,w:10,d:10};const x=b?b.x:d.x+d.w*(.15+.7*Math.random()),z=b?b.z:d.z+d.d*(.15+.7*Math.random()),y=b?b.h:0,h=Math.min(22,hoch(s,top)),q=.7,n=Math.ceil(h/q);k.set(t?T[t][1]:'#e6f8ff');
-  for(let i=0;i<n*9;i++){O.push(x+(i%3-1)*q,y+(Math.floor(i/9)+.5)*q,z+(Math.floor(i/3)%3-1)*q,1-Math.floor(i/9)/n);R.push(Math.random(),Math.random(),Math.random());K.push(k.r,k.g,k.b)}}
- const g=new THREE.InstancedBufferGeometry;g.index=stGeo.index;g.setAttribute('position',stGeo.attributes.position);g.instanceCount=O.length/4;
- g.setAttribute('o',new THREE.InstancedBufferAttribute(new Float32Array(O),4));g.setAttribute('r',new THREE.InstancedBufferAttribute(new Float32Array(R),3));g.setAttribute('c',new THREE.InstancedBufferAttribute(new Float32Array(K),3));
- staub=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{fs:U.fs,z:{value:einmal?-2.5:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:'attribute vec4 o;attribute vec3 r,c;uniform float z;varying vec3 vC,vW;void main(){float k=clamp((z-1.2-o.w*2.2-r.x*.5)/2.2,0.,1.),a=k*(2.+r.y*6.);vec3 p=position*.62*(1.-k*k);p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;p+=o.xyz+vec3(r.x-.5,r.y*1.4,r.z-.5)*k*9.;vC=c*(.45+.9*k)*(1.-k)*smoothstep(0.,.5,z);vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-  fragmentShader:`varying vec3 vC,vW;${FOG}void main(){gl_FragColor=vec4(vC*fogf(vW),1.);}`}));staub.frustumCulled=false;staub.renderOrder=5;staub.userData.o=cur;scene.add(staub)}
+  if(b){const e=an.get(b);if(e)e.s+=s;else an.set(b,{x:b.x,z:b.z,w:b.w+.5,d:b.d+.5,s:b.o.s+s,c:col(b.o)});continue} // it was inside this building
+  d??=D.find(d=>d.loose)||D[Math.random()*D.length|0]||{x:-5,z:-5,w:10,d:10};const q=Math.max(1.4,Math.min(4,Math.min(d.w,d.d)*.16));
+  an.set(w,{x:d.x+d.w*(.15+.7*Math.random()),z:d.z+d.d*(.15+.7*Math.random()),w:q,d:q,s,c:t?T[t][1]:'#e6f8ff'})}
+ for(const e of an.values()){const h=Math.min(42,hoch(e.s,top))+.3;k.set(e.c).lerp(new THREE.Color('#fff'),.35);const g=new THREE.EdgesGeometry(boxGeo),A=g.attributes.position;g.dispose();for(let i=0;i<A.count;i++){P.push(e.x+A.getX(i)*e.w,A.getY(i)*h,e.z+A.getZ(i)*e.d);H.push(h);K.push(k.r,k.g,k.b)}}
+ const g=new THREE.BufferGeometry,f=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));f('position',P,3);f('h',H,1);f('c',K,3);
+ staub=new THREE.LineSegments(g,new THREE.ShaderMaterial({uniforms:{fs:U.fs,z:{value:einmal?-2.5:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'attribute float h;attribute vec3 c;uniform float z;varying vec3 vC,vW;void main(){float k=clamp((z-1.2)/5.,0.,1.);vec3 p=position;p.y-=h*1.02*k*k*(3.-2.*k);vC=c*smoothstep(0.,.6,z);vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader:`varying vec3 vC,vW;${FOG}void main(){if(vW.y<0.)discard;gl_FragColor=vec4(vC*fogf(vW),1.);}`}));staub.frustumCulled=false;staub.renderOrder=5;staub.userData.o=cur;scene.add(staub)}
 // Time travel: how much of every building was already there. The dates are those of the last change, so this is what is left from back then
 const ZN=120;let zeit=null,zlauf=false,spanne=0;
 const stufe=a=>Math.max(0,Math.min(ZN,Math.ceil(ZN*(1-a/spanne))));
@@ -699,12 +955,15 @@ $('#zlos').onclick=()=>{zlauf=!zlauf;setzeZeit(zlauf&&zeit>=ZN?0:zeit)};
 $('#zregler').oninput=e=>{zlauf=false;setzeZeit(+e.target.value)};$('#zregler').onchange=e=>e.target.blur();
 // Small things made of boxes [x, y, z, width, height, depth], dark with bright edges
 let KLEIN=WUNSCH.KLEIN&&!ANALYSE,ROHR=WUNSCH.ROHR&&!ANALYSE,WOLKE=APP?.cloud!==false,zier=null,kraene=[],baggers=[],rohre=[],tauben=null,maeuse=null,angeleuchtet=null;
-const kasten=(l,c)=>{const f=[],k=[];for(const [x,y,z,w,h,d] of l){const b=new THREE.BoxGeometry(w,h,d).translate(x,y,z);f.push(...b.toNonIndexed().attributes.position.array);k.push(...new THREE.EdgesGeometry(b).attributes.position.array)}
+const kasten=(l,c)=>{const f=[],k=[];for(const q of l){const [x,y,z,w,h,d]=q.isBufferGeometry?[]:q,b=q.isBufferGeometry?q:new THREE.BoxGeometry(w,h,d).translate(x,y,z);f.push(...(b.index?b.toNonIndexed():b).attributes.position.array);k.push(...new THREE.EdgesGeometry(b).attributes.position.array)}
  const g=new THREE.Group,geo=a=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.add(new THREE.Mesh(geo(f),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(.1),polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})),new THREE.LineSegments(geo(k),new THREE.LineBasicMaterial({color:c})));return g};
 const werfWeg=g=>{if(!g)return;scene.remove(g);g.traverse(o=>{o.geometry?.dispose();if(o.material)entsorge(o.material);if(o.isInstancedMesh)o.dispose()})};
 const platzda=()=>cur===root&&SC?.stats?.free>0&&SC.stats.used>0;
-function schmuck(){werfWeg(zier);zier=new THREE.Group;kraene=[];rohre=[];tauben=maeuse=null;scene.add(zier);bagger();waechter();
+function schmuck(){werfWeg(zier);zier=new THREE.Group;kraene=[];rohre=[];tauben=maeuse=null;scene.add(zier);bagger();waechter();helferBau();
  if(zeit!==null)return;
+ // Folders that could not be read: a dashed outline, as high as the folder was when it could still be read
+ {const P=[];for(const b of B){if(!offenbar(b.o))continue;const h=b.zu=Math.max(4,Math.min(42,b.o.was?hoch(b.o.was,b.top):0)),g=new THREE.EdgesGeometry(boxGeo),A=g.attributes.position;g.dispose();for(let i=0;i<A.count;i++)P.push(b.x+A.getX(i)*(b.w+.5),A.getY(i)*h+.03,b.z+A.getZ(i)*(b.d+.5))}
+  if(P.length){const m=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(P,3)),new THREE.LineDashedMaterial({color:'#ffc27a',dashSize:.45,gapSize:.3}));m.computeLineDistances();m.renderOrder=3;zier.add(m)}}
  if(WOLKE){const P=[],K=[],k=new THREE.Color;for(const b of B){if(!(b.o.o>0))continue;const h=Math.min(42,hoch(b.o.s+b.o.o,b.top));if(h<b.h+.2)continue;k.set(col(b.o)).multiplyScalar(.6);const x=b.w/2,z=b.d/2,e=[[-x,-z],[x,-z],[x,z],[-x,z]];
    for(let i=0;i<4;i++){const [u,v]=e[i],[s,t]=e[(i+1)%4];for(const c of[[u,b.h,v],[u,h,v],[u,h,v],[s,h,t]]){P.push(b.x+c[0],c[1],b.z+c[2]);K.push(k.r,k.g,k.b)}}}
   if(P.length){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8}));m.renderOrder=3;zier.add(m)}}
@@ -784,11 +1043,16 @@ let labs=[],schild=null; // schild: what the right button marks if it was presse
 function makeLabels(){const L=$('#labels');L.innerHTML='';labs=[];
  if(SCHILDER==='none')return;const mk=(html,cls,c,x,y,z,go,b,mark,da)=>{const e=document.createElement('button');e.innerHTML=html;e.className=cls;e.style.setProperty('--c',c);e.tabIndex=-1;e.onclick=go;e.oncontextmenu=v=>v.preventDefault();e.onpointerdown=v=>{if(v.button===2){st.onpointerdown(v);schild=mark}};L.append(e);labs.push({b,e,da,v:new THREE.Vector3(x,y,z),w:e.offsetWidth,h:e.offsetHeight})};
  for(const b of B)if(b.gl)mk(esc((b.gl.by||tr('New','Neu'))+': '+knapp(b.gl.o.n))+(b.gl.mehr?`<small>+ ${num(b.gl.mehr)}</small>`:''),'d',b.gl.c,b.x,b.h*1.02+2,b.z,()=>go(b.gl?.o||b.o),null,()=>merke(b.o));
- if(platzda())mk(tr('Free','Frei')+`<small>${size(SC.stats.free)}</small>`,'d','#3fa98a',0,.5,68,()=>{});
+ if(platzda())mk(tr('Free','Frei')+`<small>${size(SC.stats.free)}</small>`,'d','#3fa98a',68,.5,0,()=>{});
+ if(HF.an&&HF.l.size){const n=[...HF.l.values()].filter(s=>!s.fort);mk(tr('Harbour','Hafen')+`<small>${n.length===1?tr('1 drive','1 Laufwerk'):num(n.length)+tr(' drives',' Laufwerke')}</small>`,'d','#29e0ff',HF.x,9,KAI+8,hafenblick,null,null,n=>n>NAH?1:0);
+  for(const s of n)mk(esc(s.o.n)+(s.d.free===null?'':`<small>${size(s.d.free)+tr(' free',' frei')}</small>`),'d',s.d.used===null?'#4f7482':ART[s.d.kind][1],liegt(s.i),(s.d.kind==='usb'?7:9.5)+(s.i+1>>1)%2*4,KAI+9,()=>ablegen(s),null,null,n=>s===gastS?2:n<NAH||aktiv(s.d)?1:0)}
  if(EL.an)mk(esc(HERR.name)+(EL.rat?`<small>${EL.rat===1?tr('1 hint','1 Hinweis'):num(EL.rat)+tr(' hints',' Hinweise')}</small>`:''),'d',EL.c,EL.x,78,EL.z,audienz);
+ for(const h of HZ)if(h.wichtig)mk(...h.schild());
  if(D.length>1)for(const [i,d] of [...D].sort((a,b)=>b.s-a.s).entries()){const t=Math.max(...B.filter(b=>inD(b,d)).map(b=>b.h));
-  mk(esc(d.name)+`<small>${size(d.s)}</small>`,'d',d.c,d.x+d.w/2,t+3,d.z+d.d/2,()=>d.loose||enter(d.o),null,()=>merkeBlock(d),n=>d.on||d===hovD?2:i<VIEL||n<NAH?1:0)}
- for(const [i,b] of [...B].sort((a,b)=>b.o.s-a.o.s).slice(0,D.length>1?14:24).entries())mk(esc(b.o.n),'',col(b.o),b.x,b.h*1.02+.6,b.z,()=>pick(b),b,()=>merke(b.o),n=>q.length>1&&b.tr||b===hov||b===sel?2:D.length<2&&i<VIEL||n<NAH1?1:0)}
+  mk(esc(d.name)+`<small>${size(d.s)}${d.o.no&&!d.loose?tr(', partly read',', zum Teil gelesen'):''}</small>`,'d',d.c,d.x+d.w/2,t+3,d.z+d.d/2,()=>d.loose||enter(d.o),null,()=>merkeBlock(d),n=>d.on||d===hovD?2:i<VIEL||n<NAH?1:0)}
+ for(const [i,b] of [...B].sort((a,b)=>b.o.s-a.o.s).slice(0,D.length>1?14:24).entries())mk(esc(b.o.n),'',col(b.o),b.x,b.h*1.02+.6,b.z,()=>pick(b),b,()=>merke(b.o),n=>q.length>1&&b.tr||b===hov||b===sel?2:D.length<2&&i<VIEL||n<NAH1?1:0);
+ for(const h of HZ)if(!h.wichtig)mk(...h.schild());
+ if(zeit===null)for(const b of B.filter(b=>b.zu&&offenbar(b.o)).slice(0,5))mk(esc(b.o.n)+`<small>${tr('Not checked','Nicht geprüft')}</small>`,'','#ffc27a',b.x,b.zu+.8,b.z,()=>pick(b))}
 const V=new THREE.Vector3;
 // Part of the picture the airship covers as [x, y, width, height]. No sign lies on it
 function zeppBild(){V.copy(zepp.position).project(cam);if(!ZEPP||V.z>1)return null;const x=V.x,y=V.y;let w=0,h=0;
@@ -820,7 +1084,7 @@ function lenken(an,start){selbst=an;flieger.visible=an;for(const f of faden)f.vi
  zeigFahrt()}
 const drinnen=(x,z,m,y=0)=>B.find(b=>b.h>y&&b.f!==0&&Math.abs(x-b.x)<b.w/2+m&&Math.abs(z-b.z)<b.d/2+m);
 function flieg(dt){
- gang+=((halt?0:tempo)-gang)*(1-Math.exp(-dt*4));FL.v+=(((keys.has('a')?1:0)-(keys.has('d')?1:0))*2.1-FL.v)*(1-Math.exp(-dt*8));FL.r+=FL.v*dt*Math.min(1,gang*2);
+ gang+=((halt?0:tempo)-gang)*(1-Math.exp(-dt*4));FL.v+=(((keys.has('a')?1:0)-(keys.has('d')?1:0))*2.1-FL.v)*(1-Math.exp(-dt*8));FL.r+=FL.v*dt; // turns on the spot as well
  const weg=17*gang*dt,n=Math.max(1,Math.ceil(weg/.3));
  for(let i=0;i<n;i++){FL.x+=Math.sin(FL.r)*weg/n;FL.z+=Math.cos(FL.r)*weg/n; // small steps, so nothing gets skipped at high speed
   for(let j=0;j<3;j++){const b=drinnen(FL.x,FL.z,.2);if(!b)break;const dx=FL.x-b.x,dz=FL.z-b.z,px=b.w/2+.2-Math.abs(dx),pz=b.d/2+.2-Math.abs(dz);if(px<pz)FL.x+=Math.sign(dx||1)*(px+.001);else FL.z+=Math.sign(dz||1)*(pz+.001);gang=Math.min(gang,.35);FL.stoss=1}}
@@ -867,19 +1131,21 @@ function draw(){
  const found=[];let voll=false;if(q.length>1)(function w(o){for(const x of o.c){if(x.f)found.push(...x.f.filter(y=>passt(y.n)));else if(x.rest)voll=true;else if(passt(x.n))found.push(x);if(x.c)w(x)}})(root);
  const folk=q.length>1&&gl&&volk?volk.filter(x=>passt(x.n)||q.endsWith('.exe')&&passt(x.n+'.exe')):[];
  const items=(q.length>1?found.sort((a,b)=>b.s-a.s):filt||typ?B.filter(b=>b.on&&!b.o.rest).map(b=>b.o).sort((a,b)=>b.s-a.s):cur.c).slice(0,q.length>1?150:500),plus=filt==='mehr'&&q.length<2,m=(plus?Math.max(...items.map(o=>o.g)):items[0]?.s)||1,L=$('#list'),fort=plus?weg():[];if(plus)items.sort((a,b)=>b.g-a.g);if(folge==='name')items.sort((a,b)=>!!a.rest-!!b.rest||!!b.c-!!a.c||ABC.compare(a.n,b.n));
- L.innerHTML=(folk.length?`<p class="zahl">${folk.length>8?tr(`${num(folk.length)} running programs, the 8 biggest`,`${num(folk.length)} laufende Programme, die 8 größten`):tr('Running programs','Laufende Programme')}</p>`+folk.slice(0,8).map(x=>`<div class="z${sel?.o.leut&&sel.o.n===x.n?' on':''}"><button class="h" data-n="${esc(x.n)}" style="--c:${leutfarbe(farbton(wuerfel(x.n.toLowerCase())(5)))};--w:${Math.max(1,x.ram/folk[0].ram*100)}%;--o:1"><b>${esc(x.n)}</b><span>${ramtext(x.ram)}</span><i></i></button></div>`).join(''):'')+(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest`,`${num(found.length)} Treffer, die 150 größten`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?(found.length?'.':'')+tr(' Of very full folders only the 300 biggest files are known until the next scan.',' Aus sehr vollen Ordnern sind bis zum nächsten Einlesen nur die 300 größten Dateien bekannt.'):''}</p>`:'')+(plus?`<p class="zahl">${tr('Since ','Seit ')+wann(DIFF.since)+tr(' this folder has ',' ist dieser Ordner ')+(cur.g?tr(cur.g>0?'grown by ':'shrunk by ','um ')+size(Math.abs(cur.g))+tr('',cur.g>0?' gewachsen':' geschrumpft'):tr('kept its size','gleich groß geblieben'))}.</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,(plus?o.g:o.s)/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${plus?(o.w?tr('new, ','neu, '):'+ ')+size(o.g):size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||(folk.length?'':`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`))+(fort.length?`<p class="zahl">${tr('No longer there','Nicht mehr da')}</p>`+fort.slice(0,50).map(([w,s])=>`<div class="z weg"><div class="h"><b>${esc(w.at(-1))}</b><span>${size(s)}</span>${w.length>1?`<em>${esc(w.slice(0,-1).join(SEP))}</em>`:''}</div></div>`).join(''):'');
+ L.innerHTML=(folk.length?`<p class="zahl">${folk.length>8?tr(`${num(folk.length)} running programs, the 8 biggest`,`${num(folk.length)} laufende Programme, die 8 größten`):tr('Running programs','Laufende Programme')}</p>`+folk.slice(0,8).map(x=>`<div class="z${sel?.o.leut&&sel.o.n===x.n?' on':''}"><button class="h" data-n="${esc(x.n)}" style="--c:${leutfarbe(farbton(wuerfel(x.n.toLowerCase())(5)))};--w:${Math.max(1,x.ram/folk[0].ram*100)}%;--o:1"><b>${esc(x.n)}</b><span>${ramtext(x.ram)}</span><i></i></button></div>`).join(''):'')+(q.length>1?`<p class="zahl">${found.length>150?tr(`${num(found.length)} matches, the 150 biggest`,`${num(found.length)} Treffer, die 150 größten`):found.length?tr(`${num(found.length)} matches`,`${num(found.length)} Treffer`):''}${voll?(found.length?'.':'')+tr(' Of very full folders only the 300 biggest files are known until the next scan.',' Aus sehr vollen Ordnern sind bis zum nächsten Einlesen nur die 300 größten Dateien bekannt.'):''}</p>`:'')+(plus?`<p class="zahl">${tr('Since ','Seit ')+wann(DIFF.since)+tr(' this folder has ',' ist dieser Ordner ')+(cur.g?tr(cur.g>0?'grown by ':'shrunk by ','um ')+size(Math.abs(cur.g))+tr('',cur.g>0?' gewachsen':' geschrumpft'):tr('kept its size','gleich groß geblieben'))}.</p>`:'')+(items.map((o,i)=>`<div class="z${sel?.o===o?' on':''}"><button class="h${o.c?' dir':''}" data-i="${i}" style="--c:${col(o)};--w:${Math.max(1,(plus?o.g:o.s)/m*100)}%;--o:${.35+.65*glow(o.a)}"><b>${esc(o.n)}</b><span>${plus?(o.w?tr('new, ','neu, '):'+ ')+size(o.g):offenbar(o)?tr('not checked','nicht geprüft'):o.c&&!o.k&&!LIVE?tr('empty','leer'):size(o.s)}</span><i></i>${q.length>1||o.p!==echt(cur)?`<em>${esc(path(o.p))}</em>`:''}</button>${markbar(o)?`<button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button>`:''}</div>`).join('')||(folk.length?'':`<p style="padding:16px">${cur.c.length||q.length>1?tr('Nothing here matches.','Hier passt nichts.'):LIVE?tr('Being read ...','Wird gelesen ...'):cur.no?tr('This folder could not be read. That does not mean it is empty.','Dieser Ordner ließ sich nicht lesen. Das heißt nicht, dass er leer ist.'):tr('This folder is empty.','Dieser Ordner ist leer.')}</p>`))+(fort.length?`<p class="zahl">${tr('No longer there','Nicht mehr da')}</p>`+fort.slice(0,50).map(([w,s])=>`<div class="z weg"><div class="h"><b>${esc(w.at(-1))}</b><span>${size(s)}</span>${w.length>1?`<em>${esc(w.slice(0,-1).join(SEP))}</em>`:''}</div></div>`).join(''):'');
  L.onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.n?besuche(b.dataset.n):b.className==='mk'?merke(items[b.dataset.i]):go(items[b.dataset.i])}}
  const ts=Object.keys(cur.by).sort((a,b)=>cur.by[b]-cur.by[a]);
  $('#bar').innerHTML=ts.map(t=>`<i style="--c:${T[t][1]};--f:${cur.by[t]/(cur.s||1)}"></i>`).join('');
  $('#leg').innerHTML=ts.map(t=>`<button data-t="${t}" aria-pressed="${typ===t}" style="--c:${T[t][1]}">${T[t][0]}</button>`).join('');
  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',filt===b.dataset.f));if(gl)bande()}
 function card(o,fest){const c=$('#card');if(!o){c.hidden=true;return}
- c.hidden=false;c.style.setProperty('--c',o===EL.o?EL.c:o.leut?o.leut.c:col(o));
+ c.hidden=false;c.style.setProperty('--c',o===EL.o?EL.c:o.leut?o.leut.c:o.schiff?'#4f7482':col(o));
  if(o.leut){const w=leutWerte(o.leut),i=sel===o.leut&&o.leut.info;c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><div aria-live="off"><p class="wert">${w[0]}</p><p class="wert">${esc(w[1])}</p><p class="wert">${w[2]}</p><p class="wert"${o.leut.wert?.file?` title="${esc(o.leut.wert.file)}"`:''}>${esc(w[3])}</p></div>`+(i?(i.size===null?'':`<p>${tr('Program file ','Programmdatei ')+size(i.size)}</p>`)+(i.path?`<p>${esc(i.path)}${i.more?tr(` and ${num(i.more)} more`,` und ${num(i.more)} weitere`):''}</p>`:'')+(i.show?`<div class="akt"><button data-w="prog">${tr('Show in Explorer','Im Explorer zeigen')}</button></div>`:'')+'<p id="melde"></p>':'')}else
- if(o===EL.o){const w=werte();c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(tr(`I am ${HERR.name}. Welcome to Datropolis.`,`Ich bin ${HERR.name}. Willkommen in Datropolis.`))}</h2><p>${esc(HERR.lang)}</p><div aria-live="off"><p class="wert">${w[0]}</p><p class="wert">${w[1]}</p><p class="wert">${w[2]}</p></div>${SC&&!LIVE?`<div class="rat">${raete.map(([t],i)=>`<button data-r="${i}">${esc(t)}</button>`).join('')||`<p>${tr('All is quiet, nothing stands out.','Alles ruhig, mir ist nichts aufgefallen.')}</p>`}</div>`:''}<p>${HELF?tr('I stand for Windows on this computer. The light in my tower rises with the memory in use, my heartbeat follows the processor. The chalice beside me catches what the network brings in, the spire sends out what leaves.','Ich stehe für Windows auf diesem Rechner. Das Licht in meinem Turm steigt mit dem belegten Arbeitsspeicher, mein Herzschlag folgt dem Prozessor. Der Kelch neben mir fängt auf, was aus dem Netz hereinkommt, die Nadel schickt hinaus, was hinausgeht.'):tr('I stand for Windows. My tower shows real values once Datropolis runs on your computer.','Ich stehe für Windows. Echte Werte zeigt mein Turm, wenn Datropolis auf deinem Rechner läuft.')}</p>`}
- else c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><strong>${size(o.s)}</strong><p>${T[o.t][0]}${tr(', last changed ',', zuletzt geändert ')}${ago(o.a)}</p>${o.g?`<p>${o.w?tr('New since the last scan','Neu seit dem letzten Einlesen'):tr('Since the last scan ','Seit dem letzten Einlesen ')+(o.g>0?'+ ':'− ')+size(Math.abs(o.g))}</p>`:''}${o.o?`<p>${size(o.o)+tr(' more in the cloud only',' mehr nur in der Cloud')}</p>`:''}<p>${num(o.s/(root.s||1)*100,{maximumFractionDigits:o.s/root.s<.01?3:1})}${tr('% of everything',' % von allem')}</p><p>${esc(path(o.p))}</p>`+(fest&&!o.rest?`<div class="akt">${HELF&&SC?'<button data-w="auf">'+tr('Open','Öffnen')+'</button><button data-w="zeig">'+tr('Show in Explorer','Im Explorer zeigen')+'</button>':''}${SC?'<button data-w="pfad">'+tr('Copy path','Pfad kopieren')+'</button>':''}<button data-w="merk">${gemerkt(o)?tr('Take off the list','Von der Merkliste nehmen'):tr('Mark for cleanup','Vormerken')}</button></div><p id="melde"></p>`:'');
+ if(o.schiff){const d=o.schiff.d,a=d.used===null;if(!a)c.style.setProperty('--c',ART[d.kind][1]);c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2>${a?`<p>${d.asking?tr('No answer yet. The drive may be asleep.','Noch keine Antwort. Vielleicht schläft das Laufwerk.'):tr('Cannot be reached or is locked.','Nicht erreichbar oder gesperrt.')}</p>`:`<strong>${size(d.free)+tr(' free',' frei')}</strong><p>${tr(`${num(Math.round(voll(d)*100))}% of ${size(d.used+d.free)} in use`,`${num(Math.round(voll(d)*100))} % von ${size(d.used+d.free)} belegt`)}</p>`}${aktiv(d)?`<p>${tr('Your city lies on this drive.','Deine Stadt liegt auf diesem Laufwerk.')}</p>`:''}<p>${ART[d.kind][0]}. ${tr('A click scans it.','Ein Klick liest es ein.')}</p>`}else
+ if(o===EL.o){const w=werte();c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(tr(`I am ${HERR.name}. Welcome to Datropolis.`,`Ich bin ${HERR.name}. Willkommen in Datropolis.`))}</h2><p>${esc(HERR.lang)}</p><div aria-live="off"><p class="wert">${w[0]}</p><p class="wert">${w[1]}</p><p class="wert">${w[2]}</p></div>${SC&&!LIVE?`<div class="rat">${raete.map(([t],i)=>`<button data-r="${i}">${esc(t)}</button>`).join('')||`<p>${tr('All is quiet, nothing stands out.','Alles ruhig, mir ist nichts aufgefallen.')}</p>`}</div>${wachListe()}`:''}<p>${HELF?tr('I stand for Windows on this computer. The light in my tower rises with the memory in use, my heartbeat follows the processor. The chalice beside me catches what the network brings in, the spire sends out what leaves.','Ich stehe für Windows auf diesem Rechner. Das Licht in meinem Turm steigt mit dem belegten Arbeitsspeicher, mein Herzschlag folgt dem Prozessor. Der Kelch neben mir fängt auf, was aus dem Netz hereinkommt, die Nadel schickt hinaus, was hinausgeht.'):tr('I stand for Windows. My tower shows real values once Datropolis runs on your computer.','Ich stehe für Windows. Echte Werte zeigt mein Turm, wenn Datropolis auf deinem Rechner läuft.')}</p>`}
+ else c.innerHTML=`<button aria-label="${tr('Close','Schließen')}">×</button><h2>${esc(o.n)}</h2><strong>${size(o.s)}</strong><p>${T[o.t][0]}${tr(', last changed ',', zuletzt geändert ')}${ago(o.a)}</p>${o.g?`<p>${o.w?tr('New since ','Neu seit ')+wann(DIFF.since):tr('Since ','Seit ')+wann(DIFF.since)+' '+(o.g>0?'+ ':'− ')+size(Math.abs(o.g))}</p>`:''}${o.o?`<p>${size(o.o)+tr(' more in the cloud only',' mehr nur in der Cloud')}</p>`:''}<p>${num(o.s/(root.s||1)*100,{maximumFractionDigits:o.s/root.s<.01?3:1})}${tr('% of everything',' % von allem')}</p><p>${esc(path(o.p))}</p>`+(fest&&!o.rest?`<div class="akt">${HELF&&SC?'<button data-w="auf">'+tr('Open','Öffnen')+'</button><button data-w="zeig">'+tr('Show in Explorer','Im Explorer zeigen')+'</button>':''}${SC?'<button data-w="pfad">'+tr('Copy path','Pfad kopieren')+'</button>':''}<button data-w="merk">${gemerkt(o)?tr('Take off the list','Von der Merkliste nehmen'):tr('Mark for cleanup','Vormerken')}</button></div><p id="melde"></p>`:'');
  const akt=c.querySelector('.akt');if(akt)akt.onclick=e=>{const w=e.target.dataset.w;if(w==='prog')ruf('/program',{name:o.n,reveal:true}).then(c=>melde(text(c)),c=>melde(text(c)));else if(w==='pfad')navigator.clipboard.writeText(path(o)).then(()=>melde(tr('Path copied','Pfad kopiert')),()=>melde(tr('Copying did not work','Kopieren hat nicht geklappt')));else if(w==='merk')merke(o);else if(w)oeffne(o,w==='zeig')}
  const rl=raete;c.querySelector('.rat')?.addEventListener('click',e=>{const f=rl[e.target.dataset.r];if(f){sel=null;card();f[1]()}});
+ const wl=wachen;c.querySelector('.wachen')?.addEventListener('click',e=>{const {i,x}=e.target.dataset;if(x)loeseWache(wl[x].p),card(EL.o);else if(i){const o=finde(wl[i].p);if(o?.c){sel=null;card();go(o)}else melde(o===undefined?tr('Belongs to another scan','Gehört zu einem anderen Scan'):tr('No longer there','Gibt es nicht mehr'))}});
  c.firstChild.onclick=()=>{sel=null;card();light();draw()}}
 // ---------- Cleanup list ----------
 // Entry: {p:path, s:bytes, k:files if it is a folder, a:age, t:type}. A marked folder covers everything inside.
@@ -908,22 +1174,43 @@ const boden=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function blockAn(){const p=ray.ray.intersectPlane(boden,V);return p&&D.find(({cell:c})=>p.x>=c.x&&p.x<=c.x+c.w&&p.z>=c.z&&p.z<=c.z+c.d)}
 let knopf='';
 function zeileM(){const v=[...M0.values()].sort((a,b)=>b.s-a.s),da=v.filter(e=>finde(e.p)!==null),frei=da.filter(e=>!schutz(e.p)),K=$('#kopf');
- const oben=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p>`:''),
-  unten=`<div>`+(v.length?`<button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button>`:'')+`<button data-w="tipps" aria-pressed="${tipps}">${tr('Suggestions','Vorschläge')}</button>${HELF&&SC&&!LIVE?`<button data-w="zwill" aria-pressed="${zwill}">${tr('Duplicates','Doppelte')}</button>`:''}</div>`,
+ const oben=`<strong>${size(da.reduce((a,e)=>a+e.s,0))}</strong><p>${da.length===1?tr('1 entry','1 Eintrag'):num(da.length)+tr(' entries',' Einträge')}. ${KORB?'':tr('Nothing gets deleted here.','Gelöscht wird hier nichts.')}</p>${frei.length<da.length?`<p class="wn">${tr(`${num(da.length-frei.length)} of them should stay, see below. Copying leaves them out.`,`${num(da.length-frei.length)} davon sollten bleiben, siehe unten. Beim Kopieren fehlen sie.`)}</p>`:''}`+(v.length?`<p>${ohne?tr('Without them: ','Ohne sie: ')+size(bleibt(root))+tr(' instead of ',' statt ')+size(root.s):''}</p>`:''),
+  unten=`<div>`+(v.length?`<button data-w="ohne" aria-pressed="${ohne}">${tr('Preview without','Vorschau ohne')}</button><button data-w="kop">${tr('Copy paths','Pfade kopieren')}</button><button data-w="csv">${tr('Save as CSV','Als CSV speichern')}</button><button data-w="leer">${tr('Clear','Leeren')}</button>${KORB&&HELF&&SC&&!LIVE&&da.length?`<button data-w="korb" aria-pressed="${!!korb}">${tr('Recycle Bin ...','Papierkorb ...')}</button>`:''}`:'')+`<button data-w="tipps" aria-pressed="${tipps}">${tr('Suggestions','Vorschläge')}</button>${HELF&&SC&&!LIVE?`<button data-w="zwill" aria-pressed="${zwill}">${tr('Duplicates','Doppelte')}</button>`:''}</div>`,
   alt=K.querySelector('div'),neu=unten+[...M0.keys()].join('\n');
  // While a scan runs this is drawn again and again. The buttons stay, otherwise the question on "Clear" would be gone at once.
  if(alt&&neu===knopf){while(K.firstChild!==alt)K.firstChild.remove();K.insertAdjacentHTML('afterbegin',oben)}else K.innerHTML=oben+unten;
  knopf=neu;
- K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='tipps'||w==='zwill'){tipps=w==='tipps'&&!tipps;zwill=w==='zwill'&&!zwill;draw();if(zwill&&!dopp)zwStand();$('#list').scrollTop=0;return}if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
+ K.onclick=e=>{const b=e.target,w=b.dataset.w;if(w==='korb')return korb?zuKorb():schauKorb();if(w==='tipps'||w==='zwill'){korb=null;tipps=w==='tipps'&&!tipps;zwill=w==='zwill'&&!zwill;draw();if(zwill&&!dopp)zwStand();$('#list').scrollTop=0;return}if(w==='ohne'){ohne=!ohne;vorschau();draw();return}
   if(w==='kop')navigator.clipboard.writeText(frei.map(e=>e.p).join('\r\n')).then(()=>b.textContent=tr('Copied','Kopiert'),()=>b.textContent=tr('Did not work','Ging nicht'));
   if(w==='csv'){const f=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[tr(['Path','Kind','Bytes','Files','Days since change','Note'],['Pfad','Art','Bytes','Dateien','Tage seit Änderung','Hinweis']),...da.map(e=>[e.p,e.k?tr('Folder','Ordner'):tr('File','Datei'),e.s,e.k||1,e.a,schutz(e.p)])].map(z=>z.map(f).join(DE?';':',')).join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l],{type:'text/csv'}));a.download=tr('Datropolis cleanup list.csv','Datropolis Merkliste.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   if(w==='leer'){if(b.dataset.ja){M0.clear();ohne=false;vorschau();sichern();light();draw()}else{b.dataset.ja=1;b.textContent=tr('Really clear?','Wirklich leeren?')}}};
- if(tipps)return zeigTipps();if(zwill)return zeigDoppelte();
+ if(korb&&korb.k!==[...M0.keys()].join('\n'))korb=null;if(korb)return zeigKorb();if(tipps)return zeigTipps();if(zwill)return zeigDoppelte();
  $('#list').innerHTML=v.map((e,i)=>{const o=finde(e.p),n=e.p.lastIndexOf(SEP);return`<div class="z${o===null?' weg':''}"><button class="h${e.k?' dir':''}" data-i="${i}"><b>${esc(e.p.slice(n+SEP.length))}</b><span>${size(e.s)}</span><em>${o===null?tr('Already gone. ','Schon weg. '):o===undefined?tr('Other scan. ','Anderer Scan. '):''}${esc(e.p.slice(0,n))}</em>${schutz(e.p)?`<em class="wn">${schutz(e.p)}</em>`:''}</button><button class="mk" data-i="${i}" aria-pressed="true" aria-label="${tr('Take off the list','Von der Merkliste nehmen')}"></button></div>`}).join('')||`<p style="padding:16px">${tr('Nothing marked yet. Use the box next to an entry, the M key or a right click on a building.','Noch nichts vorgemerkt. Das Kästchen neben einem Eintrag, die Taste M oder ein Rechtsklick auf ein Gebäude setzt etwas auf die Liste.')}</p>`;
  $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=v[b.dataset.i];
   if(b.className==='mk'){M0.delete(x.p);if(!M0.size)ohne=false;vorschau();sichern();light();draw();return}
   const o=finde(x.p);if(o)go(o);else melde(o===null?tr('No longer there','Gibt es nicht mehr'):tr('Belongs to another scan','Gehört zu einem anderen Scan'))}}
+// Into the Recycle Bin: only if switched on in the settings, only from this list. datropolis.py measures first and says what has to stay, then the person
+// decides, then it checks everything again. korb: {k: the list it belongs to, l: [{p, s, k, why}], tut: Windows is working, fertig: these are the results}
+const zuKorb=()=>{if(korb?.tut)return;korb=null;draw()};
+const korbFrage=(weg,d)=>ruf('/marks/save',{marks:[...M0.values()]}).then(()=>ruf(weg,d));
+async function schauKorb(){tipps=zwill=false;const m=korb={k:[...M0.keys()].join('\n'),l:null};draw();$('#list').scrollTop=0;
+ try{const l=await korbFrage('/recycle/look',{paths:[...M0.values()].filter(e=>finde(e.p)!==null).map(e=>e.p)});if(korb===m){m.l=l;draw()}}catch(c){if(korb===m)korb=null;draw();melde(text(c))}}
+async function wegDamit(){const m=korb;if(!m?.l||m.tut||m.fertig)return;m.tut=true;draw();
+ try{m.l=await korbFrage('/recycle',{paths:m.l.filter(e=>!e.why).map(e=>e.p)});m.fertig=true;const weg=m.l.filter(e=>!e.why||e.why==='bin-lost').map(e=>e.p);for(const p of weg)M0.delete(p);if(!M0.size)ohne=false;m.k=[...M0.keys()].join('\n');sichern();entferne(weg)}
+ catch(c){if(korb===m)korb=null;melde(text(c))}m.tut=false;draw()}
+// What is gone leaves the city at once, without a new scan
+function entferne(pfade){if(busy)return void setTimeout(()=>entferne(pfade),300);const l=pfade.map(finde).filter(Boolean),fort=new Set(l),da=cur;if(!l.length)return;cur=echt(cur);for(let x=cur;x;x=x.p)if(fort.has(x))cur=x.p;
+ for(const o of l){const p=o.p;if(p.c.includes(o)){p.c=p.c.filter(x=>x!==o);continue}const g=p.c.find(x=>x.f?.includes(o));if(!g)continue;g.f=g.f.filter(x=>x!==o);g.s-=o.s;g.n='';if(!--g.k)p.c=p.c.filter(x=>x!==g)}
+ sumUp(root,null);tippListe=gleich=null;if(dopp?.da)dopp.da=dopp.da.map(([s,x])=>[s,x.filter(o=>{for(let y=o;y;y=y.p)if(fort.has(y))return false;return true})]).filter(([,x])=>x.length>1);
+ if(tour)setTour(false);if(sel&&sel!==EL&&!sel.o.leut){sel=null;card()}if(gl)baue();if(da!==cur)home();light();zeigRat();draw()}
+function zeigKorb(){const {l,tut,fertig}=korb,L=$('#list');if(!l||tut){L.innerHTML=`<p class="zahl" role="status">${tut?tr('Windows is putting everything into the Recycle Bin ...','Windows legt alles in den Papierkorb ...'):tr('Checking what is there right now ...','Prüfe, was gerade da ist ...')}</p>`;L.onclick=null;return}
+ const ja=l.filter(e=>!e.why),nein=l.filter(e=>e.why),n=ja.length,z=size(ja.reduce((a,e)=>a+e.s,0)),was=n===1?tr('1 entry','1 Eintrag'):num(n)+tr(' entries',' Einträge'),in_=p=>ja.some(e=>p===e.p||p.startsWith(e.p+SEP)),alle=!fertig&&dopp?.da?.some(([,x])=>x.every(o=>in_(path(o)))),
+  reihe=e=>{const i=e.p.lastIndexOf(SEP);return`<div class="z"><div class="h"><b>${esc(e.p.slice(i+SEP.length))}</b><span>${e.why&&!e.s?'':size(e.s)}</span><em>${esc(e.p.slice(0,i))}</em>${e.why?`<em class="wn">${esc(text(e.why))}</em>`:e.k>1?`<em>${num(e.k)+tr(' files',' Dateien')}</em>`:''}</div></div>`};
+ L.innerHTML=(n?`<p class="zahl paar">${fertig?tr(`${was}, ${z}, now in the Recycle Bin. You can restore them there. The space is only free once you empty it.`,`${was}, ${z}, jetzt im Papierkorb. Dort kannst du alles wiederherstellen. Der Platz wird erst frei, wenn du ihn leerst.`):tr(`Put ${was}, ${z}, into the Recycle Bin?`,`${was}, ${z}, in den Papierkorb legen?`)}${alle?`<em class="wn">${tr('All copies of a duplicate are among them, please keep one','Alle Kopien einer doppelten Datei sind dabei, bitte eine behalten')}</em>`:''}</p>`:`<p class="zahl paar">${fertig?tr('Nothing was deleted.','Es wurde nichts gelöscht.'):tr('Nothing here can go into the Recycle Bin.','Davon kann nichts in den Papierkorb.')}</p>`)
+  +`<div class="akt2">${n&&!fertig?`<button data-w="ja">${tr('Yes, into the Recycle Bin','Ja, in den Papierkorb')}</button> `:''}<button data-w="zu">${n&&!fertig?tr('Cancel','Abbrechen'):tr('Back to the list','Zurück zur Liste')}</button></div>`
+  +ja.map(reihe).join('')+(nein.length?`<p class="zahl paar">${tr('These stay where they are','Das bleibt, wo es ist')}</p>`+nein.map(reihe).join(''):'');
+ L.onclick=e=>{const w=e.target.dataset.w;if(w==='ja')wegDamit();else if(w==='zu')zuKorb()}}
 // Typical candidates, only as suggestions: installers nobody needs twice, caches, and archives next to the folder they were unpacked to
 const MIN=1e6;let tippListe=null;
 function kandidaten(){const l=[],w=x=>x.toLowerCase();(function geh(o,p){const dirs=new Set(o.c.filter(x=>x.c&&!x.virt).map(x=>w(x.n)));
@@ -949,22 +1236,29 @@ function zeigDoppelte(){gleich??=gleiche();const n=gleich.reduce((a,g)=>a+g[1].l
   +(wolken+(dopp?.cloud||0)?`<p class="zahl">${(w=>w===1?tr('1 file from 1 MB on is in the cloud only and is skipped, so that it does not get downloaded.','1 Datei ab 1 MB liegt nur in der Cloud und wird übersprungen, damit sie nicht heruntergeladen wird.'):tr(`${num(w)} files from 1 MB on are in the cloud only and are skipped, so that nothing gets downloaded.`,`${num(w)} Dateien ab 1 MB liegen nur in der Cloud und werden übersprungen, damit nichts heruntergeladen wird.`))(wolken+(dopp?.cloud||0))}</p>`:'')
   +(n||dopp?.running?`<div class="akt2"><button data-w="${dopp?.running?'halt':'los'}">${dopp?.running?tr('Cancel','Abbrechen'):dopp?.fertig?tr('Compare again','Noch einmal vergleichen'):tr('Compare contents','Inhalte vergleichen')}</button></div>`:'')
   +(dopp?.running||dopp?.fertig?`<p class="zahl">${l.length?tr(`${num(dopp.da.length)} × the same content, ${size(zuviel)} more than needed`,`${num(dopp.da.length)} × gleicher Inhalt, ${size(zuviel)} mehr als nötig`)+(dopp.da.length>100?tr('. Here are the 100 biggest.','. Hier die 100 größten.'):'.'):dopp.running?'':tr('No two files have the same content.','Keine zwei Dateien haben denselben Inhalt.')}${dopp.skipped>(dopp.cloud||0)?tr(` ${num(dopp.skipped-(dopp.cloud||0))} could not be compared.`,` ${num(dopp.skipped-(dopp.cloud||0))} ließen sich nicht vergleichen.`):''}</p>`:'')
-  +l.map(([s,x])=>`<p class="zahl paar">${num(x.length)} × ${size(s)}${x.every(gemerkt)?`<em class="wn">${tr('All copies are marked, please keep one','Alle Kopien sind vorgemerkt, bitte eine behalten')}</em>`:''}</p>`+x.map(o=>{const i=reihen.push(o)-1;return`<div class="z"><button class="h" data-i="${i}"><b>${esc(o.n)}</b><span>${ago(o.a)}</span><em>${esc(path(o.p))}</em></button><button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button></div>`}).join('')).join('');
+  +l.map(([s,x],gi)=>`<p class="zahl paar">${num(x.length)} × ${size(s)}${x.length>2?` <button class="ort" data-ort="${gi}">${tr('All places','Alle Fundorte')}</button>`:''}${x.every(gemerkt)?`<em class="wn">${tr('All copies are marked, please keep one','Alle Kopien sind vorgemerkt, bitte eine behalten')}</em>`:''}</p>`+x.map(o=>{const i=reihen.push(o)-1;return`<div class="z"><button class="h" data-i="${i}"><b>${esc(o.n)}</b><span>${ago(o.a)}</span><em>${esc(path(o.p))}</em></button><button class="mk" data-i="${i}" aria-pressed="${gemerkt(o)}" aria-label="${esc(tr(`Put ${o.n} on the cleanup list`,`${o.n} vormerken`))}"></button></div>`}).join('')).join('');
  $('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(w==='halt')return ruf('/twins/stop').catch(c=>melde(text(c)));
   if(w==='los'){b.disabled=true;try{await ruf('/twins',{groups:gleich.map(([s,x])=>[s,x.map(path)])});dopp={running:true,da:[],read:0,total:0};zwStand()}catch(c){melde(text(c));b.disabled=false}return}
-  const o=reihen[b.dataset.i];if(b.className==='mk'){const y=$('#list').scrollTop;merke(o);$('#list').scrollTop=y}else go(o)};
+  if(b.dataset.ort)return fundorte(l[b.dataset.ort][1],l[b.dataset.ort][0]);const o=reihen[b.dataset.i];if(b.className==='mk'){const y=$('#list').scrollTop;merke(o);$('#list').scrollTop=y}else go(o)};
  bande()}
 // Arcs of light link the buildings that hold the same content, for the 40 biggest groups, at most 60 arcs, while the list shows them
 let band=null,bandT='',gebaut=0;
 function bande(){const an=gl&&zeigM&&zwill&&dopp?.da.length&&zeit===null,t=an?[gebaut,dopp.da.length,dopp.da[0][1][0].n].join():'';if(t===bandT)return;bandT=t;werfWeg(band);band=null;if(!an)return;band=new THREE.Group;scene.add(band);
  for(const [,l] of dopp.da.slice(0,40)){const h=[...new Set(l.map(turm).filter(Boolean))];for(let i=1;i<Math.min(h.length,7)&&band.children.length<60;i++){const a=h[i-1],b=h[i],y=Math.max(a.h,b.h)+4+weit(a,b)*.22,p=(q,h)=>new THREE.Vector3(q.x,h,q.z);
    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(p(a,a.h),p(a,y),p(b,y),p(b,b.h)),32,.17,6),new THREE.MeshBasicMaterial({color:col(l[0]),transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending}));m.renderOrder=5;band.add(m)}}}
-$('#merk').onclick=()=>{zeigM=!!seite()||!zeigM;tipps=zwill=false;if(!zeigM&&ohne){ohne=false;vorschau()}draw()};
+$('#merk').onclick=()=>{zeigM=!!seite()||!zeigM;tipps=zwill=false;if(!korb?.tut)korb=null;if(!zeigM&&ohne){ohne=false;vorschau()}draw()};
 
 // ---------- Talking to datropolis.py ----------
 const HELF=APP?.key,MSG={opened:['Opened','Geöffnet'],revealed:['Shown in Explorer','Im Explorer gezeigt'],program:['Datropolis does not start programs, shown in Explorer instead','Programme startet Datropolis nicht, im Explorer gezeigt'],
  outside:['Not inside the scanned folder','Liegt nicht im eingelesenen Ordner'],gone:['No longer there, please scan again','Gibt es nicht mehr, bitte neu einlesen'],ended:['This program has ended','Dieses Programm ist beendet'],nofolder:['Folder not found','Ordner nicht gefunden'],busy:['A scan is already running','Es wird schon eingelesen'],
  denied:['This folder cannot be read','Dieser Ordner lässt sich nicht lesen'],cancelled:['Scan cancelled','Einlesen abgebrochen'],dialog:['The folder dialog did not open','Der Ordnerdialog ging nicht auf'],reload:['Datropolis was restarted, please reload','Datropolis wurde neu gestartet, bitte neu laden'],
+ noscan:['This older scan is no longer there','Diesen älteren Scan gibt es nicht mehr'],vanished:['Was gone while it was being read','War beim Lesen schon wieder weg'],
+ 'bin-net':['On a network drive Windows has no Recycle Bin, it would be gone for good','Auf Netzlaufwerken hat Windows keinen Papierkorb, es wäre endgültig weg'],'bin-usb':['USB sticks and memory cards have no Recycle Bin, it would be gone for good','USB-Sticks und Speicherkarten haben keinen Papierkorb, es wäre endgültig weg'],
+ 'bin-none':['No Recycle Bin was found for this drive, it would be gone for good','Für dieses Laufwerk war kein Papierkorb zu finden, es wäre endgültig weg'],'bin-off':['The Recycle Bin is switched off for this drive, it would be gone for good','Der Papierkorb ist für dieses Laufwerk abgeschaltet, es wäre endgültig weg'],
+ 'bin-full':['Does not fit into the Recycle Bin any more, Windows would delete for good','Passt nicht mehr in den Papierkorb, Windows würde endgültig löschen'],'bin-failed':['Windows did not put it into the Recycle Bin, it may be in use or protected','Windows hat es nicht in den Papierkorb gelegt, vielleicht ist es gerade offen oder geschützt'],
+ 'bin-lost':['It is gone, but not in the Recycle Bin. Windows deleted it for good.','Es ist weg, liegt aber nicht im Papierkorb. Windows hat es endgültig gelöscht.'],'bin-locked':['Deleting is switched off in the settings','Löschen ist in den Einstellungen ausgeschaltet'],
+ needed:['Windows, your profile or Datropolis needs this','Das brauchen Windows, dein Profil oder Datropolis'],link:['This is a link or lies behind one','Das ist eine Verknüpfung oder liegt hinter einer'],name:['Windows does not handle this name reliably','Mit diesem Namen kommt Windows nicht sicher zurecht'],long:['The path is too long for the Recycle Bin','Der Pfad ist zu lang für den Papierkorb'],
+ cloud:['Some of it is in the cloud only','Etwas davon liegt nur in der Cloud'],unmarked:['Not on the cleanup list','Steht nicht auf der Merkliste'],changed:['Changed since you looked, please check again','Hat sich seit der Rückfrage geändert, bitte noch einmal prüfen'],
  off:['Datropolis is no longer running, please start it again','Datropolis läuft nicht mehr, bitte neu starten']};
 const text=c=>MSG[c]?tr(...MSG[c]):tr('That did not work','Das hat nicht geklappt')+(String(c).startsWith('failed:')?': '+c.slice(7):'');
 const HINT=$('#hint').textContent=HELF&&SC?tr('Double click opens, right click or M marks, drag to turn, right drag to move, WASD flies, Esc goes up','Doppelklick öffnet, Rechtsklick oder M merkt vor, Ziehen dreht, rechts ziehen schiebt, WASD fliegt, Esc geht hoch'):tr('Drag to turn, wheel to zoom, right drag to move, WASD flies, Esc goes up','Ziehen dreht, Rad zoomt, rechts ziehen schiebt, WASD fliegt, Esc geht hoch');
@@ -1014,7 +1308,7 @@ $('#foto').onclick=()=>{const k=kino;kino=true;resize();male();gl.domElement.toB
 $('#video').onclick=()=>{const hoerbar=musik||summen,art=[...hoerbar?['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.640033,opus','video/webm;codecs=vp9,opus']:[],'video/mp4;codecs=avc1.640033','video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm'].find(x=>window.MediaRecorder?.isTypeSupported(x));if(!art)return melde(tr('Video is not possible here','Video geht hier nicht'));
  const teile=[],bild=gl.domElement.captureStream(60);let mit=null;try{if(art.includes(',')){mit=ton().createMediaStreamDestination();pult.connect(mit);klang.resume();bild.addTrack(mit.stream.getAudioTracks()[0])}rec=new MediaRecorder(bild,{mimeType:art,videoBitsPerSecond:18e6})}catch(e){rec=null;return melde(tr('Video is not possible here','Video geht hier nicht'))}
  rec.ondataavailable=e=>e.data.size&&teile.push(e.data);rec.onstop=()=>{clearInterval(chip);if(mit)pult.disconnect(mit);rec=null;zeigKino(false);speichere(new Blob(teile,{type:art.split(';')[0]}),stempel()+(art.includes('mp4')?'.mp4':'.webm'));melde(tr('Video saved, without folder names','Video gespeichert, ohne Ordnernamen'))};
- zeigKino(true);$('#rec').hidden=false;$('#rec').className='an';recT=performance.now();const uhr=()=>{const t=(performance.now()-recT)/1000|0;$('#rec span').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;if(t>=300)stopp()};uhr();chip=setInterval(uhr,250);rec.start(1000)};
+ zeigKino(true);male();$('#rec').hidden=false;$('#rec').className='an';recT=performance.now();const uhr=()=>{const t=(performance.now()-recT)/1000|0;$('#rec span').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;if(t>=300)stopp()};uhr();chip=setInterval(uhr,250);rec.start(1000)};
 const stopp=()=>rec?.state==='recording'&&rec.stop();$('#recx').onclick=stopp;
 $('#glow').setAttribute('aria-pressed',glow1);$('#glow').onclick=()=>{WUNSCH.glow=glow1=!glow1;$('#glow').setAttribute('aria-pressed',glow1);if(HELF)ruf('/settings',{glow:glow1}).catch(()=>{})};
 // Music: our own piece as a loop. A browser only plays after a click or key.
@@ -1065,6 +1359,7 @@ const neblig=()=>{NEBEL=WUNSCH.NEBEL&&!ANALYSE;for(const d of D)for(const f of d
 schalter('#kleinan',WUNSCH.KLEIN,'critters',x=>{WUNSCH.KLEIN=x;KLEIN=x&&!ANALYSE;if(gl)schmuck()});
 schalter('#rohran',WUNSCH.ROHR,'tubes',x=>{WUNSCH.ROHR=x;ROHR=x&&!ANALYSE;if(gl)schmuck()});
 schalter('#wolkean',WOLKE,'cloud',x=>{WOLKE=x;if(gl)schmuck()});
+schalter('#korban',KORB,'recycle',x=>{KORB=x;korb=null;if(zeigM)draw()});$('#korban').disabled=!HELF;
 schalter('#summan',summen,'hum',x=>summen=x);
 $('#fahrzeug').value=KAPSEL?'capsule':'plane';$('#fahrzeug').onchange=e=>{KAPSEL=e.target.value==='capsule';steigEin();merkEin({vehicle:e.target.value})};
 // Once a day, as soon as nobody has touched anything for a minute. Only one attempt per day, so a folder that cannot be read does not start it over and over
@@ -1072,8 +1367,8 @@ let taeglich=APP?.daily===true,ruhig=-6e4;for(const w of['pointerdown','keydown'
 function neuerTag(){const h=new Date().toDateString();if(!taeglich||!SC||LIVE||tour||busy||rec||offen||performance.now()-ruhig<6e4||new Date(SC.time).toDateString()===h)return;try{if(sessionStorage.tag===h)return;sessionStorage.tag=h}catch(e){return}lies({again:true})}
 schalter('#tagan',taeglich,'daily',x=>taeglich=x);
 $('#leutzahl').value=$('#leutaus').textContent=WUNSCH.LEUTE;
-const sperre2=()=>{for(const i of['#leutzahl','#zeppan','#nebelan','#kleinan','#rohran'])$(i).disabled=ANALYSE};sperre2();$('#modus').value=ANALYSE?'analysis':'life';
-$('#modus').onchange=e=>{ANALYSE=e.target.value==='analysis';ZEPP=WUNSCH.ZEPP&&!ANALYSE;KLEIN=WUNSCH.KLEIN&&!ANALYSE;ROHR=WUNSCH.ROHR&&!ANALYSE;neblig();glow1=WUNSCH.glow&&!ANALYSE;lahm=0;$('#glow').setAttribute('aria-pressed',glow1);sperre2();
+const sperre2=()=>{for(const i of['#leutzahl','#zeppan','#nebelan','#kleinan','#rohran','#helfan'])$(i).disabled=ANALYSE};sperre2();$('#modus').value=ANALYSE?'analysis':'life';
+$('#modus').onchange=e=>{ANALYSE=e.target.value==='analysis';ZEPP=WUNSCH.ZEPP&&!ANALYSE;KLEIN=WUNSCH.KLEIN&&!ANALYSE;ROHR=WUNSCH.ROHR&&!ANALYSE;HELFER=WUNSCH.HELFER&&!ANALYSE;neblig();glow1=WUNSCH.glow&&!ANALYSE;lahm=0;$('#glow').setAttribute('aria-pressed',glow1);sperre2();
  LEUTE=ANALYSE?0:WUNSCH.LEUTE;leutNeu();if(gl&&!busy){if(tour)setTour(false);buildScene();makeLabels();draw()}merkEin({mode:e.target.value})};
 $('#leutzahl').oninput=e=>{LEUTE=WUNSCH.LEUTE=+e.target.value;$('#leutaus').textContent=LEUTE;leutNeu()};
 function leutNeu(){gesucht='';if(!gl)return;bevoelkern(volk,true);if(gast?.fort||sel?.o.leut?.fort){gast=null;if(sel?.o.leut?.fort)sel=null;if(!sel)card();light();draw()}}
@@ -1081,18 +1376,24 @@ $('#leutzahl').onchange=()=>merkEin({people:LEUTE});
 $('#schilder').value=SCHILDER;$('#schilder').onchange=e=>{SCHILDER=e.target.value;if(gl)makeLabels();merkEin({signs:SCHILDER})};
 $('#elan').checked=EL.an;
 $('#elan').onchange=e=>{EL.an=e.target.checked;if(sel===EL){sel=null;card();home();light();draw()}if(gl){wegeplan();makeLabels()}merkEin({ruler:EL.an})};
+$('#hafenan').checked=HF.an;$('#hafenan').onchange=e=>{hafen(e.target.checked);merkEin({harbour:HF.an})};
+$('#helfan').checked=WUNSCH.HELFER;$('#helfan').onchange=e=>{WUNSCH.HELFER=e.target.checked;HELFER=WUNSCH.HELFER&&!ANALYSE;if(gl){helferBau();makeLabels()}merkEin({helpers:WUNSCH.HELFER})};
+$('#helf').onclick=()=>{if(tour)setTour(false);helferKarte()};
 $('#menue').hidden=!HELF||APP.menu!==false;
 $('#menue').onclick=async()=>{try{await ruf('/startmenu');$('#menue').hidden=true;melde(tr('Datropolis is in the Start menu. Right click it there to pin it to the taskbar.','Datropolis steht im Startmenü. Dort mit der rechten Maustaste an die Taskleiste anheften.'))}catch(e){melde(tr('Not ready yet, please try again in a few seconds','Noch nicht bereit, bitte in ein paar Sekunden noch einmal'))}};
 $('#spr').onclick=async()=>{const lang=DE?'en':'de';try{if(HELF)await ruf('/settings',{lang});else localStorage.lang=lang}catch(e){}location.reload()};
-if(HELF){setTimeout(neuerTag,1500);setInterval(neuerTag,30000);fuehle();setInterval(fuehle,2000);setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
+if(HELF){setTimeout(neuerTag,1500);setInterval(neuerTag,30000);fuehle();setInterval(fuehle,2000);peile();setInterval(peile,4000);setInterval(()=>ruf('/pulse').catch(()=>{}),20000);$('#ordner').hidden=false;$('#pick').className=SC?'':'haupt';
  $('#pick').onclick=()=>seite(offen==='baum'?'':'baum');$('#scanx').onclick=()=>ruf('/scan/cancel').catch(()=>{});
  if(LIVE)setTimeout(lebe,50);const f=merk('fehler');if(f)setTimeout(()=>melde(text(f)),300);
  if(SC){$('#again').hidden=false;$('#again').onclick=()=>lies({again:true});$('#expl').hidden=false;$('#expl').onclick=()=>oeffne(echt(cur));
+  $('#wache').onclick=()=>{if(tour)setTour(false);stelleWache(echt(cur))};
+  if(!LIVE)ruf('/watches').then(l=>{wachen=l;$('#wache').hidden=false;const t=()=>sel||tour||busy?setTimeout(t,4000):pruefe();setTimeout(t,1500)}).catch(()=>{});
+  if(!LIVE)ruf('/stops').then(l=>{halte0=l;if(gl){helferBau();makeLabels()}}).catch(()=>{});
   ruf('/marks').then(l=>{for(const e of l)if(!M0.has(e.p))M0.set(e.p,e);sichern(false);light();draw()}).catch(()=>{})}}
 let lo=null,lz=0;const doppelt=o=>{const t=performance.now(),j=o===lo&&t-lz<500;lo=j?null:o;lz=t;return j&&HELF&&SC&&!o.rest&&(oeffne(o),true)};
 
-function pick(b){if(b.o.c)return enter(b.o);if(doppelt(b.o))return;sel=b;light();card(b.o,true);draw();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}
-function go(o){if(o.c)return enter(o);if(doppelt(o))return;const f=()=>{const b=B.find(b=>b.o===o)||B.find(b=>steckt(b.o,o));if(b){sel=b;light();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}card(o,true);draw()};
+function pick(b){if(offenbar(b.o))return ungelesen(b.o);if(b.o.c)return enter(b.o);if(doppelt(b.o))return;sel=b;light();card(b.o,true);draw();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}
+function go(o){if(offenbar(o)){const f=()=>ungelesen(o);return cur.c.includes(o)?f():enter(o.p,f)}if(o.c)return enter(o);if(doppelt(o))return;const f=()=>{const b=B.find(b=>b.o===o)||B.find(b=>steckt(b.o,o));if(b){sel=b;light();if(!tour)Object.assign(G2,{x:b.x,z:b.z,y:b.h*.45,r:Math.max(26,b.h*2.2),p:b.h<10?1.2:.5})}card(o,true);draw()};
  if(cur.c.includes(o))f();else enter(o.p,f)}
 let busy=0;
 function enter(o,then){if(busy)return;const t=tour,tt=tief,ts=selbst;if(o===cur){sel=null;card();light();draw();home();then?.();return}
@@ -1129,43 +1430,53 @@ addEventListener('blur',()=>keys.clear());
 
 const st=$('#stage'),P=new Map,ray=new THREE.Raycaster,m2=new THREE.Vector2;let moved=0,pinch=0;
 function at(e){if(!mesh)return null;m2.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(m2,cam);
- const h=ray.intersectObject(mesh)[0],z=EL.da>.5&&ray.intersectObject(EL.ziel)[0],m=ray.intersectObjects([...leute.values()].filter(p=>!p.fort).map(p=>p.ziel))[0];if(m&&!(h?.distance<m.distance)&&!(z?.distance<m.distance))return{mensch:m.object.userData.p};if(z&&!(h?.distance<z.distance))return{elion:true};if(h)return{b:inst[h.instanceId][0]};
+ const h=ray.intersectObject(mesh)[0],z=EL.da>.5&&ray.intersectObject(EL.ziel)[0],m=ray.intersectObjects([...leute.values()].filter(p=>!p.fort).map(p=>p.ziel))[0];const f=HF.an&&!tour&&ray.intersectObjects([...HF.l.values()].filter(s=>s.ziel&&!s.fort).map(s=>s.ziel))[0];if(f&&![h,z,m].some(x=>x?.distance<f.distance))return{schiff:f.object.userData.s};
+ const g=!tour&&ray.intersectObjects(HZ.map(h=>h.ziel).filter(Boolean))[0];if(g&&![h,z,m].some(x=>x?.distance<g.distance))return{helfer:g.object.userData.h};
+ if(m&&!(h?.distance<m.distance)&&!(z?.distance<m.distance))return{mensch:m.object.userData.p};if(z&&!(h?.distance<z.distance))return{elion:true};if(h)return{b:inst[h.instanceId][0]};
  const p=ray.intersectObjects(D.map(d=>d.pl))[0];return p?{d:p.object.userData.d}:null}
 const pan=(dx,dy)=>{folgt=null;const v=(C.r+14)*.0014,s=Math.sin(C.a),c=Math.cos(C.a);G2.x+=(-c*dx-s*dy)*v;G2.z+=(s*dx-c*dy)*v};
 const eng=e=>e.pointerType==='touch'?16:6; // a finger never holds quite still
 let seit=0; // when the button went down
 st.onpointerdown=e=>{schild=null;seit=e.timeStamp;st.setPointerCapture(e.pointerId);if(!P.size&&e.pointerType==='touch')sperre=false;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;pinch=0;if(selbst&&e.pointerType==='touch')keys.add(e.clientX<(free.x+W)/2?'a':'d')}; // touch steers with the left and right half of the picture
 st.onpointermove=e=>{const o=P.get(e.pointerId);
- if(!o){if(e.pointerType==='mouse'&&!selbst){const h=at(e),g=h?.mensch||null;hovD=h?.d||h?.b&&D.find(d=>inD(h.b,d))||null;if((h?.b||null)!==hov||g!==gast){hov=h?.b||null;gast=g;light();if(!sel)card(g?g.o:hov&&!hov.o.rest?hov.o:null)}st.classList.toggle('hit',!!h)}return}
+ if(!o){if(e.pointerType==='mouse'&&!selbst){const h=at(e),g=h?.mensch||null,f=h?.schiff||null;hovD=h?.d||h?.b&&D.find(d=>inD(h.b,d))||null;if((h?.b||null)!==hov||g!==gast||f!==gastS){hov=h?.b||null;gast=g;gastS=f;light();if(!sel)card(g?g.o:f?f.o:hov&&!hov.o.rest?hov.o:null)}st.classList.toggle('hit',!!h)}return}
  const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);if(moved<eng(e)||selbst&&e.pointerType==='touch')return;
  if(tour)setTour(false);st.classList.add('drag');
- if(P.size===2){const[a,b]=[...P.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&!busy&&!sperre)zoom(pinch/l);pinch=l;pan(dx/2,dy/2)}
+ if(P.size===2){const[a,b]=[...P.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&!busy&&!sperre)zoom(pinch/l,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=l;pan(dx/2,dy/2)}
  else if(e.buttons&2||e.shiftKey)pan(dx,dy);
  else{hinten=false;G2.a-=dx*.005;G2.p=Math.max(.06,Math.min(1.5,G2.p+dy*.004))}};
-st.onpointerup=e=>{P.delete(e.pointerId);if(e.pointerType==='touch'){keys.delete('a');keys.delete('d');if(selbst)return}st.classList.remove('drag');if(moved<4&&e.button===2&&e.timeStamp-seit<400){const h=at(e);if(schild)schild();else if(h?.b)merke(h.b.o);else if(!h?.mensch&&!h?.elion)merkeBlock(blockAn())}
+st.onpointerup=e=>{P.delete(e.pointerId);if(e.pointerType==='touch'){keys.delete('a');keys.delete('d');if(selbst)return}st.classList.remove('drag');if(moved<4&&e.button===2&&e.timeStamp-seit<400){const h=at(e);if(schild)schild();else if(h?.b)merke(h.b.o);else if(!h?.mensch&&!h?.elion&&!h?.schiff&&!h?.helfer)merkeBlock(blockAn())}
  if(moved<eng(e)&&e.button===0){if(sel&&sel.o===lo&&performance.now()-lz<500){pick(sel);return} // second click, the camera is already flying
  const h=at(e);
- if(h?.elion)audienz();else if(h?.mensch)treffe(h.mensch);else if(h?.b&&(h.b.o.virt||!h.b.o.rest))pick(h.b);else if(h?.d&&!h.d.loose&&h.d.o!==cur)enter(h.d.o);else if(sel){sel=null;card();light();draw()}}};
+ if(h?.helfer)h.helfer.klick();else if(h?.schiff)ablegen(h.schiff);else if(h?.elion)audienz();else if(h?.mensch)treffe(h.mensch);else if(h?.b&&(h.b.o.virt||!h.b.o.rest))pick(h.b);else if(h?.d&&!h.d.loose&&h.d.o!==cur)enter(h.d.o);else if(sel){sel=null;card();light();draw()}}};
 st.onpointercancel=e=>{P.delete(e.pointerId);keys.delete('a');keys.delete('d');st.classList.remove('drag')};
 st.oncontextmenu=e=>e.preventDefault();
 // Further out than HOCH: one level up. Then nothing until wheel or fingers rest for a moment.
 let sperre=false,lw=0;
-function zoom(f){const HOCH=HOME.r*1.35;G2.r=Math.max(Math.min(8,G2.r),Math.min(HOME.r*1.4,G2.r*f));if(f>1&&cur.p&&G2.r>=HOCH){sperre=true;up()}}
+// In: towards the point under the mouse, up to DICHT in front of it. Out: back towards the overview.
+const DICHT=1.5;
+function trifft(x,y){m2.set(x/W*2-1,1-y/H*2);ray.setFromCamera(m2,cam);const h=ray.intersectObjects([mesh,...[...HF.l.values()].map(s=>s.ziel),...HZ.map(h=>h.ziel)].filter(Boolean))[0]?.point||ray.ray.intersectPlane(boden,new THREE.Vector3);return h&&Math.max(Math.abs(h.x),Math.abs(h.z))<130?h:null}
+function heran(f,h){const n=new THREE.Vector3(Math.sin(G2.a)*Math.cos(G2.p),Math.sin(G2.p),Math.cos(G2.a)*Math.cos(G2.p)),k=new THREE.Vector3(G2.x,G2.y,G2.z).addScaledVector(n,G2.r),t=k.clone().sub(h).dot(n);if(t<=0)return;
+ G2.r=Math.max(1,Math.min(t,Math.max(60,G2.r),(k.y-.5)/n.y));k.addScaledVector(n,-G2.r); // the view stays, only the point it turns around moves as far away as h
+ const g=Math.min(1,Math.max(f,DICHT/k.clone().addScaledVector(n,G2.r).distanceTo(h)));k.lerp(h,1-g);G2.x=k.x;G2.y=k.y;G2.z=k.z;G2.r*=g}
+function zoom(f,x,y){const HOCH=HOME.r*1.35,h=f<1&&!folgt&&trifft(x,y);if(h)return heran(f,h);
+ const r=Math.max(Math.min(2,G2.r),Math.min(HOME.r*1.4,G2.r*f));if(f>1&&!folgt&&G2.r<HOME.r){const k=Math.min(1,(r-G2.r)/(HOME.r-G2.r));for(const i of'xyz')G2[i]+=(HOME[i]-G2[i])*k}G2.r=r;if(f>1&&cur.p&&G2.r>=HOCH){sperre=true;up()}}
 const rad=e=>{e.preventDefault();const t=e.timeStamp,ruhe=t-lw>350;lw=t;if(busy)return;if(sperre){if(!ruhe)return;sperre=false}
- if(tour)setTour(false);zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))*.0012))};
+ if(tour)setTour(false);zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?33:1)))*.0012),e.clientX,e.clientY)};
 for(const x of[st,$('#labels')])x.addEventListener('wheel',rad,{passive:false});
 
 let last=0;
-function step(dt){leuchte(dt);leben(dt);schwebe(dt);brumme();herrscher(dt);menschen(dt);if(!calm){U.t.value+=dt;fahre(dt)}if(strahl.visible){const a=strahl.material.uniforms.auf;a.value+=(1-a.value)*(1-Math.exp(-dt*3))}U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();if(!ANALYSE||tour||sinkt||zlauf||rec||U.grow.value<1||!ruht()||P.size||bild++%4===0)male();if(!kino)placeLabels()}
+function step(dt){leuchte(dt);leben(dt);schwebe(dt);brumme();herrscher(dt);segeln(dt);helfe(dt);menschen(dt);if(!calm){U.t.value+=dt;fahre(dt)}if(strahl.visible){const a=strahl.material.uniforms.auf;a.value+=(1-a.value)*(1-Math.exp(-dt*3))}U.grow.value=Math.min(1,U.grow.value+dt*.75);tour?fly(dt):drive(dt);if(sinkt)sinke(dt);cam.updateMatrixWorld();if(!ANALYSE||HF.faehrt||tour||sinkt||zlauf||rec||U.grow.value<1||!ruht()||P.size||bild++%4===0)male();if(!kino)placeLabels()}
 let bild=0; // analysis: while nothing moves, every fourth picture is enough
 let lahm=0; // too slow for a while: switch the glow off, but do not remember that
 function loop(t){const roh=t-last,dt=Math.min(.05,roh/1000);last=t;if(glow1&&!LIVE&&!document.hidden&&roh<500){lahm=roh>34?lahm+1:Math.max(0,lahm-2);if(lahm>150){glow1=false;$('#glow').setAttribute('aria-pressed',false);melde(tr('Glow is off so that it runs smoothly','Leuchten ist aus, damit es flüssig läuft'))}}step(dt);requestAnimationFrame(loop)}
 function start(s){let o=root;for(const n of s?.path||[])o=o.c?.find(x=>x.c&&x.n===n)||o;cur=o;filt=s?.filt||'';typ=s?.typ||'';q=(s?.q||'').toLowerCase();$('#q').value=s?.q||'';
  plan();resize();Object.assign(C,HOME,{r:HOME.r*1.4,a:HOME.a+.7});home();if(gl){buildScene();makeLabels();U.grow.value=calm?1:0;requestAnimationFrame(loop)}light();draw();
- $('[data-f=mehr]').hidden=!DIFF;$('#zeitk').hidden=LIVE||!gl;zerfalle(true);
+ $('[data-f=mehr]').hidden=!DIFF;$('#zeitk').hidden=LIVE||!gl;zerfalle(true);const v=merk('vergleich');if(v&&DIFF){filt='mehr';light();draw();fahrplanKarte(true)}
  new ResizeObserver(()=>{const was=G2.r===HOME.r;resize();if(was)home()}).observe(document.body);
  document.fonts?.ready.then(()=>gl&&makeLabels());
- if(SC&&!LIVE)setTimeout(()=>{const l=tippListe??=kandidaten();abfall={n:l.length,s:l.reduce((a,x)=>a+x[0].s,0)};zeigRat()},3000)}
+ if(SC&&!LIVE)setTimeout(()=>{const l=tippListe??=kandidaten();abfall={n:l.length,s:l.reduce((a,x)=>a+x[0].s,0)};zeigRat()},3000);
+ if(!HELF&&HF.an)hafen(true)}
 const names=o=>o.p?[...names(o.p),o.n]:[];
 window.claude?.hot?.snapshot?.(()=>({path:names(cur),filt,typ,q:$('#q').value}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data||(LIVE?null:{path:merk('ort')}));

@@ -2,11 +2,13 @@
 
 Runs a small web server that only this computer can reach (127.0.0.1) and shows the city in its own window.
 It opens files on click, but only inside the scanned folder, and it never starts programs or scripts.
-It never moves, changes or deletes anything outside its own data folder.
+It never moves or changes anything outside its own data folder. It deletes only if that is switched on in the settings, only
+what is on the cleanup list and was confirmed, and only into the Recycle Bin (recycle.py).
 
 Usage:  Datropolis.exe [folder]     or     python datropolis.py [folder]
 """
 import ctypes
+import gzip
 import hashlib
 import itertools
 import json
@@ -24,9 +26,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import recycle
 import scanner
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 APP = "datropolis"
 PORT = 8790
 WEB = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "web"
@@ -61,7 +64,7 @@ def read_json(name, default):
 def write_data(name, text):
     DATA.mkdir(parents=True, exist_ok=True)
     tmp = DATA / (name + ".tmp")
-    tmp.write_text(text, "utf-8")
+    tmp.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
     os.replace(tmp, DATA / name)
 
 
@@ -73,6 +76,8 @@ def change_settings(**values):
 def valid_setting(key, value):
     if key == "people":
         return type(value) is int and 0 <= value <= 50
+    if key == "recycle":  # 1 is no yes here
+        return isinstance(value, bool)
     if key == "buildings":
         return type(value) is int and 24 <= value <= 200
     if key == "colors":  # only those the person changed
@@ -83,7 +88,7 @@ def valid_setting(key, value):
                      "ruler": (True, False), "fog": (True, False), "blimp": (True, False), "hum": (True, False),
                      "daily": (True, False), "cloud": (True, False), "critters": (True, False), "tubes": (True, False),
                      "vehicle": ("plane", "capsule"), "mode": ("life", "analysis"),
-                     "signs": ("all", "few", "none")}.get(key, ())
+                     "signs": ("all", "few", "none"), "harbour": (True, False), "helpers": (True, False)}.get(key, ())
 
 
 # ---------- Opening files ----------
@@ -125,6 +130,82 @@ def save_marks(marks):
         raise Refused("bad")
     with lock:
         write_data("marks.json", json.dumps([{f: m[f] for f in fields} for m in marks], ensure_ascii=False, indent=1))
+
+
+def save_watches(watches):
+    """Folders ELION watches: p path, max bytes, told whether he has already said that it is over the limit."""
+    if not isinstance(watches, list) or not all(
+            isinstance(w, dict) and isinstance(w.get("p"), str) and type(w.get("max")) is int and w["max"] > 0
+            and isinstance(w.get("told"), bool) for w in watches):
+        raise Refused("bad")
+    with lock:
+        write_data("watches.json", json.dumps([{f: w[f] for f in ("p", "max", "told")} for w in watches],
+                                              ensure_ascii=False, indent=1))
+
+
+def save_stops(stops):
+    """Folders the tram stops at, as paths."""
+    if not isinstance(stops, list) or len(stops) > 100 or not all(isinstance(p, str) and p for p in stops):
+        raise Refused("bad")
+    with lock:
+        write_data("stops.json", json.dumps(stops, ensure_ascii=False, indent=1))
+
+
+# ---------- Recycle Bin ----------
+# Two steps: the first one measures and says what would happen, the second one only takes what the first one has shown.
+shown, sweeping = {}, threading.Lock()  # shown: path -> (bytes, files) from the last look
+
+
+def weigh(path, marked):
+    """Drive, bytes and files of a path that may go into the Recycle Bin. Raises Refused or Blocked if it may not."""
+    p = check(path)
+    if p != path or p not in marked:
+        raise Refused("unmarked")
+    cloud = [v for k, v in os.environ.items() if k.upper().startswith("ONEDRIVE") and v]
+    root = recycle.check(p, [read_json("settings.json", {})["root"], str(Path.home()), str(DATA), str(WEB.parent), sys.prefix, *cloud])
+    return root, *recycle.measure(p)
+
+
+def sweep(paths, really):
+    """What happens to these entries of the cleanup list, as [{p, s bytes, k files, why it stays or null}]."""
+    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+        raise Refused("bad")
+    if read_json("settings.json", {}).get("recycle") is not True:
+        raise Refused("bin-locked")
+    if job["running"] or twins["running"] or not sweeping.acquire(blocking=False):
+        raise Refused("busy")
+    try:
+        marked, room, found = {m["p"] for m in read_json("marks.json", [])}, {}, []
+        if not really:
+            shown.clear()
+        for path in dict.fromkeys(paths):
+            entry = {"p": path, "s": 0, "k": 0, "why": None}
+            found.append(entry)
+            try:
+                if really and path not in shown:
+                    raise Refused("unmarked")
+                root, entry["s"], entry["k"] = weigh(path, marked)
+                if really:
+                    if shown.pop(path) != (entry["s"], entry["k"]):
+                        raise Refused("changed")
+                    room.pop(root, None)  # ask again each time, others use the Recycle Bin too
+                if root not in room:
+                    room[root] = recycle.bin_room(root)
+                need = entry["s"] + 4096 * entry["k"]  # files take whole blocks
+                if need > room[root]:
+                    raise Refused("bin-full")
+                room[root] -= need
+                if really:
+                    recycle.put(path)
+                else:
+                    shown[path] = entry["s"], entry["k"]
+            except (Refused, recycle.Blocked) as e:
+                entry["why"] = str(e)
+            except OSError:
+                entry["why"] = "bin-failed"
+        return found
+    finally:
+        sweeping.release()
 
 
 # ---------- Files with the same content ----------
@@ -270,6 +351,66 @@ def folders(path):
                     if e.is_dir(follow_symlinks=False) and not e.is_junction()]
     except OSError:
         raise Refused("denied")
+
+
+# ---------- Drives for the harbour ----------
+# Which drives exist is known to Windows without touching them. How full one is gets asked in a thread of its own, so a
+# drive that sleeps or cannot be reached never holds up the city.
+ships, quay = {}, threading.Lock()  # quay is only held for a moment, never while a drive is being asked
+KINDS = {2: "usb", 3: "disk", 4: "net", 5: "disc", 6: "disk"}
+
+
+def drive_kinds():
+    if os.name != "nt":
+        return {}
+    kernel = ctypes.WinDLL("kernel32")
+    mask, roots = kernel.GetLogicalDrives(), [f"{chr(65 + i)}:\\" for i in range(26)]
+    kinds = {r: KINDS.get(kernel.GetDriveTypeW(ctypes.c_wchar_p(r))) for i, r in enumerate(roots) if mask >> i & 1}
+    return {r: k for r, k in kinds.items() if k}
+
+
+def ask_drive(root):
+    """Name, used and free bytes. Raises OSError if there is no answer. Can take long."""
+    kernel, name = ctypes.WinDLL("kernel32"), ctypes.create_unicode_buffer(261)
+    kernel.SetThreadErrorMode(1, None)  # no message from Windows about an empty card reader
+    disk = shutil.disk_usage(root)
+    kernel.GetVolumeInformationW(ctypes.c_wchar_p(root), name, 261, None, None, None, None, 0)
+    return name.value, disk.used, disk.free
+
+
+def measure(root, ship):
+    try:
+        found = dict(zip(("name", "used", "free"), ask_drive(root)))
+    except OSError:
+        found = {"used": None, "free": None}
+    # A network drive that has answered is left in peace until it is scanned, otherwise it could never fall asleep
+    if found["used"] is None:
+        wait = 4 if ship["kind"] in ("usb", "disc") else 300
+    else:
+        wait = float("inf") if ship["kind"] == "net" else 60
+    with quay:
+        ship.update(found, asking=False, again=time.monotonic() + wait)
+
+
+def harbour():
+    """All drives with what is known so far. Card readers and disc drives only count while something is inside."""
+    kinds, threads = drive_kinds(), []
+    with quay:
+        for root in [r for r in ships if ships[r]["kind"] != kinds.get(r)]:
+            del ships[root]
+        for root, kind in kinds.items():
+            ship = ships.setdefault(root, {"kind": kind, "name": "", "used": None, "free": None, "asking": False, "again": 0.0})
+            if not ship["asking"] and time.monotonic() >= ship["again"]:
+                ship["asking"] = True
+                threads.append(threading.Thread(target=measure, args=(root, ship), daemon=True))
+    for t in threads:
+        t.start()
+    end = time.monotonic() + 0.3  # most drives answer at once
+    for t in threads:
+        t.join(max(0, end - time.monotonic()))
+    with quay:
+        return [{"path": r} | {k: s[k] for k in ("kind", "name", "used", "free", "asking")} for r, s in sorted(ships.items())
+                if s["used"] is not None or s["kind"] in ("disk", "net")]
 
 
 # ---------- What the computer is doing ----------
@@ -606,7 +747,63 @@ def last_scan():
         return None
 
 
-job = {"running": False, "root": "", "error": "", "scan": None}
+# Older scans stay as packed copies next to scan.js: the last KEPT of every folder, KEPT_ALL together
+KEPT, KEPT_ALL = 6, 24
+
+
+def kept(root=None):
+    """Copies of older scans as (time, file), newest first, of one folder or of all."""
+    mark = "*" if root is None else hashlib.sha256(os.path.normcase(root).encode("utf-8", "surrogatepass")).hexdigest()[:16]
+    found = [(int(f.name.split("-")[0]), f) for f in (DATA / "scans").glob(f"*-{mark}.gz") if f.name.split("-")[0].isdigit()]
+    return sorted(found, reverse=True)
+
+
+def keep(scan):
+    """Puts a scan aside before the next one takes its place."""
+    try:
+        (DATA / "scans").mkdir(parents=True, exist_ok=True)
+        mark = hashlib.sha256(os.path.normcase(scan["tree"]["n"]).encode("utf-8", "surrogatepass")).hexdigest()[:16]
+        write_data(f"scans/{scan['time']}-{mark}.gz", gzip.compress(json.dumps(scan, separators=(",", ":")).encode(), 3))
+        for _, f in kept(scan["tree"]["n"])[KEPT:] + kept()[KEPT_ALL:]:
+            f.unlink(missing_ok=True)
+    except OSError:
+        pass  # a full disk must not cost the new scan
+
+
+def older(root, at=None):
+    """The scan of this folder from that time, without a time the last one, or None."""
+    for t, f in kept(root):
+        if at in (None, t):
+            try:
+                return json.loads(gzip.decompress(f.read_bytes()))
+            except (OSError, ValueError, EOFError):
+                if at:
+                    break
+    return None
+
+
+def scan_times():
+    """When the folder on show was scanned, newest first. The first one is the city itself."""
+    now = last_scan()
+    return [now["time"]] + [t for t, _ in kept(now["tree"]["n"]) if t < now["time"]] if now else []
+
+
+def compare_with(at):
+    """Compares the city with another older scan. Afterwards the page loads it again."""
+    turn, now = job["turn"], last_scan()
+    old = older(now["tree"]["n"], at) if now and type(at) is int and at < now["time"] else None
+    if not old:
+        raise Refused("noscan")
+    scanner.forget(now["tree"])
+    now["diff"] = {"since": old["time"]} | scanner.compare(old["tree"], now["tree"])
+    text = "window.SCAN=" + json.dumps(now, separators=(",", ":")) + ";\n"
+    with lock:
+        if job["running"] or job["turn"] != turn:
+            raise Refused("busy")
+        write_data("scan.js", text)
+
+
+job = {"turn": 0, "running": False, "root": "", "error": "", "scan": None}
 
 
 def start_scan(path):
@@ -617,10 +814,13 @@ def start_scan(path):
     if not os.path.isdir(path):
         raise Refused("nofolder")
     with lock:
-        if job["running"]:
+        if job["running"] or sweeping.locked():
             raise Refused("busy")
         twins.update(stop=True, groups=[])
-        job.update(running=True, root=path, error="", scan=scanner.Scan(path))
+        with quay:
+            if path in ships:  # it is awake now
+                ships[path]["again"] = 0.0
+        job.update(turn=job["turn"] + 1, running=True, root=path, error="", scan=scanner.Scan(path))
 
     def work(scan):
         try:
@@ -629,7 +829,12 @@ def start_scan(path):
             elif scan.tree.denied:
                 job["error"] = "denied"
             else:
-                write_data("scan.js", "window.SCAN=" + scan.dump(last_scan()) + ";\n")
+                old = last_scan()
+                if old:
+                    keep(old)
+                if not old or os.path.normcase(old["tree"]["n"]) != os.path.normcase(path):
+                    old = older(path)
+                write_data("scan.js", "window.SCAN=" + scan.dump(old) + ";\n")
                 change_settings(root=path)
         except Exception as e:  # the page must never wait forever
             job["error"] = f"failed:{type(e).__name__}"
@@ -700,6 +905,8 @@ class Handler(BaseHTTPRequestHandler):
                    "blimp": saved.get("blimp", True), "hum": saved.get("hum", False), "daily": saved.get("daily", False),
                    "vehicle": saved.get("vehicle"), "mode": saved.get("mode"), "signs": saved.get("signs"), "buildings": saved.get("buildings", 48),
                    "cloud": saved.get("cloud", True), "critters": saved.get("critters", True), "tubes": saved.get("tubes", True),
+                   "harbour": saved.get("harbour", True), "helpers": saved.get("helpers", True),
+                   "recycle": saved.get("recycle", False),
                    "menu": in_start_menu(saved),
                    "reading": job["root"] if job["running"] else None}
             body = body.replace(b"<!--APP-->", f"<script>window.APP={json.dumps(app).replace('<', chr(92) + 'u003c')}</script>".encode(), 1)
@@ -735,6 +942,22 @@ class Handler(BaseHTTPRequestHandler):
             return read_json("marks.json", [])
         if self.path == "/marks/save":
             return save_marks(d["marks"]) or "ok"
+        if self.path in ("/recycle/look", "/recycle"):
+            return sweep(d["paths"], self.path == "/recycle")
+        if self.path == "/drives":
+            return harbour()
+        if self.path == "/watches":
+            return read_json("watches.json", [])
+        if self.path == "/watches/save":
+            return save_watches(d["watches"]) or "ok"
+        if self.path == "/stops":
+            return read_json("stops.json", [])
+        if self.path == "/stops/save":
+            return save_stops(d["stops"]) or "ok"
+        if self.path == "/scans":
+            return scan_times()
+        if self.path == "/compare":
+            return compare_with(d["time"]) or "ok"
         if self.path == "/twins":
             return compare_files(d["groups"]) or "ok"
         if self.path == "/twins/status":
@@ -967,7 +1190,7 @@ def main(argv):
             except (OSError, AttributeError, ctypes.ArgumentError):
                 pass  # then the Start menu entry has to wait
             continue
-        if job["running"]:
+        if job["running"] or sweeping.locked():
             continue
         # Window closed: a tab elsewhere may still be in use. Edge can also hand over to a running process at once.
         closed = window and time.monotonic() - born > 15

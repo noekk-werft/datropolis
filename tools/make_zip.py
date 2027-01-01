@@ -1,6 +1,6 @@
 """Packs Datropolis with the signed files of the installed Python into one ZIP. Nothing gets compiled into a new exe.
 
-python tools/make_zip.py   ->  release/Datropolis-1.2.0.zip
+python tools/make_zip.py   ->  release/Datropolis-1.3.0.zip
 """
 import hashlib
 import py_compile
@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HOME = Path(__file__).resolve().parent.parent
 PYTHON = Path(sys.base_prefix)
 TAG = f"python{sys.version_info[0]}{sys.version_info[1]}"
@@ -23,7 +23,7 @@ START = '@echo off\r\nstart "" "%~dp0python\\pythonw.exe" "%~dp0app\\datropolis.
 CHECK = """
 import sys
 sys.path[:] = sys.argv[1:4]
-import datropolis, scanner, ctypes.wintypes, socket
+import datropolis, recycle, scanner, winreg, ctypes.wintypes, socket
 "127.0.0.1".encode("idna"), datropolis.secrets.token_urlsafe(8), socket.socket().close()
 print("complete with", datropolis.scanner.__name__, "and", datropolis.__name__)
 """
@@ -57,7 +57,7 @@ def main():
             z.writestr(top + "Datropolis.cmd", START)
             for name in ("README.md", "README.de.md", "LICENSE"):
                 z.write(HOME / name, top + name)
-            for name in ("datropolis.py", "scanner.py"):
+            for name in ("datropolis.py", "recycle.py", "scanner.py"):
                 z.write(HOME / name, top + "app/" + name)
             z.write(HOME / "tools" / "icon.ico", top + "app/icon.ico")
             for p in sorted((HOME / "web").rglob("*")):

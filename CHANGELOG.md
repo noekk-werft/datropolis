@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 (1 January 2027)
+
+- Harbour: every drive and USB stick is a ship in front of the city, loaded as full as the drive is. Orange cargo means that less than 10 % is free. The ship of the drive your city lies on is white and stands in a beam of light. A click scans the drive. Plug in a stick and a ship sails in, pull it out and it leaves. Sleeping or unreachable network drives never hold up the city. Can be switched off in the settings.
+- Folder watch: set a limit for a folder. ELION checks it after every scan and tells you once when the folder is over it, a click takes you there. A click on ELION shows all watches.
+- Delete from the cleanup list, into the Recycle Bin only. Off until you allow it in the settings. It shows what would go and how big it is, and asks. Where Windows would delete for good, Datropolis refuses and says why: network drives, USB sticks, Recycle Bin switched off or too full.
+- Helpers: five new inhabitants, each with a job of its own. They only show up when they have something to report, can be switched off in the settings, and the new button "Helpers" has the same lists without any figure.
+- District tram: make folders you need often a stop. A click takes you there, "Ride along" drives you through the streets.
+- Scan master: her log shows every folder that could not be read and why. Such folders stand there as a dashed outline and are called "not checked", no longer empty.
+- Register pilot: shows file extensions that the older scan did not have. A click searches for them.
+- Edge mapper: goes once round the collective building you choose, and its ground plan folds open section by section, one for each of the biggest entries.
+- Chronicle ferry: compare your city with one of the last six scans of the folder, not only with the one before. The ferry crosses between the two.
+- Duplicates: "All places" shows for three or more copies in which folders they lie and which folder they have in common.
+- What is gone since the last scan now stands there as an outline and sinks into the ground, instead of falling apart into cubes.
+- Controls: the mouse wheel flies to the point under the mouse and gets right up to it. When you stop while steering, A and D still turn you on the spot.
+
 ## 1.2.0 (28 December 2026)
 
 - Folder tree in the side panel: open drives and folders right there and choose "Build city". The Windows dialog is still available below it.
